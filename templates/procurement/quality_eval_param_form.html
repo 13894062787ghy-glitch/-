@@ -1,0 +1,17 @@
+﻿{% from 'macros.html' import render_back_button, render_input %}
+{% extends 'layout.html' %}
+{% block title %}新增评价参数{% endblock %}
+{% block page_title %}➕ 新增评价参数{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('quality_eval_param_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ render_input('参数值范围', 'param_range', '', 'text', True) }}
+            {{ render_input('结果等级', 'result_level', '', 'text', True) }}
+            <button type="submit" class="btn btn-primary">💾 保存</button>
+            <a href="{{ url_for('quality_eval_param_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

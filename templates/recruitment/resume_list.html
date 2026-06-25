@@ -1,0 +1,52 @@
+﻿{% from 'macros.html' import render_search, render_add_button, render_delete_button, render_edit_button %}
+{% extends 'layout.html' %}
+{% block title %}简历列表{% endblock %}
+{% block content %}
+{{ render_search(keyword, '搜索候选人姓名或应聘职位...') }}
+<div style="display:flex; gap:10px; margin-bottom:16px;">
+    {{ render_add_button(url_for('resume_add'), '+ 添加简历') }}
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>姓名</th><th>性别</th><th>年龄</th><th>学历</th><th>应聘职位</th><th>状态</th><th>来源</th><th>投递日期</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody>
+                {% for r in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#3b82f6;">{{ r.candidate_name }}</span></td>
+                    <td>{{ r.gender }}</td>
+                    <td>{{ r.age }}</td>
+                    <td>{{ r.education }}</td>
+                    <td>{{ r.position_applied }}</td>
+                    <td>
+                        {% if r.status == '待筛选' %}<span class="badge bg-gray">{{ r.status }}</span>
+                        {% elif r.status == '待面试' %}<span class="badge bg-warning">{{ r.status }}</span>
+                        {% elif r.status == '已录用' %}<span class="badge bg-success">{{ r.status }}</span>
+                        {% elif r.status == '已拒绝' %}<span class="badge bg-danger">{{ r.status }}</span>
+                        {% else %}<span class="badge bg-info">{{ r.status }}</span>{% endif %}
+                    </td>
+                    <td>{{ r.source }}</td>
+                    <td>{{ r.apply_date }}</td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        {{ render_edit_button(url_for('resume_edit', id=r.id)) }}
+                        {{ render_delete_button(r.id, url_for('resume_delete', id=r.id)) }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9">
+                        <div class="empty-state">
+                            <div class="icon">📋</div>
+                            <p>暂无简历信息</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

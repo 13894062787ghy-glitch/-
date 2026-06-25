@@ -1,0 +1,309 @@
+﻿{% extends "layout.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>工资条</h1>
+    <div class="page-actions">
+        <button onclick="window.print()" class="btn btn-primary">打印工资条</button>
+        <a href="{{ url_for('salary_list') }}" class="btn btn-secondary">返回</a>
+    </div>
+</div>
+
+<div class="payslip-container">
+    <div class="payslip">
+        <div class="payslip-header">
+            <div class="company-name">智臻管理平台</div>
+            <div class="payslip-title">工资条</div>
+            <div class="payslip-period">{{ item.salary_year }}年{{ item.salary_month }}月</div>
+        </div>
+
+        <div class="employee-info">
+            <div class="info-item">
+                <label>工号</label>
+                <span>{{ item.personal_salary_no }}</span>
+            </div>
+            <div class="info-item">
+                <label>姓名</label>
+                <span>{{ item.employee_name }}</span>
+            </div>
+            <div class="info-item">
+                <label>部门</label>
+                <span>{{ item.department_name }}</span>
+            </div>
+        </div>
+
+        <table class="payslip-table">
+            <thead>
+                <tr>
+                    <th colspan="2">工资项目</th>
+                    <th>金额（元）</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="section-title">
+                    <td colspan="3"><strong>应发工资</strong></td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>岗位工资</td>
+                    <td class="amount">¥{{ (item.position_salary or 0)|round(2) }}</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>年功工资</td>
+                    <td class="amount">¥{{ (item.seniority_salary or 0)|round(2) }}</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>固定合计</td>
+                    <td class="amount">¥{{ (item.fixed_total or 0)|round(2) }}</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>绩效工资</td>
+                    <td class="amount">¥{{ (item.performance_salary or 0)|round(2) }}</td>
+                </tr>
+                <tr>
+                    <td>5</td>
+                    <td>加班工资</td>
+                    <td class="amount">¥{{ (item.overtime_salary or 0)|round(2) }}</td>
+                </tr>
+                <tr>
+                    <td>6</td>
+                    <td>补扣工资</td>
+                    <td class="amount">¥{{ (item.supplement_deduct or 0)|round(2) }}</td>
+                </tr>
+                <tr>
+                    <td>7</td>
+                    <td>独生子女保健补贴</td>
+                    <td class="amount">¥{{ (item.one_child_subsidy or 0)|round(2) }}</td>
+                </tr>
+                <tr>
+                    <td>8</td>
+                    <td>房屋补贴</td>
+                    <td class="amount">¥{{ (item.housing_subsidy or 0)|round(2) }}</td>
+                </tr>
+                <tr class="subtotal">
+                    <td colspan="2"><strong>应发合计</strong></td>
+                    <td class="amount"><strong>¥{{ (total_earnings or 0)|round(2) }}</strong></td>
+                </tr>
+
+                <tr class="section-title">
+                    <td colspan="3"><strong>扣除项目</strong></td>
+                </tr>
+                <tr>
+                    <td>A</td>
+                    <td>住房公积金</td>
+                    <td class="amount deduction">-¥{{ (item.housing_fund or 0)|round(2) }}</td>
+                </tr>
+                <tr>
+                    <td>B</td>
+                    <td>养老保险</td>
+                    <td class="amount deduction">-¥{{ (item.endowment_insurance or 0)|round(2) }}</td>
+                </tr>
+                <tr>
+                    <td>C</td>
+                    <td>失业保险</td>
+                    <td class="amount deduction">-¥{{ (item.unemployment_insurance or 0)|round(2) }}</td>
+                </tr>
+                <tr>
+                    <td>D</td>
+                    <td>医疗保险</td>
+                    <td class="amount deduction">-¥{{ (item.medical_insurance or 0)|round(2) }}</td>
+                </tr>
+                <tr>
+                    <td>E</td>
+                    <td>个人所得税</td>
+                    <td class="amount deduction">-¥{{ (item.income_tax or 0)|round(2) }}</td>
+                </tr>
+                <tr class="subtotal">
+                    <td colspan="2"><strong>扣除合计</strong></td>
+                    <td class="amount deduction"><strong>-¥{{ (total_deductions or 0)|round(2) }}</strong></td>
+                </tr>
+
+                <tr class="total-row">
+                    <td colspan="2"><strong>实发工资</strong></td>
+                    <td class="amount total"><strong>¥{{ (item.net_salary or 0)|round(2) }}</strong></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="payslip-footer">
+            <div class="signature-block">
+                <div class="signature-line">
+                    <span>财务签字：_________</span>
+                    <span>部门签字：_________</span>
+                </div>
+                <div class="signature-line" style="margin-top: 12px;">
+                    <span>员工签字：_________</span>
+                    <span>日期：{{ now_date }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.payslip-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.payslip {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.payslip-header {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    padding: 32px;
+    text-align: center;
+}
+
+.company-name {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.payslip-title {
+    font-size: 18px;
+    margin-bottom: 4px;
+}
+
+.payslip-period {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.employee-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 24px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.info-item label {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+
+.info-item span {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.payslip-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.payslip-table th,
+.payslip-table td {
+    padding: 12px 24px;
+    text-align: left;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.payslip-table thead th {
+    background: #f8fafc;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+}
+
+.payslip-table tbody td:first-child {
+    width: 40px;
+    color: #94a3b8;
+}
+
+.amount {
+    text-align: right !important;
+    font-family: 'Courier New', monospace;
+}
+
+.deduction {
+    color: #ef4444;
+}
+
+.subtotal {
+    background: #f8fafc;
+}
+
+.subtotal td {
+    border-top: 2px solid #e2e8f0;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.total-row {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.total-row td {
+    border: none;
+}
+
+.total {
+    color: white !important;
+    font-size: 18px;
+}
+
+.section-title td {
+    background: #f1f5f9;
+    font-size: 13px;
+    color: #64748b;
+    padding: 8px 24px;
+}
+
+.payslip-footer {
+    padding: 24px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+}
+
+.signature-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.signature-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #64748b;
+}
+
+@media print {
+    .page-header,
+    .btn {
+        display: none !important;
+    }
+    
+    .payslip-container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    
+    .payslip {
+        box-shadow: none;
+        border-radius: 0;
+    }
+}
+</style>
+{% endblock %}

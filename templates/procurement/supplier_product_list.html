@@ -1,0 +1,44 @@
+﻿{% extends 'layout.html' %}
+{% block title %}供应商产品情况{% endblock %}
+{% block content %}
+<div class="search-bar">
+    <form method="GET" style="display:flex; gap:10px; flex:1; max-width:500px;">
+        <input type="text" class="form-control" name="q" value="" placeholder="搜索..."
+               style="height:40px; border:1.5px solid #e2e8f0; border-radius:24px; padding:0 16px; font-size:13.5px; background:#fff; outline:none; transition:all 0.2s; flex:1;">
+        <button type="submit" class="btn btn-primary" style="height:40px; display:flex; align-items:center; gap:6px; white-space:nowrap;">
+            <span>🔍</span> 搜索
+        </button>
+    </form>
+</div>
+
+<div style="margin-bottom:16px;">
+    <a href="{{ url_for('supplier_product_add') }}" class="btn btn-primary">+ 新增记录</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>供应商ID</th><th>图号</th><th>型号</th><th>规格</th><th>单价</th><th>比例(%)</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for s in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#10b981;">{{ s.supplier_id }}</span></td>
+                    <td>{{ s.drawing_no }}</td>
+                    <td>{{ s.model }}</td>
+                    <td>{{ s.spec }}</td>
+                    <td style="color:#10b981;">¥{{ '%.2f'|format(s.unit_price) }}</td>
+                    <td>{{ s.proportion }}</td>
+                    <td style="white-space:nowrap;">
+                        <a href="{{ url_for('supplier_product_delete', id=s.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('确定删除此记录？')">删除</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7"><div class="empty-state"><div class="icon">📋</div><p>暂无记录</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

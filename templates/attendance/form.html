@@ -1,0 +1,93 @@
+﻿{% extends 'layout.html' %}
+{% block title %}{% if item %}编辑考勤记录{% else %}新增考勤记录{% endif %}{% endblock %}
+{% block content %}
+<div style="margin-bottom:16px;">
+    <a href="{{ url_for('attendance_list') }}" class="btn btn-outline-secondary">← 返回列表</a>
+</div>
+<div class="card">
+    <div class="card-body" style="padding:28px;">
+        <form method="POST">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">员工工号 <span class="required">*</span></label>
+                        <input type="text" class="form-control-custom" name="employee_no" value="{{ item.employee_no if item else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">员工姓名 <span class="required">*</span></label>
+                        <input type="text" class="form-control-custom" name="employee_name" value="{{ item.employee_name if item else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">考勤日期 <span class="required">*</span></label>
+                        <input type="date" class="form-control-custom" name="attendance_date" value="{{ item.attendance_date if item else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">上班打卡时间</label>
+                        <input type="time" class="form-control-custom" name="check_in_time" value="{{ item.check_in_time if item else '' }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">下班打卡时间</label>
+                        <input type="time" class="form-control-custom" name="check_out_time" value="{{ item.check_out_time if item else '' }}">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">考勤状态</label>
+                        <select class="form-control-custom" name="status">
+                            <option value="正常" {% if item and item.status == '正常' %}selected{% endif %}>正常</option>
+                            <option value="迟到" {% if item and item.status == '迟到' %}selected{% endif %}>迟到</option>
+                            <option value="早退" {% if item and item.status == '早退' %}selected{% endif %}>早退</option>
+                            <option value="缺勤" {% if item and item.status == '缺勤' %}selected{% endif %}>缺勤</option>
+                            <option value="请假" {% if item and item.status == '请假' %}selected{% endif %}>请假</option>
+                            <option value="出差" {% if item and item.status == '出差' %}selected{% endif %}>出差</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">迟到(分钟)</label>
+                        <input type="number" class="form-control-custom" name="late_minutes" value="{{ item.late_minutes if item else 0 }}" min="0">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">早退(分钟)</label>
+                        <input type="number" class="form-control-custom" name="early_minutes" value="{{ item.early_minutes if item else 0 }}" min="0">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">加班时长(小时)</label>
+                        <input type="number" class="form-control-custom" name="overtime_hours" value="{{ item.overtime_hours if item else 0 }}" min="0" step="0.5">
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">备注</label>
+                        <input type="text" class="form-control-custom" name="remark" value="{{ item.remark if item else '' }}">
+                    </div>
+                </div>
+                <div class="col-12" style="margin-top:12px;">
+                    <button type="submit" class="btn btn-primary" style="height:44px; padding:0 32px;">💾 保存</button>
+                    <a href="{{ url_for('attendance_list') }}" class="btn btn-outline-secondary" style="height:44px; padding:0 24px; margin-left:10px;">取消</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<style>
+    .form-group-custom { margin-bottom:4px; }
+    .form-label-custom { display:block; font-size:12.5px; font-weight:500; color:#475569; margin-bottom:5px; }
+    .form-label-custom .required { color:#ef4444; }
+    .form-control-custom { width:100%; height:40px; border:1.5px solid #e2e8f0; border-radius:10px; padding:0 14px; font-size:13.5px; font-family:inherit; color:#1e293b; background:#f8fafc; outline:none; transition:all 0.2s; }
+    .form-control-custom:focus { border-color:#10b981; background:#fff; box-shadow:0 0 0 3px rgba(16,185,129,0.1); }
+</style>
+{% endblock %}

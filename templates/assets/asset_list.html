@@ -1,0 +1,52 @@
+﻿{% from 'macros.html' import render_search, render_add_button, render_delete_button, render_edit_button %}
+{% extends 'layout.html' %}
+{% block title %}固定资产列表{% endblock %}
+{% block content %}
+{{ render_search(keyword, '搜索资产名称、编号或部门...') }}
+<div style="display:flex; gap:10px; margin-bottom:16px;">
+    {{ render_add_button(url_for('fixed_asset_add'), '+ 添加资产') }}
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>资产编号</th><th>资产名称</th><th>资产类型</th><th>品牌</th><th>使用部门</th><th>存放位置</th><th>状态</th><th>当前价值</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody>
+                {% for a in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#3b82f6;">{{ a.asset_code }}</span></td>
+                    <td>{{ a.asset_name }}</td>
+                    <td><span class="badge" style="background:#f1f5f9; color:#475569;">{{ a.asset_type }}</span></td>
+                    <td>{{ a.brand }}</td>
+                    <td>{{ a.department }}</td>
+                    <td>{{ a.location }}</td>
+                    <td>
+                        {% if a.status == '在用' %}<span class="badge bg-success">{{ a.status }}</span>
+                        {% elif a.status == '闲置' %}<span class="badge bg-gray">{{ a.status }}</span>
+                        {% elif a.status == '维修' %}<span class="badge bg-warning">{{ a.status }}</span>
+                        {% elif a.status == '报废' %}<span class="badge bg-danger">{{ a.status }}</span>
+                        {% else %}<span class="badge bg-info">{{ a.status }}</span>{% endif %}
+                    </td>
+                    <td style="font-weight:600; color:#10b981;">¥{{ "%.2f"|format(a.current_value) if a.current_value else '0.00' }}</td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        {{ render_edit_button(url_for('fixed_asset_edit', id=a.id)) }}
+                        {{ render_delete_button(a.id, url_for('fixed_asset_delete', id=a.id)) }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9">
+                        <div class="empty-state">
+                            <div class="icon">🏢</div>
+                            <p>暂无固定资产</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

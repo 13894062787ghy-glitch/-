@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% block title %}投票问卷 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">📊</span> 投票/问卷</h1>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>标题</th>
+                            <th>类型</th>
+                            <th>截止日期</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item['title'] }}</td>
+                            <td><span class="badge badge-info">{{ item['type'] }}</span></td>
+                            <td>{{ item['end_date']|default('-') }}</td>
+                            <td><span class="badge badge-success">{{ item['status'] }}</span></td>
+                            <td>
+                                <a href="#" class="btn-link">参与</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted">暂无进行中的投票/问卷</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

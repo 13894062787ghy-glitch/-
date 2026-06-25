@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+{% block title %}文档中心 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">📁</span> 文档中心</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('document_add') }}" class="btn btn-primary">+ 上传文档</a>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <form class="search-bar" method="GET">
+                <input type="text" name="q" placeholder="搜索文档..." value="{{ keyword }}">
+                <select name="category">
+                    <option value="all" {% if category == 'all' %}selected{% endif %}">全部分类</option>
+                    <option value="制度规范" {% if category == '制度规范' %}selected{% endif %}">制度规范</option>
+                    <option value="培训资料" {% if category == '培训资料' %}selected{% endif %}">培训资料</option>
+                    <option value="合同模板" {% if category == '合同模板' %}selected{% endif %}">合同模板</option>
+                    <option value="其他" {% if category == '其他' %}selected{% endif %}">其他</option>
+                </select>
+                <button type="submit" class="btn btn-primary">搜索</button>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>文档编号</th>
+                            <th>标题</th>
+                            <th>分类</th>
+                            <th>作者</th>
+                            <th>下载量</th>
+                            <th>权限</th>
+                            <th>上传时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item['doc_no'] }}</td>
+                            <td>{{ item['title'] }}</td>
+                            <td><span class="badge badge-info">{{ item['category']|default('-') }}</span></td>
+                            <td>{{ item['author']|default('-') }}</td>
+                            <td>{{ item['downloads'] }}</td>
+                            <td><span class="badge badge-secondary">{{ item['permission'] }}</span></td>
+                            <td>{{ item['created_at'] }}</td>
+                            <td>
+                                <a href="#" class="btn-link">下载</a>
+                                <a href="{{ url_for('document_delete', id=item['id']) }}" class="btn-link text-danger" onclick="return confirm('确定删除吗？')">删除</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="8" class="text-center text-muted">暂无文档</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

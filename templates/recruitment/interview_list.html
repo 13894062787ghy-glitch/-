@@ -1,0 +1,52 @@
+﻿{% from 'macros.html' import render_search, render_add_button, render_delete_button, render_edit_button %}
+{% extends 'layout.html' %}
+{% block title %}面试列表{% endblock %}
+{% block content %}
+{{ render_search(keyword, '搜索候选人姓名或职位...') }}
+<div style="display:flex; gap:10px; margin-bottom:16px;">
+    {{ render_add_button(url_for('interview_add'), '+ 添加面试') }}
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>候选人</th><th>应聘职位</th><th>面试日期</th><th>面试时间</th><th>面试官</th><th>面试轮次</th><th>面试结果</th><th>评分</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody>
+                {% for i in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#3b82f6;">{{ i.candidate_name }}</span></td>
+                    <td>{{ i.position_name }}</td>
+                    <td>{{ i.interview_date }}</td>
+                    <td>{{ i.interview_time }}</td>
+                    <td>{{ i.interviewer }}</td>
+                    <td><span class="badge" style="background:#f1f5f9; color:#475569;">{{ i.round }}</span></td>
+                    <td>
+                        {% if i.result == '待面试' %}<span class="badge bg-gray">{{ i.result }}</span>
+                        {% elif i.result == '通过' %}<span class="badge bg-success">{{ i.result }}</span>
+                        {% elif i.result == '未通过' %}<span class="badge bg-danger">{{ i.result }}</span>
+                        {% elif i.result == '待定' %}<span class="badge bg-warning">{{ i.result }}</span>
+                        {% else %}<span class="badge bg-info">{{ i.result }}</span>{% endif %}
+                    </td>
+                    <td>{{ i.score if i.score else '-' }}</td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        {{ render_edit_button(url_for('interview_edit', id=i.id)) }}
+                        {{ render_delete_button(i.id, url_for('interview_delete', id=i.id)) }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9">
+                        <div class="empty-state">
+                            <div class="icon">👥</div>
+                            <p>暂无面试安排</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

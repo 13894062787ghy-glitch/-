@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% block title %}{{ '编辑' if item else '添加' }}角色 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">👑</span> {{ '编辑' if item else '添加' }}角色</h1>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" style="max-width: 500px;">
+                <div class="form-group">
+                    <label class="form-label">角色名称 *</label>
+                    <input type="text" class="form-control" name="role_name" value="{{ item['role_name']|default('') }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">角色编码 *</label>
+                    <input type="text" class="form-control" name="role_code" value="{{ item['role_code']|default('') }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">角色描述</label>
+                    <textarea class="form-control" name="description" rows="3">{{ item['description']|default('') }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">权限配置</label>
+                    <textarea class="form-control" name="permissions" rows="4" placeholder="权限列表，逗号分隔">{{ item['permissions']|default('') }}</textarea>
+                </div>
+                {% if item %}
+                <div class="form-group">
+                    <label class="form-label">状态</label>
+                    <select class="form-control" name="status">
+                        <option value="启用" {% if item['status'] == '启用' %}selected{% endif %}">启用</option>
+                        <option value="停用" {% if item['status'] == '停用' %}selected{% endif %}">停用</option>
+                    </select>
+                </div>
+                {% endif %}
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <a href="{{ url_for('role_list') }}" class="btn btn-secondary">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

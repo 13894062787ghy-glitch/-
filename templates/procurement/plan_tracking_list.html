@@ -1,0 +1,49 @@
+﻿{% extends 'layout.html' %}
+{% block title %}计划跟踪表{% endblock %}
+{% block content %}
+<div class="search-bar">
+    <form method="GET" style="display:flex; gap:10px; flex:1; max-width:500px;">
+        <input type="text" class="form-control" name="q" value="" placeholder="搜索..."
+               style="height:40px; border:1.5px solid #e2e8f0; border-radius:24px; padding:0 16px; font-size:13.5px; background:#fff; outline:none; transition:all 0.2s; flex:1;">
+        <button type="submit" class="btn btn-primary" style="height:40px; display:flex; align-items:center; gap:6px; white-space:nowrap;">
+            <span>🔍</span> 搜索
+        </button>
+    </form>
+</div>
+
+<div style="margin-bottom:16px;">
+    <a href="{{ url_for('plan_tracking_add') }}" class="btn btn-primary">+ 新增记录</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>图号</th><th>材料名称</th><th>单位</th><th>供应商</th><th>当前库存</th><th>供货量</th><th>到货数量</th><th>采购状态</th><th>质量状态</th><th>发票状态</th><th>备注</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for p in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#10b981;">{{ p.drawing_no }}</span></td>
+                    <td>{{ p.material_name }}</td>
+                    <td>{{ p.unit }}</td>
+                    <td>{{ p.supplier_name }}</td>
+                    <td>{{ p.current_stock }}</td>
+                    <td>{{ p.supply_quantity }}</td>
+                    <td>{{ p.arrived_quantity }}</td>
+                    <td><span class="badge bg-info">{{ p.purchase_status }}</span></td>
+                    <td><span class="badge bg-success">{{ p.quality_status }}</span></td>
+                    <td>{{ p.invoice_status }}</td>
+                    <td>{{ p.remark }}</td>
+                    <td style="white-space:nowrap;">
+                        <a href="{{ url_for('plan_tracking_delete', id=p.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('确定删除此记录？')">删除</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="12"><div class="empty-state"><div class="icon">📋</div><p>暂无记录</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

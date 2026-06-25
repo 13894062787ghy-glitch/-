@@ -1,0 +1,159 @@
+﻿{% extends "layout.html" %}
+
+{% block title %}福利中心 - 智臻管理平台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>🎁 福利中心</h2>
+    <p class="text-muted">公司为您提供的各项福利</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="benefit-card">
+            <div class="benefit-icon">🏥</div>
+            <div class="benefit-name">年度体检</div>
+            <div class="benefit-status status-{{ benefit_status.health }}">{{ benefit_status.health_name }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="benefit-card">
+            <div class="benefit-icon">🎓</div>
+            <div class="benefit-name">培训补贴</div>
+            <div class="benefit-status status-{{ benefit_status.training }}">{{ benefit_status.training_name }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="benefit-card">
+            <div class="benefit-icon">🏖️</div>
+            <div class="benefit-name">带薪年假</div>
+            <div class="benefit-status status-available">可用</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="benefit-card">
+            <div class="benefit-icon">🎉</div>
+            <div class="benefit-name">节日福利</div>
+            <div class="benefit-status status-available">发放中</div>
+        </div>
+    </div>
+</div>
+
+<div class="data-card">
+    <div class="card-header">
+        <h5>📋 福利领取记录</h5>
+    </div>
+    <div class="card-body">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>福利类型</th>
+                    <th>福利内容</th>
+                    <th>领取日期</th>
+                    <th>状态</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.type }}</td>
+                    <td>{{ record.content }}</td>
+                    <td>{{ record.date }}</td>
+                    <td><span class="badge badge-success">{{ record.status }}</span></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">暂无福利领取记录</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="data-card mt-4">
+    <div class="card-header">
+        <h5>🎯 福利预约</h5>
+    </div>
+    <div class="card-body">
+        <div class="booking-grid">
+            <div class="booking-item">
+                <div class="booking-icon">🏥</div>
+                <div class="booking-info">
+                    <h5>年度健康体检</h5>
+                    <p>每年一次全面体检，包含内外科、血常规、心电图等项目</p>
+                    <button class="btn btn-primary btn-sm">立即预约</button>
+                </div>
+            </div>
+            <div class="booking-item">
+                <div class="booking-icon">🦷</div>
+                <div class="booking-info">
+                    <h5>口腔护理套餐</h5>
+                    <p>免费口腔检查、超声波洁牙、涂氟保护</p>
+                    <button class="btn btn-primary btn-sm">立即预约</button>
+                </div>
+            </div>
+            <div class="booking-item">
+                <div class="booking-icon">👀</div>
+                <div class="booking-info">
+                    <h5>视力保护套餐</h5>
+                    <p>免费验光、配镜折扣、叶黄素补充</p>
+                    <button class="btn btn-primary btn-sm">立即预约</button>
+                </div>
+            </div>
+            <div class="booking-item">
+                <div class="booking-icon">💆</div>
+                <div class="booking-info">
+                    <h5>按摩放松服务</h5>
+                    <p>每月一次肩颈按摩，缓解工作疲劳</p>
+                    <button class="btn btn-primary btn-sm">立即预约</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.page-header { margin-bottom: 20px; }
+.page-header h2 { margin: 0 0 4px 0; font-size: 24px; font-weight: 600; }
+.benefit-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.benefit-icon { font-size: 40px; margin-bottom: 12px; }
+.benefit-name { font-size: 15px; font-weight: 600; color: #1e293b; margin-bottom: 8px; }
+.benefit-status { font-size: 12px; padding: 4px 12px; border-radius: 20px; display: inline-block; }
+.status-available { background: #d1fae5; color: #065f46; }
+.status-used { background: #e2e8f0; color: #64748b; }
+.status-pending { background: #fef3c7; color: #92400e; }
+.data-card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.card-header { padding: 18px 24px; border-bottom: 1px solid #e2e8f0; }
+.card-header h5 { margin: 0; font-size: 16px; font-weight: 600; }
+.card-body { padding: 24px; }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th, .data-table td { padding: 12px; text-align: left; font-size: 14px; }
+.data-table th { background: #f8fafc; font-weight: 600; color: #475569; }
+.data-table tr:not(:last-child) td { border-bottom: 1px solid #f1f5f9; }
+.text-center { text-align: center; }
+.text-muted { color: #94a3b8; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+.badge-success { background: #d1fae5; color: #065f46; }
+.booking-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.booking-item {
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 12px;
+}
+.booking-icon { font-size: 36px; }
+.booking-info h5 { margin: 0 0 6px 0; font-size: 15px; color: #1e293b; }
+.booking-info p { margin: 0 0 10px 0; font-size: 12px; color: #64748b; }
+.btn { display: inline-block; padding: 6px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; border: none; font-weight: 500; }
+.btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+</style>
+{% endblock %}

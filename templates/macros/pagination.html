@@ -1,0 +1,129 @@
+﻿{% macro render_pagination(pagination) %}
+{% if pagination.total_pages > 1 %}
+<style>
+    .pagination-wrapper {
+        margin-top: 32px;
+        padding: 24px 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .pagination-container {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        padding: 8px 16px;
+        border-radius: 16px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        border: 1px solid #e2e8f0;
+    }
+
+    .pagination-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        height: 40px;
+        padding: 0 12px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: #64748b;
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        font-family: inherit;
+    }
+
+    .pagination-btn:hover:not(.disabled):not(.active) {
+        background: #f1f5f9;
+        color: #1e293b;
+        transform: translateY(-1px);
+    }
+
+    .pagination-btn.active {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .pagination-btn.disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    .pagination-btn.nav {
+        background: #f8fafc;
+        color: #10b981;
+        font-weight: 600;
+    }
+
+    .pagination-btn.nav:hover {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .pagination-ellipsis {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 40px;
+        color: #94a3b8;
+        font-size: 14px;
+    }
+
+    .pagination-info {
+        margin-left: 20px;
+        font-size: 13px;
+        color: #94a3b8;
+        white-space: nowrap;
+    }
+
+    .pagination-info strong {
+        color: #10b981;
+        font-weight: 600;
+    }
+</style>
+
+<div class="pagination-wrapper">
+    <div class="pagination-container">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for(pagination.endpoint, page=pagination.prev_page, **pagination.args) }}" class="pagination-btn nav">
+            ← 上一页
+        </a>
+        {% else %}
+        <span class="pagination-btn disabled">← 上一页</span>
+        {% endif %}
+
+        {% for p in pagination.pages %}
+            {% if p == '...' %}
+            <span class="pagination-ellipsis">···</span>
+            {% else %}
+            <a href="{{ url_for(pagination.endpoint, page=p, **pagination.args) }}" 
+               class="pagination-btn {% if p == pagination.page %}active{% endif %}">
+                {{ p }}
+            </a>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for(pagination.endpoint, page=pagination.next_page, **pagination.args) }}" class="pagination-btn nav">
+            下一页 →
+        </a>
+        {% else %}
+        <span class="pagination-btn disabled">下一页 →</span>
+        {% endif %}
+    </div>
+    <div class="pagination-info">
+        共 <strong>{{ pagination.total }}</strong> 条记录，第 <strong>{{ pagination.page }}</strong>/{{ pagination.total_pages }} 页
+    </div>
+</div>
+{% endif %}
+{% endmacro %}

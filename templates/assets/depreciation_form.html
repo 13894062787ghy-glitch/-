@@ -1,0 +1,71 @@
+﻿{% extends 'layout.html' %}
+{% block title %}添加折旧记录{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">添加折旧记录</h1>
+    <div class="page-breadcrumb"><a href="{{ url_for('asset_depreciation_list') }}">固定资产管理</a> · 添加折旧</div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" style="max-width: 600px;">
+            <div class="form-group">
+                <label>选择资产 *</label>
+                <select name="asset_id" class="form-control" required onchange="updateAssetInfo(this)">
+                    <option value="">请选择资产</option>
+                    {% for a in assets %}
+                    <option value="{{ a.id }}" data-price="{{ a.purchase_price }}" data-residual="{{ a.residual_value }}" data-life="{{ a.useful_life }}">
+                        {{ a.asset_code }} - {{ a.asset_name }} (¥{{ a.purchase_price }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>购入金额</label>
+                    <input type="text" id="purchase_price" readonly class="form-control" style="background:#f8fafc;">
+                </div>
+                <div class="form-group">
+                    <label>残值</label>
+                    <input type="text" id="residual_value" readonly class="form-control" style="background:#f8fafc;">
+                </div>
+                <div class="form-group">
+                    <label>使用年限</label>
+                    <input type="text" id="useful_life" readonly class="form-control" style="background:#f8fafc;">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>折旧日期 *</label>
+                    <input type="date" name="depreciation_date" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>累计折旧(之前)</label>
+                    <input type="number" name="accumulated_depreciation" value="0" min="0" step="0.01" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>备注</label>
+                <textarea name="remark" rows="2" class="form-control"></textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{{ url_for('asset_depreciation_list') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function updateAssetInfo(select) {
+    var option = select.options[select.selectedIndex];
+    document.getElementById('purchase_price').value = '¥' + option.getAttribute('data-price');
+    document.getElementById('residual_value').value = '¥' + option.getAttribute('data-residual');
+    document.getElementById('useful_life').value = option.getAttribute('data-life') + '年';
+}
+</script>
+{% endblock %}

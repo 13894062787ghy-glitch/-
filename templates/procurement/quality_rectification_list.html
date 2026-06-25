@@ -1,0 +1,46 @@
+{% extends 'layout.html' %}
+{% block title %}质量整改确认{% endblock %}
+{% block content %}
+<div class="search-bar">
+    <form method="GET" style="display:flex; gap:10px; flex:1; max-width:500px;">
+        <input type="text" class="form-control" name="q" value="" placeholder="搜索..."
+               style="height:40px; border:1.5px solid #e2e8f0; border-radius:24px; padding:0 16px; font-size:13.5px; background:#fff; outline:none; transition:all 0.2s; flex:1;">
+        <button type="submit" class="btn btn-primary" style="height:40px; display:flex; align-items:center; gap:6px; white-space:nowrap;">
+            <span>🔍</span> 搜索
+        </button>
+    </form>
+</div>
+
+<div style="margin-bottom:16px;">
+    <a href="{{ url_for('quality_rectification_add') }}" class="btn btn-primary">+ 新增记录</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>质量单号</th><th>原因分析</th><th>措施</th><th>执行日期</th><th>发出日期</th><th>接收日期</th><th>反馈</th><th>供方签字</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for q in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#10b981;">{{ q.quality_no }}</span></td>
+                    <td>{{ (q.reason_analysis or '')|truncate(30, True) }}</td>
+                    <td>{{ (q.measures or '')|truncate(30, True) }}</td>
+                    <td>{{ q.execute_date if q.execute_date else '' }}</td>
+                    <td>{{ q.send_date if q.send_date else '' }}</td>
+                    <td>{{ q.receive_date if q.receive_date else '' }}</td>
+                    <td>{{ (q.receive_feedback or '')|truncate(30, True) }}</td>
+                    <td>{{ q.supplier_signature or '' }}</td>
+                    <td style="white-space:nowrap;">
+                        <a href="{{ url_for('quality_rectification_delete', id=q.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('确定删除此记录？')">删除</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9"><div class="empty-state"><div class="icon">📋</div><p>暂无记录</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

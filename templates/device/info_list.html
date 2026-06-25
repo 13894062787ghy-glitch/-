@@ -1,0 +1,36 @@
+﻿{% from 'macros.html' import render_search, render_add_button %}
+{% extends 'layout.html' %}
+{% block title %}设备基本信息{% endblock %}
+{% block content %}
+{{ render_search(keyword, '搜索设备名称...') }}
+<div style="display:flex; gap:10px; margin-bottom:16px;">
+    {{ render_add_button(url_for('device_info_add'), '+ 新增设备') }}
+    <a href="{{ url_for('device_export', type='info') }}" class="btn btn-outline-secondary" style="height:40px; display:flex; align-items:center; gap:6px;">
+        📥 导出CSV
+    </a>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>设备编码</th><th>设备名称</th><th>供应商</th><th>规格型号</th><th>单价</th><th>生产厂家</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for d in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#10b981;">{{ d.device_code }}</span></td>
+                    <td>{{ d.device_name }}</td><td>{{ d.supplier }}</td><td>{{ d.spec_model }}</td>
+                    <td>¥{{ '%.2f'|format(d.unit_price) }}</td><td>{{ d.manufacturer }}</td>
+                    <td style="white-space:nowrap;">
+                        <a href="{{ url_for('device_info_edit', id=d.id) }}" class="btn btn-outline-primary btn-sm">✏️ 编辑</a>
+                        <a href="{{ url_for('device_info_delete', id=d.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('确定删除？')">🗑️</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7"><div class="empty-state"><div class="icon">📦</div><p>暂无设备记录</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

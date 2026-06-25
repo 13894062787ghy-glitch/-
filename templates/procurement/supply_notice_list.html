@@ -1,0 +1,46 @@
+﻿{% extends 'layout.html' %}
+{% block title %}供货计划通知单{% endblock %}
+{% block content %}
+<div class="search-bar">
+    <form method="GET" style="display:flex; gap:10px; flex:1; max-width:500px;">
+        <input type="text" class="form-control" name="q" value="" placeholder="搜索..."
+               style="height:40px; border:1.5px solid #e2e8f0; border-radius:24px; padding:0 16px; font-size:13.5px; background:#fff; outline:none; transition:all 0.2s; flex:1;">
+        <button type="submit" class="btn btn-primary" style="height:40px; display:flex; align-items:center; gap:6px; white-space:nowrap;">
+            <span>🔍</span> 搜索
+        </button>
+    </form>
+</div>
+
+<div style="margin-bottom:16px;">
+    <a href="{{ url_for('supply_notice_add') }}" class="btn btn-primary">+ 新增记录</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>供应商</th><th>材料名称</th><th>规格型号</th><th>单位</th><th>供货量</th><th>到货日期</th><th>单价</th><th>备注</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for s in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#10b981;">{{ s.supplier_name }}</span></td>
+                    <td>{{ s.material_name }}</td>
+                    <td>{{ s.spec_model }}</td>
+                    <td>{{ s.unit }}</td>
+                    <td>{{ s.supply_quantity }}</td>
+                    <td>{{ s.arrival_date if s.arrival_date else '' }}</td>
+                    <td style="color:#10b981;">¥{{ '%.2f'|format(s.unit_price) }}</td>
+                    <td>{{ s.remark }}</td>
+                    <td style="white-space:nowrap;">
+                        <a href="{{ url_for('supply_notice_delete', id=s.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('确定删除此记录？')">删除</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9"><div class="empty-state"><div class="icon">📋</div><p>暂无记录</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

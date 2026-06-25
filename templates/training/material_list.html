@@ -1,0 +1,43 @@
+﻿{% from 'macros.html' import render_search, render_add_button, render_delete_button, render_edit_button %}
+{% extends 'layout.html' %}
+{% block title %}培训资料{% endblock %}
+{% block content %}
+{{ render_search(keyword, '搜索资料名称或课程名称...') }}
+<div style="display:flex; gap:10px; margin-bottom:16px;">
+    {{ render_add_button(url_for('training_material_add'), '+ 添加资料') }}
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>资料名称</th><th>所属课程</th><th>文件类型</th><th>上传人</th><th>上传日期</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody>
+                {% for m in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#3b82f6;">{{ m.material_name }}</span></td>
+                    <td>{{ m.course_name }}</td>
+                    <td><span class="badge" style="background:#f1f5f9; color:#475569;">{{ m.file_type }}</span></td>
+                    <td>{{ m.uploaded_by }}</td>
+                    <td>{{ m.upload_date }}</td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        {{ render_edit_button(url_for('training_material_edit', id=m.id)) }}
+                        {{ render_delete_button(m.id, url_for('training_material_delete', id=m.id)) }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <div class="icon">📁</div>
+                            <p>暂无培训资料</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+﻿{% from 'macros.html' import render_search, render_add_button, render_delete_button, render_edit_button %}
+{% extends 'layout.html' %}
+{% block title %}维修记录{% endblock %}
+{% block content %}
+{{ render_search(keyword, '搜索资产名称或编号...') }}
+<div style="display:flex; gap:10px; margin-bottom:16px;">
+    {{ render_add_button(url_for('asset_maintenance_add'), '+ 添加维修') }}
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>资产编号</th><th>资产名称</th><th>维修日期</th><th>维修类型</th><th>维修费用</th><th>维修公司</th><th>状态</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody>
+                {% for m in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#3b82f6;">{{ m.asset_code }}</span></td>
+                    <td>{{ m.asset_name }}</td>
+                    <td>{{ m.maintenance_date }}</td>
+                    <td><span class="badge" style="background:#f1f5f9; color:#475569;">{{ m.maintenance_type }}</span></td>
+                    <td style="font-weight:600; color:#ef4444;">¥{{ "%.2f"|format(m.maintenance_cost) if m.maintenance_cost else '0.00' }}</td>
+                    <td>{{ m.maintenance_company }}</td>
+                    <td>
+                        {% if m.status == '已完成' %}<span class="badge bg-success">{{ m.status }}</span>
+                        {% elif m.status == '进行中' %}<span class="badge bg-warning">{{ m.status }}</span>
+                        {% else %}<span class="badge bg-gray">{{ m.status }}</span>{% endif %}
+                    </td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        {{ render_edit_button(url_for('asset_maintenance_edit', id=m.id)) }}
+                        {{ render_delete_button(m.id, url_for('asset_maintenance_delete', id=m.id)) }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <div class="icon">🔧</div>
+                            <p>暂无维修记录</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

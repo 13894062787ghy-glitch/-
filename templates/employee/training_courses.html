@@ -1,0 +1,135 @@
+﻿{% extends "layout.html" %}
+
+{% block title %}培训课程 - 智臻管理平台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>📚 培训课程</h2>
+    <p class="text-muted">查看和报名公司培训课程</p>
+</div>
+
+<div class="data-card">
+    <div class="card-body">
+        <div class="course-grid">
+            {% for course in courses %}
+            <div class="course-card">
+                <div class="course-cover">
+                    <span class="course-icon">📖</span>
+                </div>
+                <div class="course-content">
+                    <h5 class="course-title">{{ course.course_name }}</h5>
+                    <div class="course-meta">
+                        <span>🏢 {{ course.category or '内部培训' }}</span>
+                        <span>⏱️ {{ course.duration }}课时</span>
+                    </div>
+                    <div class="course-trainer">👨‍🏫 {{ course.trainer or '讲师待定' }}</div>
+                    <div class="course-status">
+                        <span class="status-badge status-{{ course.status }}">{{ course.status }}</span>
+                        <span class="course-date">📅 {{ course.start_date }}</span>
+                    </div>
+                    <div class="course-desc">{{ course.description or '暂无描述' }}</div>
+                    <div class="course-actions">
+                        <button class="btn btn-outline-primary btn-sm">查看详情</button>
+                        {% if course.status == '计划中' or course.status == '进行中' %}
+                        <button class="btn btn-primary btn-sm">立即报名</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+.page-header { margin-bottom: 20px; }
+.page-header h2 { margin: 0 0 4px 0; font-size: 24px; font-weight: 600; }
+.data-card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.card-body { padding: 24px; }
+.course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+.course-card {
+    background: #f8fafc;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: all 0.3s;
+}
+.course-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+.course-cover {
+    background: linear-gradient(135deg, #10b981, #059669);
+    padding: 32px;
+    text-align: center;
+}
+.course-icon { font-size: 48px; }
+.course-content { padding: 18px; }
+.course-title {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e293b;
+}
+.course-meta {
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 8px;
+}
+.course-trainer {
+    font-size: 13px;
+    color: #475569;
+    margin-bottom: 8px;
+}
+.course-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+.status-badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+}
+.status-计划中 { background: #fef3c7; color: #92400e; }
+.status-进行中 { background: #dbeafe; color: #1e40af; }
+.status-已完成 { background: #d1fae5; color: #065f46; }
+.course-date { font-size: 12px; color: #64748b; }
+.course-desc {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 14px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.course-actions {
+    display: flex;
+    gap: 8px;
+}
+.btn {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    font-weight: 500;
+}
+.btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+.btn-primary:hover { opacity: 0.9; }
+.btn-outline-primary { background: transparent; border: 1px solid #10b981; color: #10b981; }
+.btn-outline-primary:hover { background: #d1fae5; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+</style>
+{% endblock %}

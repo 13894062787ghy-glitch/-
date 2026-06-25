@@ -1,0 +1,23 @@
+﻿{% from 'macros.html' import render_back_button, render_input, render_textarea %}
+{% extends 'layout.html' %}
+{% block title %}新增供货计划通知单{% endblock %}
+{% block page_title %}➕ 新增供货计划通知单{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('supply_notice_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ render_input('供应商名称', 'supplier_name', '') }}
+            {{ render_input('材料名称', 'material_name', '', 'text', True) }}
+            {{ render_input('规格型号', 'spec_model', '') }}
+            {{ render_input('单位', 'unit', '') }}
+            {{ render_input('供货量', 'supply_quantity', '0', 'number') }}
+            {{ render_input('到货日期', 'arrival_date', '', 'date') }}
+            {{ render_input('单价', 'unit_price', '0', 'number') }}
+            {{ render_textarea('备注', 'remark', '') }}
+            <button type="submit" class="btn btn-primary">💾 保存</button>
+            <a href="{{ url_for('supply_notice_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

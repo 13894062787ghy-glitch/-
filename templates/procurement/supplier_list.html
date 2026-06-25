@@ -1,0 +1,31 @@
+﻿{% from 'macros.html' import render_search, render_add_button %}
+{% extends 'layout.html' %}
+{% block title %}供应商档案{% endblock %}
+{% block content %}
+{{ render_search(keyword, '搜索供应商名称...') }}
+{{ render_add_button(url_for('supplier_add'), '+ 新增供应商') }}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>供应商名称</th><th>联系人</th><th>负责人</th><th>电话</th><th>质保体系</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody>
+                {% for s in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#10b981;">{{ s.supplier_name }}</span></td>
+                    <td>{{ s.contact_person }}</td><td>{{ s.person_in_charge }}</td>
+                    <td>{{ s.phone }}</td><td><span class="badge" style="background:#d1fae5; color:#065f46;">{{ s.quality_system }}</span></td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        <a href="{{ url_for('supplier_edit', id=s.id) }}" class="btn btn-outline-primary btn-sm">✏️ 编辑</a>
+                        <a href="{{ url_for('supplier_delete', id=s.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('确定删除？')">🗑️</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6"><div class="empty-state"><div class="icon">🏭</div><p>暂无供应商记录</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

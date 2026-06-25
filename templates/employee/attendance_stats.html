@@ -1,0 +1,206 @@
+﻿{% extends "layout.html" %}
+
+{% block title %}考勤统计 - 智臻管理平台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>📊 我的考勤统计</h2>
+    <p class="text-muted">{{ year_month }} 月度考勤统计</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card stat-primary">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.normal }}</div>
+                <div class="stat-label">正常出勤（天）</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-warning">
+            <div class="stat-icon">⏰</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.late }}</div>
+                <div class="stat-label">迟到（次）</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-warning">
+            <div class="stat-icon">🏃</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.early }}</div>
+                <div class="stat-label">早退（次）</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-danger">
+            <div class="stat-icon">❌</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.absent }}</div>
+                <div class="stat-label">旷工（天）</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="data-card">
+            <div class="card-header">
+                <h5>📅 出勤概览</h5>
+            </div>
+            <div class="card-body">
+                <div class="overview-item">
+                    <span>应出勤天数</span>
+                    <span class="value">{{ stats.total }}</span>
+                </div>
+                <div class="overview-item">
+                    <span>实际出勤</span>
+                    <span class="value">{{ stats.normal + stats.late + stats.early }}</span>
+                </div>
+                <div class="overview-item">
+                    <span>请假天数</span>
+                    <span class="value warning">{{ stats.leave }}</span>
+                </div>
+                <div class="overview-item">
+                    <span>出差天数</span>
+                    <span class="value">{{ stats.trip }}</span>
+                </div>
+                <div class="overview-item">
+                    <span>出勤率</span>
+                    <span class="value success">{{ stats.rate }}%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="data-card">
+            <div class="card-header">
+                <h5>📈 本月考勤日历</h5>
+            </div>
+            <div class="card-body">
+                <div class="attendance-calendar">
+                    <div class="calendar-weekdays">
+                        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+                    </div>
+                    <div class="calendar-days">
+                        {% for day in calendar_days %}
+                        <div class="calendar-day {% if day.status == '正常' %}day-normal{% elif day.status == '迟到' %}day-late{% elif day.status == '早退' %}day-early{% elif day.status == '旷工' %}day-absent{% elif day.status == '请假' %}day-leave{% elif day.status == '周末' %}day-weekend{% endif %}">
+                            <span class="day-num">{{ day.day }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="calendar-legend">
+                    <span><i class="legend-dot day-normal"></i>正常</span>
+                    <span><i class="legend-dot day-late"></i>迟到</span>
+                    <span><i class="legend-dot day-early"></i>早退</span>
+                    <span><i class="legend-dot day-absent"></i>旷工</span>
+                    <span><i class="legend-dot day-leave"></i>请假</span>
+                    <span><i class="legend-dot day-weekend"></i>周末</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.page-header { margin-bottom: 20px; }
+.page-header h2 { margin: 0 0 4px 0; font-size: 24px; font-weight: 600; }
+.stat-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.stat-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+}
+.stat-primary .stat-icon { background: #dbeafe; }
+.stat-warning .stat-icon { background: #fef3c7; }
+.stat-danger .stat-icon { background: #fee2e2; }
+.stat-number { font-size: 28px; font-weight: 700; color: #1e293b; }
+.stat-label { font-size: 13px; color: #64748b; }
+.data-card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.card-header { padding: 18px 24px; border-bottom: 1px solid #e2e8f0; }
+.card-header h5 { margin: 0; font-size: 16px; font-weight: 600; }
+.card-body { padding: 24px; }
+.overview-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+}
+.overview-item:last-child { border-bottom: none; }
+.overview-item .value { font-weight: 600; color: #1e293b; }
+.overview-item .value.warning { color: #f59e0b; }
+.overview-item .value.success { color: #10b981; }
+.attendance-calendar { margin-bottom: 16px; }
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+}
+.calendar-weekdays span {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    padding: 8px 0;
+}
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+.calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 13px;
+    background: #f1f5f9;
+}
+.day-normal { background: #d1fae5; color: #065f46; }
+.day-late { background: #fef3c7; color: #92400e; }
+.day-early { background: #fed7aa; color: #9a3412; }
+.day-absent { background: #fee2e2; color: #991b1b; }
+.day-leave { background: #e0e7ff; color: #3730a3; }
+.day-weekend { background: #f8fafc; color: #cbd5e1; }
+.day-num { font-weight: 500; }
+.calendar-legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: #64748b;
+}
+.calendar-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    display: inline-block;
+}
+</style>
+{% endblock %}

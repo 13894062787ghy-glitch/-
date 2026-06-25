@@ -1,0 +1,274 @@
+﻿{% from 'macros.html' import render_back_button %}
+{% extends 'layout.html' %}
+{% block title %}{% if item %}编辑工资信息{% else %}新增工资信息{% endif %}{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('salary_list')) }}
+
+<div class="card">
+    <div class="card-body" style="padding:28px;">
+        <form method="POST" id="salaryForm">
+            <div class="row g-4">
+
+                <!-- 基本信息 -->
+                <div class="col-12">
+                    <div class="form-section-title">📋 基本信息</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">个人工资号 <span class="required">*</span></label>
+                        <input type="text" class="form-control-custom" name="personal_salary_no" value="{{ item.personal_salary_no if item else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">员工姓名 <span class="required">*</span></label>
+                        <input type="text" class="form-control-custom" name="employee_name" value="{{ item.employee_name if item else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">部门编号</label>
+                        <input type="text" class="form-control-custom" name="department_no" value="{{ item.department_no if item else '' }}">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">部门名称</label>
+                        <input type="text" class="form-control-custom" name="department_name" value="{{ item.department_name if item else '' }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">工资年份 <span class="required">*</span></label>
+                        <input type="number" class="form-control-custom" name="salary_year" value="{{ item.salary_year if item else 2025 }}" required min="2000" max="2100">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">工资月份 <span class="required">*</span></label>
+                        <input type="number" class="form-control-custom" name="salary_month" value="{{ item.salary_month if item else 1 }}" required min="1" max="12">
+                    </div>
+                </div>
+
+                <!-- 工资项目（收入） -->
+                <div class="col-12">
+                    <div class="form-section-title" style="color:#059669;">💰 工资项目（收入）</div>
+                </div>
+                <div class="col-md-3"><div class="form-group-custom"><label class="form-label-custom">岗位工资</label><input type="number" class="form-control-custom salary-input" name="position_salary" value="{{ item.position_salary if item else 0 }}" min="0"></div></div>
+                <div class="col-md-3"><div class="form-group-custom"><label class="form-label-custom">年功工资</label><input type="number" class="form-control-custom salary-input" name="seniority_salary" value="{{ item.seniority_salary if item else 0 }}" min="0"></div></div>
+                <div class="col-md-3"><div class="form-group-custom"><label class="form-label-custom">固定合计</label><input type="number" class="form-control-custom salary-input" name="fixed_total" value="{{ item.fixed_total if item else 0 }}" min="0"></div></div>
+                <div class="col-md-3"><div class="form-group-custom"><label class="form-label-custom">效益工资</label><input type="number" class="form-control-custom salary-input" name="performance_salary" value="{{ item.performance_salary if item else 0 }}" min="0"></div></div>
+                <div class="col-md-3"><div class="form-group-custom"><label class="form-label-custom">加班/值班</label><input type="number" class="form-control-custom salary-input" name="overtime_salary" value="{{ item.overtime_salary if item else 0 }}" min="0"></div></div>
+                <div class="col-md-3"><div class="form-group-custom"><label class="form-label-custom">补扣工资</label><input type="number" class="form-control-custom salary-input" name="supplement_deduct" value="{{ item.supplement_deduct if item else 0 }}"></div></div>
+                <div class="col-md-3"><div class="form-group-custom"><label class="form-label-custom">独生保健补贴</label><input type="number" class="form-control-custom salary-input" name="one_child_subsidy" value="{{ item.one_child_subsidy if item else 0 }}" min="0"></div></div>
+                <div class="col-md-3"><div class="form-group-custom"><label class="form-label-custom">房屋补贴</label><input type="number" class="form-control-custom salary-input" name="housing_subsidy" value="{{ item.housing_subsidy if item else 0 }}" min="0"></div></div>
+
+                <!-- 扣除项目 -->
+                <div class="col-12">
+                    <div class="form-section-title" style="color:#ef4444;">✂️ 扣除项目</div>
+                </div>
+                <div class="col-md-3"><div class="form-group-custom"><label class="form-label-custom">公积金</label><input type="number" class="form-control-custom deduct-input" name="housing_fund" value="{{ item.housing_fund if item else 0 }}" min="0"></div></div>
+                <div class="col-md-3"><div class="form-group-custom"><label class="form-label-custom">养老保险</label><input type="number" class="form-control-custom deduct-input" name="endowment_insurance" value="{{ item.endowment_insurance if item else 0 }}" min="0"></div></div>
+                <div class="col-md-3"><div class="form-group-custom"><label class="form-label-custom">失业保险</label><input type="number" class="form-control-custom deduct-input" name="unemployment_insurance" value="{{ item.unemployment_insurance if item else 0 }}" min="0"></div></div>
+                <div class="col-md-3"><div class="form-group-custom"><label class="form-label-custom">医疗保险</label><input type="number" class="form-control-custom deduct-input" name="medical_insurance" value="{{ item.medical_insurance if item else 0 }}" min="0"></div></div>
+                <div class="col-md-3"><div class="form-group-custom"><label class="form-label-custom">所得税</label><input type="number" class="form-control-custom deduct-input" name="income_tax" value="{{ item.income_tax if item else 0 }}" min="0"></div></div>
+
+                <!-- 计算结果 -->
+                <div class="col-12">
+                    <div class="form-section-title" style="color:#6366f1;">📊 计算结果</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="calc-card">
+                        <div class="calc-label">应发工资（合计）</div>
+                        <div class="calc-value income">¥<span id="totalSalary">0.00</span></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="calc-card">
+                        <div class="calc-label">扣除合计</div>
+                        <div class="calc-value deduct">¥<span id="totalDeduct">0.00</span></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="calc-card highlight">
+                        <div class="calc-label">实发工资</div>
+                        <div class="calc-value net">¥<span id="netSalary">0.00</span></div>
+                    </div>
+                </div>
+
+                <!-- 提交按钮 -->
+                <div class="col-12" style="margin-top:12px;">
+                    <button type="submit" class="btn btn-primary" style="height:44px; padding:0 32px; font-size:15px;">
+                        💾 保存
+                    </button>
+                    <a href="{{ url_for('salary_list') }}" class="btn btn-outline-secondary" style="height:44px; padding:0 24px; margin-left:10px;">
+                        取消
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .form-section-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 4px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #e2e8f0;
+        margin-top: 8px;
+    }
+
+    .form-group-custom {
+        margin-bottom: 4px;
+    }
+
+    .form-label-custom {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #475569;
+        margin-bottom: 5px;
+    }
+
+    .form-label-custom .required {
+        color: #ef4444;
+    }
+
+    .form-control-custom {
+        width: 100%;
+        height: 40px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0 14px;
+        font-size: 13.5px;
+        font-family: inherit;
+        color: #1e293b;
+        background: #f8fafc;
+        outline: none;
+        transition: all 0.2s;
+    }
+
+    .form-control-custom:focus {
+        border-color: #10b981;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    .form-control-custom.error {
+        border-color: #ef4444;
+        background: #fef2f2;
+    }
+
+    /* Calc Cards */
+    .calc-card {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 16px;
+        text-align: center;
+        border: 1px solid #e2e8f0;
+    }
+
+    .calc-card.highlight {
+        background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+        border-color: #818cf8;
+    }
+
+    .calc-label {
+        font-size: 12px;
+        color: #64748b;
+        margin-bottom: 4px;
+    }
+
+    .calc-value {
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .calc-value.income { color: #059669; }
+    .calc-value.deduct { color: #ef4444; }
+    .calc-value.net { color: #4f46e5; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 自动计算函数
+    function calculate() {
+        // 收入项
+        const position = parseFloat(document.querySelector('[name="position_salary"]').value) || 0;
+        const seniority = parseFloat(document.querySelector('[name="seniority_salary"]').value) || 0;
+        const fixed = parseFloat(document.querySelector('[name="fixed_total"]').value) || 0;
+        const performance = parseFloat(document.querySelector('[name="performance_salary"]').value) || 0;
+        const overtime = parseFloat(document.querySelector('[name="overtime_salary"]').value) || 0;
+        const supplement = parseFloat(document.querySelector('[name="supplement_deduct"]').value) || 0;
+        const oneChild = parseFloat(document.querySelector('[name="one_child_subsidy"]').value) || 0;
+        const housingSub = parseFloat(document.querySelector('[name="housing_subsidy"]').value) || 0;
+        
+        // 扣除项
+        const housingFund = parseFloat(document.querySelector('[name="housing_fund"]').value) || 0;
+        const endowment = parseFloat(document.querySelector('[name="endowment_insurance"]').value) || 0;
+        const unemployment = parseFloat(document.querySelector('[name="unemployment_insurance"]').value) || 0;
+        const medical = parseFloat(document.querySelector('[name="medical_insurance"]').value) || 0;
+        const incomeTax = parseFloat(document.querySelector('[name="income_tax"]').value) || 0;
+        
+        // 计算
+        const totalIncome = position + seniority + fixed + performance + overtime + supplement + oneChild + housingSub;
+        const totalDeduct = housingFund + endowment + unemployment + medical + incomeTax;
+        const netSalary = totalIncome - totalDeduct;
+        
+        // 更新显示
+        document.getElementById('totalSalary').textContent = totalIncome.toFixed(2);
+        document.getElementById('totalDeduct').textContent = totalDeduct.toFixed(2);
+        document.getElementById('netSalary').textContent = netSalary.toFixed(2);
+    }
+    
+    // 绑定事件
+    document.querySelectorAll('.salary-input, .deduct-input').forEach(input => {
+        input.addEventListener('input', calculate);
+        input.addEventListener('change', calculate);
+    });
+    
+    // 初始计算
+    calculate();
+    
+    // 表单验证
+    const form = document.getElementById('salaryForm');
+    form.addEventListener('submit', function(e) {
+        let isValid = true;
+        const requiredFields = form.querySelectorAll('[required]');
+        
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                field.classList.add('error');
+                isValid = false;
+            } else {
+                field.classList.remove('error');
+            }
+        });
+        
+        // 验证月份
+        const month = parseInt(document.querySelector('[name="salary_month"]').value);
+        if (month < 1 || month > 12) {
+            document.querySelector('[name="salary_month"]').classList.add('error');
+            isValid = false;
+            alert('请输入有效的月份（1-12）');
+        }
+        
+        // 验证年份
+        const year = parseInt(document.querySelector('[name="salary_year"]').value);
+        if (year < 2000 || year > 2100) {
+            document.querySelector('[name="salary_year"]').classList.add('error');
+            isValid = false;
+            alert('请输入有效的年份（2000-2100）');
+        }
+        
+        if (!isValid) {
+            e.preventDefault();
+            alert('请填写所有必填字段并确保输入有效');
+        }
+    });
+});
+</script>
+{% endblock %}

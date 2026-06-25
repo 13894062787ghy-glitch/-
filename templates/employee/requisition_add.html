@@ -1,0 +1,79 @@
+﻿{% extends "layout.html" %}
+
+{% block title %}新建物品领用 - 智臻管理平台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>➕ 新建物品领用申请</h2>
+    <p class="text-muted">填写物品领用信息</p>
+</div>
+
+<div class="data-card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('employee_requisition_add') }}">
+            <div class="mb-3">
+                <label class="form-label">物品分类</label>
+                <select name="category" class="form-select" required>
+                    <option value="">请选择物品分类</option>
+                    <option value="办公用品">办公用品</option>
+                    <option value="文具">文具</option>
+                    <option value="纸张">纸张</option>
+                    <option value="清洁用品">清洁用品</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">物品名称</label>
+                <select name="item_name" class="form-select" required>
+                    <option value="">请选择物品</option>
+                    {% for inv in inventory %}
+                    <option value="{{ inv.name }}" data-stock="{{ inv.stock }}">{{ inv.name }} (库存: {{ inv.stock }}{{ inv.unit }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">申请数量</label>
+                <input type="number" name="quantity" class="form-control" min="1" required placeholder="请输入申请数量">
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">用途说明</label>
+                <textarea name="purpose" class="form-control" rows="3" required placeholder="请简要说明物品用途"></textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">提交申请</button>
+                <a href="{{ url_for('employee_requisition_list') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.page-header { margin-bottom: 20px; }
+.page-header h2 { margin: 0 0 4px 0; font-size: 24px; font-weight: 600; }
+.data-card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.card-body { padding: 24px; }
+.mb-3 { margin-bottom: 18px; }
+.form-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151; }
+.form-control, .form-select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    transition: border-color 0.2s;
+}
+.form-control:focus, .form-select:focus {
+    outline: none;
+    border-color: #10b981;
+}
+textarea.form-control { resize: vertical; min-height: 80px; }
+.form-actions { display: flex; gap: 12px; margin-top: 24px; }
+.btn { display: inline-block; padding: 10px 20px; border-radius: 10px; font-size: 14px; cursor: pointer; border: none; font-weight: 500; text-decoration: none; }
+.btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+.btn-secondary { background: #f1f5f9; color: #64748b; }
+</style>
+{% endblock %}

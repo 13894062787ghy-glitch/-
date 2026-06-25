@@ -1,0 +1,100 @@
+﻿{% extends "layout.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>月度工资统计</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('salary_list') }}" class="btn btn-secondary">返回工资列表</a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="get" action="{{ url_for('salary_statistics_monthly') }}">
+        <label>选择年份：</label>
+        <select name="year" onchange="this.form.submit()">
+            {% for y in years %}
+            <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}年</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div class="stats-grid" style="margin-bottom: 24px;">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+            👥
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">{{ yearly_total.employee_count or 0 }}</div>
+            <div class="stat-label">员工总数</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">
+            💰
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">¥{{ (yearly_total.total_net or 0)|round(2) }}</div>
+            <div class="stat-label">年度实发总额</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+            📊
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">¥{{ (yearly_total.avg_net or 0)|round(2) }}</div>
+            <div class="stat-label">月均工资</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+            🏛️
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">¥{{ (yearly_total.total_tax or 0)|round(2) }}</div>
+            <div class="stat-label">年度个税总额</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>{{ selected_year }}年月度工资明细</h3>
+    </div>
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>月份</th>
+                    <th>人数</th>
+                    <th>应发总额</th>
+                    <th>实发总额</th>
+                    <th>平均工资</th>
+                    <th>最高工资</th>
+                    <th>最低工资</th>
+                    <th>个税总额</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in monthly_stats %}
+                <tr>
+                    <td>{{ item.salary_month }}月</td>
+                    <td>{{ item.employee_count }}</td>
+                    <td>¥{{ (item.total_gross or 0)|round(2) }}</td>
+                    <td>¥{{ (item.total_net or 0)|round(2) }}</td>
+                    <td>¥{{ (item.avg_net or 0)|round(2) }}</td>
+                    <td>¥{{ (item.max_net or 0)|round(2) }}</td>
+                    <td>¥{{ (item.min_net or 0)|round(2) }}</td>
+                    <td>¥{{ (item.total_tax or 0)|round(2) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted">暂无数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

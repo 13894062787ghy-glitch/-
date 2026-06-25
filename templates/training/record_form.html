@@ -1,0 +1,89 @@
+﻿{% extends 'layout.html' %}
+{% block title %}{{ '编辑培训记录' if item else '添加培训记录' }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ '编辑培训记录' if item else '添加培训记录' }}</h1>
+    <div class="page-breadcrumb"><a href="{{ url_for('training_record_list') }}">培训管理</a> · {{ '编辑' if item else '添加' }}</div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" style="max-width: 800px;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>培训课程 *</label>
+                    <select name="course_id" class="form-control" required onchange="updateCourseName(this)">
+                        <option value="">请选择课程</option>
+                        {% for c in courses %}
+                        <option value="{{ c.id }}" {% if item and item.course_id == c.id %}selected{% endif %} data-name="{{ c.course_name }}">{{ c.course_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>课程名称</label>
+                    <input type="text" name="course_name" id="course_name" value="{{ item.course_name if item else '' }}" readonly class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>员工编号</label>
+                    <input type="text" name="employee_no" value="{{ item.employee_no if item else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>员工姓名</label>
+                    <input type="text" name="employee_name" value="{{ item.employee_name if item else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>部门</label>
+                    <input type="text" name="department" value="{{ item.department if item else '' }}" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>出勤情况</label>
+                    <select name="attendance" class="form-control">
+                        <option value="出勤" {% if not item or item.attendance == '出勤' %}selected{% endif %}>出勤</option>
+                        <option value="未出勤" {% if item and item.attendance == '未出勤' %}selected{% endif %}>未出勤</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>完成状态</label>
+                    <select name="completion_status" class="form-control">
+                        <option value="已完成" {% if item and item.completion_status == '已完成' %}selected{% endif %}>已完成</option>
+                        <option value="未完成" {% if not item or item.completion_status == '未完成' %}selected{% endif %}>未完成</option>
+                        <option value="进行中" {% if item and item.completion_status == '进行中' %}selected{% endif %}>进行中</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>成绩</label>
+                    <input type="number" name="score" value="{{ item.score if item else '' }}" min="0" max="100" class="form-control" placeholder="0-100">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>证书编号</label>
+                <input type="text" name="certificate_no" value="{{ item.certificate_no if item else '' }}" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label>备注</label>
+                <textarea name="remark" rows="2" class="form-control">{{ item.remark if item else '' }}</textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{{ url_for('training_record_list') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function updateCourseName(select) {
+    var option = select.options[select.selectedIndex];
+    document.getElementById('course_name').value = option.getAttribute('data-name') || '';
+}
+</script>
+{% endblock %}

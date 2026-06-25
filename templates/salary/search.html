@@ -1,0 +1,138 @@
+﻿{% extends "layout.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>员工工资明细查询</h1>
+</div>
+
+<div class="card" style="margin-bottom: 24px;">
+    <div class="card-body">
+        <form method="get" action="{{ url_for('salary_search') }}" class="filter-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>关键字搜索</label>
+                    <input type="text" name="q" value="{{ keyword }}" placeholder="姓名/工号">
+                </div>
+                <div class="form-group">
+                    <label>年份</label>
+                    <select name="year">
+                        <option value="">全部</option>
+                        {% for y in years %}
+                        <option value="{{ y }}" {% if y|string == selected_year %}selected{% endif %}>{{ y }}年</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>月份</label>
+                    <select name="month">
+                        <option value="">全部</option>
+                        {% for m in months %}
+                        <option value="{{ m }}" {% if m|string == selected_month %}selected{% endif %}>{{ m }}月</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>部门</label>
+                    <select name="dept">
+                        <option value="">全部</option>
+                        {% for d in departments %}
+                        <option value="{{ d }}" {% if d == selected_dept %}selected{% endif %}>{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-top: 22px;">
+                    <button type="submit" class="btn btn-primary">查询</button>
+                    <a href="{{ url_for('salary_search') }}" class="btn btn-secondary">重置</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>查询结果 ({{ pagination.total }} 条记录)</h3>
+    </div>
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>工号</th>
+                    <th>姓名</th>
+                    <th>部门</th>
+                    <th>年月</th>
+                    <th>应发</th>
+                    <th>实发</th>
+                    <th>个税</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.personal_salary_no }}</td>
+                    <td>
+                        <a href="{{ url_for('salary_statistics_personal', employee_name=item.employee_name) }}">
+                            {{ item.employee_name }}
+                        </a>
+                    </td>
+                    <td>{{ item.department_name }}</td>
+                    <td>{{ item.salary_year }}-{{ "%02d"|format(item.salary_month) }}</td>
+                    <td>¥{{ (item.total_salary or 0)|round(2) }}</td>
+                    <td><strong style="color: #10b981;">¥{{ (item.net_salary or 0)|round(2) }}</strong></td>
+                    <td>¥{{ (item.income_tax or 0)|round(2) }}</td>
+                    <td>
+                        <a href="{{ url_for('salary_payslip', id=item.id) }}" class="btn btn-sm btn-secondary" target="_blank">
+                            工资条
+                        </a>
+                        <a href="{{ url_for('salary_edit', id=item.id) }}" class="btn btn-sm btn-primary">
+                            编辑
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted">暂无数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if pagination.total_pages > 1 %}
+<div class="pagination-wrapper">
+    <div class="pagination-container">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for(pagination.endpoint, page=pagination.prev_page, **pagination.args) }}" class="pagination-btn nav">
+            ← 上一页
+        </a>
+        {% else %}
+        <span class="pagination-btn disabled">← 上一页</span>
+        {% endif %}
+
+        {% for p in pagination.pages %}
+            {% if p == '...' %}
+            <span class="pagination-ellipsis">···</span>
+            {% else %}
+            <a href="{{ url_for(pagination.endpoint, page=p, **pagination.args) }}" 
+               class="pagination-btn {% if p == pagination.page %}active{% endif %}">
+                {{ p }}
+            </a>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for(pagination.endpoint, page=pagination.next_page, **pagination.args) }}" class="pagination-btn nav">
+            下一页 →
+        </a>
+        {% else %}
+        <span class="pagination-btn disabled">下一页 →</span>
+        {% endif %}
+    </div>
+    <div class="pagination-info">
+        共 <strong>{{ pagination.total }}</strong> 条记录，第 <strong>{{ pagination.page }}</strong>/{{ pagination.total_pages }} 页
+    </div>
+</div>
+{% endif %}
+{% endblock %}

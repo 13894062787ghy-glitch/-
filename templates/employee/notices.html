@@ -1,0 +1,93 @@
+﻿{% extends "layout.html" %}
+
+{% block title %}公告通知 - 智臻管理平台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2">📢 公告通知</h2>
+    <p class="text-muted">查看公司最新公告和通知</p>
+</div>
+
+<div class="data-card">
+    <div class="card-body">
+        <div class="notice-list">
+            {% for notice in notices %}
+            <div class="notice-item">
+                <div class="notice-left">
+                    <span class="notice-tag notice-tag-{{ notice.type }}">{{ notice.type_name }}</span>
+                </div>
+                <div class="notice-content">
+                    <h4 class="notice-title">{{ notice.title }}</h4>
+                    <div class="notice-meta">
+                        <span>📅 {{ notice.create_date }}</span>
+                        <span>👤 {{ notice.author }}</span>
+                    </div>
+                    <div class="notice-summary">{{ (notice.content or '')|truncate(100, True) }}</div>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <p>暂无公告通知</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+.page-header { margin-bottom: 20px; }
+.page-header h2 { margin: 0 0 4px 0; font-size: 24px; font-weight: 600; }
+.data-card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.card-body { padding: 24px; }
+.notice-list { display: flex; flex-direction: column; gap: 12px; }
+.notice-item {
+    display: flex;
+    gap: 16px;
+    padding: 18px;
+    background: #f8fafc;
+    border-radius: 12px;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+.notice-item:hover {
+    background: #e0f2fe;
+}
+.notice-tag {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.notice-tag-公司公告 { background: #dbeafe; color: #1e40af; }
+.notice-tag-部门通知 { background: #d1fae5; color: #065f46; }
+.notice-tag-制度发布 { background: #fef3c7; color: #92400e; }
+.notice-tag-活动通知 { background: #fce7f3; color: #9d174d; }
+.notice-content { flex: 1; }
+.notice-title {
+    margin: 0 0 6px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e293b;
+}
+.notice-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 8px;
+}
+.notice-summary {
+    font-size: 14px;
+    color: #475569;
+    line-height: 1.5;
+}
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #94a3b8;
+}
+.empty-icon { font-size: 48px; margin-bottom: 12px; }
+</style>
+{% endblock %}

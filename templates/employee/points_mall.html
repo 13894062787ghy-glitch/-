@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% block title %}积分商城 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">🎁</span> 积分商城</h1>
+    <div class="page-actions">
+        <span class="badge badge-warning" style="font-size: 16px; padding: 8px 16px;">
+            我的积分：{{ my_points['total_points'] - my_points['used_points'] if my_points else 0 }}
+        </span>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                {% for item in items %}
+                <div class="col-md-3" style="margin-bottom: 20px;">
+                    <div class="product-card" style="border: 1px solid #e9ecef; border-radius: 12px; padding: 20px; text-align: center;">
+                        <div style="font-size: 48px; margin-bottom: 15px;">🎁</div>
+                        <h4 style="margin-bottom: 10px;">{{ item['item_name'] }}</h4>
+                        <p style="color: #6c757d; font-size: 13px; margin-bottom: 15px;">{{ item['description']|default('-') }}</p>
+                        <p><span class="badge badge-warning" style="font-size: 14px;">{{ item['points'] }} 积分</span></p>
+                        <p style="font-size: 12px; color: #adb5bd;">库存：{{ item['stock'] }}</p>
+                        <button class="btn btn-primary btn-sm" disabled>立即兑换</button>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-12 text-center text-muted py-5">暂无可兑换商品</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+﻿{% from 'macros.html' import render_search, render_add_button, render_delete_button, render_edit_button %}
+{% extends 'layout.html' %}
+{% block title %}培训记录{% endblock %}
+{% block content %}
+{{ render_search(keyword, '搜索课程名称或员工姓名...') }}
+<div style="display:flex; gap:10px; margin-bottom:16px;">
+    {{ render_add_button(url_for('training_record_add'), '+ 添加记录') }}
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>课程名称</th><th>员工编号</th><th>员工姓名</th><th>部门</th><th>出勤情况</th><th>完成状态</th><th>成绩</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody>
+                {% for r in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#3b82f6;">{{ r.course_name }}</span></td>
+                    <td>{{ r.employee_no }}</td>
+                    <td>{{ r.employee_name }}</td>
+                    <td>{{ r.department }}</td>
+                    <td>
+                        {% if r.attendance == '出勤' %}<span class="badge bg-success">{{ r.attendance }}</span>
+                        {% else %}<span class="badge bg-danger">{{ r.attendance }}</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if r.completion_status == '已完成' %}<span class="badge bg-success">{{ r.completion_status }}</span>
+                        {% elif r.completion_status == '未完成' %}<span class="badge bg-danger">{{ r.completion_status }}</span>
+                        {% else %}<span class="badge bg-warning">{{ r.completion_status }}</span>{% endif %}
+                    </td>
+                    <td>{{ r.score if r.score else '-' }}</td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        {{ render_edit_button(url_for('training_record_edit', id=r.id)) }}
+                        {{ render_delete_button(r.id, url_for('training_record_delete', id=r.id)) }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <div class="icon">📝</div>
+                            <p>暂无培训记录</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

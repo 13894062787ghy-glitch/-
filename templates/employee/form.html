@@ -1,0 +1,144 @@
+﻿{% extends 'layout.html' %}
+{% block title %}{% if item %}编辑员工档案{% else %}新增员工档案{% endif %}{% endblock %}
+{% block content %}
+<div style="margin-bottom:16px;">
+    <a href="{{ url_for('employee_list') }}" class="btn btn-outline-secondary">← 返回列表</a>
+</div>
+<div class="card">
+    <div class="card-body" style="padding:28px;">
+        <form method="POST">
+            <div class="row g-4">
+                <div class="col-12"><div class="form-section-title">📋 基本信息</div></div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">员工工号 <span class="required">*</span></label>
+                        <input type="text" class="form-control-custom" name="employee_no" value="{{ item.employee_no if item else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">员工姓名 <span class="required">*</span></label>
+                        <input type="text" class="form-control-custom" name="employee_name" value="{{ item.employee_name if item else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">性别</label>
+                        <select class="form-control-custom" name="gender">
+                            <option value="">请选择</option>
+                            <option value="男" {% if item and item.gender == '男' %}selected{% endif %}>男</option>
+                            <option value="女" {% if item and item.gender == '女' %}selected{% endif %}>女</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">出生日期</label>
+                        <input type="date" class="form-control-custom" name="birth_date" value="{{ item.birth_date if item else '' }}">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">联系电话</label>
+                        <input type="text" class="form-control-custom" name="phone" value="{{ item.phone if item else '' }}">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">邮箱</label>
+                        <input type="email" class="form-control-custom" name="email" value="{{ item.email if item else '' }}">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">身份证号</label>
+                        <input type="text" class="form-control-custom" name="id_card" value="{{ item.id_card if item else '' }}">
+                    </div>
+                </div>
+
+                <div class="col-12"><div class="form-section-title" style="color:#3b82f6;">🏢 工作信息</div></div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">部门</label>
+                        <input type="text" class="form-control-custom" name="department" value="{{ item.department if item else '' }}">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">职位</label>
+                        <input type="text" class="form-control-custom" name="position" value="{{ item.position if item else '' }}">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">入职日期</label>
+                        <input type="date" class="form-control-custom" name="hire_date" value="{{ item.hire_date if item else '' }}">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">状态</label>
+                        <select class="form-control-custom" name="status">
+                            <option value="在职" {% if item and item.status == '在职' %}selected{% endif %}>在职</option>
+                            <option value="离职" {% if item and item.status == '离职' %}selected{% endif %}>离职</option>
+                            <option value="试用期" {% if item and item.status == '试用期' %}selected{% endif %}>试用期</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">学历</label>
+                        <select class="form-control-custom" name="education">
+                            <option value="">请选择</option>
+                            <option value="高中" {% if item and item.education == '高中' %}selected{% endif %}>高中</option>
+                            <option value="大专" {% if item and item.education == '大专' %}selected{% endif %}>大专</option>
+                            <option value="本科" {% if item and item.education == '本科' %}selected{% endif %}>本科</option>
+                            <option value="硕士" {% if item and item.education == '硕士' %}selected{% endif %}>硕士</option>
+                            <option value="博士" {% if item and item.education == '博士' %}selected{% endif %}>博士</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">家庭住址</label>
+                        <input type="text" class="form-control-custom" name="address" value="{{ item.address if item else '' }}">
+                    </div>
+                </div>
+
+                <div class="col-12"><div class="form-section-title" style="color:#f59e0b;">📞 紧急联系人</div></div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">紧急联系人</label>
+                        <input type="text" class="form-control-custom" name="emergency_contact" value="{{ item.emergency_contact if item else '' }}">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">紧急联系电话</label>
+                        <input type="text" class="form-control-custom" name="emergency_phone" value="{{ item.emergency_phone if item else '' }}">
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">备注</label>
+                        <textarea class="form-control-custom" name="remark" rows="3" style="height:auto; padding:10px 14px;">{{ item.remark if item else '' }}</textarea>
+                    </div>
+                </div>
+
+                <div class="col-12" style="margin-top:12px;">
+                    <button type="submit" class="btn btn-primary" style="height:44px; padding:0 32px;">💾 保存</button>
+                    <a href="{{ url_for('employee_list') }}" class="btn btn-outline-secondary" style="height:44px; padding:0 24px; margin-left:10px;">取消</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<style>
+    .form-section-title { font-size:14px; font-weight:600; color:#475569; margin-bottom:4px; padding-bottom:8px; border-bottom:1px solid #e2e8f0; margin-top:8px; }
+    .form-group-custom { margin-bottom:4px; }
+    .form-label-custom { display:block; font-size:12.5px; font-weight:500; color:#475569; margin-bottom:5px; }
+    .form-label-custom .required { color:#ef4444; }
+    .form-control-custom { width:100%; height:40px; border:1.5px solid #e2e8f0; border-radius:10px; padding:0 14px; font-size:13.5px; font-family:inherit; color:#1e293b; background:#f8fafc; outline:none; transition:all 0.2s; }
+    .form-control-custom:focus { border-color:#10b981; background:#fff; box-shadow:0 0 0 3px rgba(16,185,129,0.1); }
+</style>
+{% endblock %}

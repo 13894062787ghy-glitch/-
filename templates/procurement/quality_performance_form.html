@@ -1,0 +1,21 @@
+﻿{% from 'macros.html' import render_back_button, render_input %}
+{% extends 'layout.html' %}
+{% block title %}新增质量业绩{% endblock %}
+{% block page_title %}➕ 新增质量业绩分析{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('quality_performance_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ render_input('供应商', 'supplier', '', 'text', True) }}
+            {{ render_input('采购员', 'buyer', '') }}
+            {{ render_input('产品名称', 'product_name', '') }}
+            {{ render_input('订货数量', 'order_quantity', '0', 'number') }}
+            {{ render_input('到货数量', 'arrival_quantity', '0', 'number') }}
+            {{ render_input('不合格数量', 'unqualified_quantity', '0', 'number') }}
+            <button type="submit" class="btn btn-primary">💾 保存（系统自动计算）</button>
+            <a href="{{ url_for('quality_performance_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

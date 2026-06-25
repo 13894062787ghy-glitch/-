@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+{% block title %}调岗调薪 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">🔀</span> 调岗调薪管理</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('position_change_add') }}" class="btn btn-primary">+ 添加记录</a>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <form class="search-bar" method="GET">
+                <input type="text" name="q" placeholder="搜索员工..." value="{{ keyword }}">
+                <button type="submit" class="btn btn-primary">搜索</button>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>编号</th>
+                            <th>员工</th>
+                            <th>变动类型</th>
+                            <th>原部门/岗位</th>
+                            <th>新部门/岗位</th>
+                            <th>生效日期</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item['change_no'] }}</td>
+                            <td>{{ item['employee_name'] }}</td>
+                            <td><span class="badge badge-info">{{ item['change_type'] }}</span></td>
+                            <td>{{ item['old_dept'] }} / {{ item['old_position'] }}</td>
+                            <td>{{ item['new_dept'] }} / {{ item['new_position'] }}</td>
+                            <td>{{ item['effective_date'] }}</td>
+                            <td><span class="badge badge-success">{{ item['status'] }}</span></td>
+                            <td>
+                                <a href="{{ url_for('position_change_delete', id=item['id']) }}" class="btn-link text-danger" onclick="return confirm('确定删除吗？')">删除</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="8" class="text-center text-muted">暂无调岗调薪记录</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

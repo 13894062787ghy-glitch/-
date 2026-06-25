@@ -1,0 +1,106 @@
+﻿{% extends "layout.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>部门工资分析</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('salary_list') }}" class="btn btn-secondary">返回工资列表</a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="get" action="{{ url_for('salary_statistics_department') }}">
+        <label>选择年份：</label>
+        <select name="year" onchange="this.form.submit()">
+            {% for y in years %}
+            <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}年</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div class="stats-grid" style="margin-bottom: 24px;">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+            🏢
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">{{ dept_stats|length }}</div>
+            <div class="stat-label">部门数量</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">
+            💰
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">¥{{ (total_net or 0)|round(2) }}</div>
+            <div class="stat-label">工资总额</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>{{ selected_year }}年各部门工资明细</h3>
+    </div>
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>部门名称</th>
+                    <th>人数</th>
+                    <th>应发总额</th>
+                    <th>实发总额</th>
+                    <th>平均工资</th>
+                    <th>个税总额</th>
+                    <th>平均绩效</th>
+                    <th>占比</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in dept_stats %}
+                <tr>
+                    <td><strong>{{ item.department_name }}</strong></td>
+                    <td>{{ item.employee_count }}</td>
+                    <td>¥{{ (item.total_gross or 0)|round(2) }}</td>
+                    <td><strong>¥{{ (item.total_net or 0)|round(2) }}</strong></td>
+                    <td>¥{{ (item.avg_net or 0)|round(2) }}</td>
+                    <td>¥{{ (item.total_tax or 0)|round(2) }}</td>
+                    <td>¥{{ (item.avg_performance or 0)|round(2) }}</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 100px; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                                <div style="width: {{ item.percentage }}%; height: 100%; background: linear-gradient(90deg, #10b981, #059669);"></div>
+                            </div>
+                            <span>{{ item.percentage|round(1) }}%</span>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted">暂无数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+        <h3>部门工资占比</h3>
+    </div>
+    <div style="padding: 24px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 16px;">
+            {% for item in dept_stats %}
+            <div style="flex: 1; min-width: 200px; padding: 16px; background: #f8fafc; border-radius: 12px; border-left: 4px solid {% if loop.index0 % 2 == 0 %}#10b981{% else %}#6366f1{% endif %};">
+                <div style="font-weight: 600; margin-bottom: 8px;">{{ item.department_name }}</div>
+                <div style="font-size: 20px; font-weight: 700; color: #1e293b;">¥{{ (item.total_net or 0)|round(0) }}</div>
+                <div style="font-size: 13px; color: #64748b; margin-top: 4px;">占比 {{ item.percentage|round(1) }}%</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+﻿{% extends "layout.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>个人工资成长曲线 - {{ employee_name }}</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('salary_search') }}" class="btn btn-secondary">返回查询</a>
+        <a href="{{ url_for('salary_list') }}" class="btn btn-secondary">返回工资列表</a>
+    </div>
+</div>
+
+{% if employee %}
+<div class="card" style="margin-bottom: 24px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; padding: 24px;">
+        <div>
+            <div style="font-size: 13px; color: #64748b; margin-bottom: 4px;">工号</div>
+            <div style="font-size: 16px; font-weight: 600;">{{ employee.personal_salary_no }}</div>
+        </div>
+        <div>
+            <div style="font-size: 13px; color: #64748b; margin-bottom: 4px;">部门</div>
+            <div style="font-size: 16px; font-weight: 600;">{{ employee.department_name }}</div>
+        </div>
+        <div>
+            <div style="font-size: 13px; color: #64748b; margin-bottom: 4px;">工资记录数</div>
+            <div style="font-size: 16px; font-weight: 600;">{{ personal_records|length }} 条</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if yearly_summary %}
+<div class="stats-grid" style="margin-bottom: 24px;">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+            💰
+        </div>
+        <div class="stat-info">
+            <div class="stat-label">累计收入</div>
+            <div class="stat-value">¥{{ (yearly_summary[0].total_net or 0)|round(2) }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">
+            📊
+        </div>
+        <div class="stat-info">
+            <div class="stat-label">月均工资</div>
+            <div class="stat-value">¥{{ (yearly_summary[0].avg_net or 0)|round(2) }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h3>年度汇总</h3>
+    </div>
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>年份</th>
+                    <th>月份数</th>
+                    <th>应发总额</th>
+                    <th>实发总额</th>
+                    <th>月均实发</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in yearly_summary %}
+                <tr>
+                    <td><strong>{{ item.salary_year }}</strong></td>
+                    <td>{{ item.months }}个月</td>
+                    <td>¥{{ (item.total_gross or 0)|round(2) }}</td>
+                    <td><strong>¥{{ (item.total_net or 0)|round(2) }}</strong></td>
+                    <td>¥{{ (item.avg_net or 0)|round(2) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">暂无数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+        <h3>工资明细记录</h3>
+    </div>
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>年月</th>
+                    <th>岗位工资</th>
+                    <th>年功工资</th>
+                    <th>绩效工资</th>
+                    <th>加班工资</th>
+                    <th>补贴</th>
+                    <th>社保扣除</th>
+                    <th>个税</th>
+                    <th>实发工资</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in personal_records %}
+                <tr>
+                    <td><strong>{{ item.salary_year }}-{{ "%02d"|format(item.salary_month) }}</strong></td>
+                    <td>¥{{ (item.position_salary or 0)|round(2) }}</td>
+                    <td>¥{{ (item.seniority_salary or 0)|round(2) }}</td>
+                    <td>¥{{ (item.performance_salary or 0)|round(2) }}</td>
+                    <td>¥{{ (item.overtime_salary or 0)|round(2) }}</td>
+                    <td>¥{{ ((item.one_child_subsidy or 0) + (item.housing_subsidy or 0))|round(2) }}</td>
+                    <td>¥{{ ((item.housing_fund or 0) + (item.endowment_insurance or 0) + (item.unemployment_insurance or 0) + (item.medical_insurance or 0))|round(2) }}</td>
+                    <td>¥{{ (item.income_tax or 0)|round(2) }}</td>
+                    <td><strong style="color: #10b981;">¥{{ (item.net_salary or 0)|round(2) }}</strong></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" class="text-center text-muted">暂无数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

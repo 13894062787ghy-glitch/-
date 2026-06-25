@@ -1,0 +1,20 @@
+﻿{% from 'macros.html' import render_back_button, render_input, render_textarea %}
+{% extends 'layout.html' %}
+{% block title %}新增采购记录{% endblock %}
+{% block page_title %}➕ 新增采购记录{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('device_purchase_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ render_input('采购日期', 'purchase_date', '', 'date') }}
+            {{ render_input('设备编码', 'device_code', '') }}
+            {{ render_input('设备名称', 'device_name', '', 'text', True) }}
+            {{ render_input('采购数量', 'purchase_quantity', '0', 'number') }}
+            {{ render_textarea('备注', 'remark', '') }}
+            <button type="submit" class="btn btn-primary">💾 保存</button>
+            <a href="{{ url_for('device_purchase_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

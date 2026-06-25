@@ -1,0 +1,28 @@
+﻿{% from 'macros.html' import render_back_button, render_input %}
+{% extends 'layout.html' %}
+{% block title %}新增供应商产品{% endblock %}
+{% block page_title %}➕ 新增供应商产品{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('supplier_product_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3 row">
+                <label class="col-sm-2 col-form-label">供应商</label>
+                <div class="col-sm-10">
+                    <select class="form-select" name="supplier_id">
+                        {% for b in suppliers %}<option value="{{ b.id }}">{{ b.supplier_name }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            {{ render_input('图号', 'drawing_no', '') }}
+            {{ render_input('型号', 'model', '') }}
+            {{ render_input('规格', 'spec', '') }}
+            {{ render_input('单价', 'unit_price', '0', 'number') }}
+            {{ render_input('比例(%)', 'proportion', '0', 'number') }}
+            <button type="submit" class="btn btn-primary">💾 保存</button>
+            <a href="{{ url_for('supplier_product_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

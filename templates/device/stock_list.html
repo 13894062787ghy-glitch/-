@@ -1,0 +1,38 @@
+﻿{% from 'macros.html' import render_search, render_add_button %}
+{% extends 'layout.html' %}
+{% block title %}设备库存信息{% endblock %}
+{% block content %}
+{{ render_search(keyword, '搜索设备名称...') }}
+{{ render_add_button(url_for('device_stock_add'), '+ 新增库存') }}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>设备编码</th><th>设备名称</th><th>库存</th><th>状态</th><th>临界值</th><th>存放位置</th><th>备注</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for d in items %}
+                <tr {% if d.stock_quantity <= d.critical_value %}class="low-stock"{% endif %}>
+                    <td><span style="font-weight:600; color:#10b981;">{{ d.device_code }}</span></td>
+                    <td>{{ d.device_name }}</td>
+                    <td><strong>{{ d.stock_quantity }}</strong></td>
+                    <td>
+                        {% if d.device_status == '正常' %}<span class="badge bg-success">{{ d.device_status }}</span>
+                        {% elif d.device_status == '维修中' %}<span class="badge bg-warning">{{ d.device_status }}</span>
+                        {% elif d.device_status == '已报废' %}<span class="badge bg-danger">{{ d.device_status }}</span>
+                        {% else %}<span class="badge" style="background:#fef3c7; color:#92400e;">{{ d.device_status }}</span>{% endif %}
+                    </td>
+                    <td>{{ d.critical_value }}</td><td>{{ d.storage_location }}</td><td>{{ d.remark }}</td>
+                    <td style="white-space:nowrap;">
+                        <a href="{{ url_for('device_stock_edit', id=d.id) }}" class="btn btn-outline-primary btn-sm">✏️</a>
+                        <a href="{{ url_for('device_stock_delete', id=d.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('确定删除？')">🗑️</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8"><div class="empty-state"><div class="icon">📦</div><p>暂无库存记录</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

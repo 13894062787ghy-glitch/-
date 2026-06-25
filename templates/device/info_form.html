@@ -1,0 +1,22 @@
+﻿{% from 'macros.html' import render_back_button, render_input, render_textarea %}
+{% extends 'layout.html' %}
+{% block title %}{% if item %}编辑设备{% else %}新增设备{% endif %}{% endblock %}
+{% block page_title %}{% if item %}✏️ 编辑设备信息{% else %}➕ 新增设备信息{% endif %}{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('device_info_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ render_input('设备编码', 'device_code', item.device_code if item else '', 'text', True) }}
+            {{ render_input('设备名称', 'device_name', item.device_name if item else '', 'text', True) }}
+            {{ render_input('供应商', 'supplier', item.supplier if item else '') }}
+            {{ render_input('规格型号', 'spec_model', item.spec_model if item else '') }}
+            {{ render_input('单价', 'unit_price', item.unit_price if item else '0', 'number') }}
+            {{ render_input('生产厂家', 'manufacturer', item.manufacturer if item else '') }}
+            {{ render_textarea('备注', 'remark', item.remark if item else '') }}
+            <button type="submit" class="btn btn-primary">💾 保存</button>
+            <a href="{{ url_for('device_info_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

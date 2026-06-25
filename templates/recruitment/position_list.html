@@ -1,0 +1,49 @@
+﻿{% from 'macros.html' import render_search, render_add_button, render_delete_button, render_edit_button %}
+{% extends 'layout.html' %}
+{% block title %}职位列表{% endblock %}
+{% block content %}
+{{ render_search(keyword, '搜索职位名称或部门...') }}
+<div style="display:flex; gap:10px; margin-bottom:16px;">
+    {{ render_add_button(url_for('job_position_add'), '+ 发布职位') }}
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>职位名称</th><th>部门</th><th>学历要求</th><th>薪资范围</th><th>职位类型</th><th>状态</th><th>发布日期</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody>
+                {% for p in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#3b82f6;">{{ p.position_name }}</span></td>
+                    <td>{{ p.department }}</td>
+                    <td>{{ p.education }}</td>
+                    <td style="color:#10b981;">{{ p.salary_range }}</td>
+                    <td><span class="badge" style="background:#f1f5f9; color:#475569;">{{ p.position_type }}</span></td>
+                    <td>
+                        {% if p.status == '招聘中' %}<span class="badge bg-success">{{ p.status }}</span>
+                        {% elif p.status == '已关闭' %}<span class="badge bg-gray">{{ p.status }}</span>
+                        {% else %}<span class="badge bg-info">{{ p.status }}</span>{% endif %}
+                    </td>
+                    <td>{{ p.publish_date }}</td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        {{ render_edit_button(url_for('job_position_edit', id=p.id)) }}
+                        {{ render_delete_button(p.id, url_for('job_position_delete', id=p.id)) }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <div class="icon">💼</div>
+                            <p>暂无职位信息</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

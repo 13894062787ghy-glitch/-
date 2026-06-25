@@ -1,0 +1,61 @@
+{% extends "layout.html" %}
+{% block title %}部门管理 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">🏢</span> 部门管理</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('department_add') }}" class="btn btn-primary">+ 添加部门</a>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <form class="search-bar" method="GET">
+                <input type="text" name="q" placeholder="搜索部门..." value="{{ keyword }}">
+                <button type="submit" class="btn btn-primary">搜索</button>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>部门编号</th>
+                            <th>部门名称</th>
+                            <th>部门负责人</th>
+                            <th>联系电话</th>
+                            <th>排序</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item['dept_no'] }}</td>
+                            <td>{{ item['dept_name'] }}</td>
+                            <td>{{ item['dept_head']|default('-') }}</td>
+                            <td>{{ item['phone']|default('-') }}</td>
+                            <td>{{ item['sort_order'] }}</td>
+                            <td>
+                                {% if item['status'] == '在职' %}
+                                <span class="badge badge-success">{{ item['status'] }}</span>
+                                {% else %}
+                                <span class="badge badge-secondary">{{ item['status'] }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('department_edit', id=item['id']) }}" class="btn-link">编辑</a>
+                                <a href="{{ url_for('department_delete', id=item['id']) }}" class="btn-link text-danger" onclick="return confirm('确定删除吗？')">删除</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="text-center text-muted">暂无部门数据</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

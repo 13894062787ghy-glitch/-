@@ -1,0 +1,57 @@
+﻿{% from 'macros.html' import render_search, render_add_button, render_delete_button, render_edit_button %}
+{% extends 'layout.html' %}
+{% block title %}绩效目标{% endblock %}
+{% block content %}
+{{ render_search(keyword, '搜索员工姓名或目标名称...') }}
+<div style="display:flex; gap:10px; margin-bottom:16px;">
+    {{ render_add_button(url_for('performance_objective_add'), '+ 添加目标') }}
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>员工姓名</th><th>部门</th><th>目标名称</th><th>目标值</th><th>实际完成</th><th>完成率</th><th>周期</th><th>状态</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody>
+                {% for o in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#3b82f6;">{{ o.employee_name }}</span></td>
+                    <td>{{ o.department }}</td>
+                    <td>{{ o.objective_title }}</td>
+                    <td>{{ o.target }}</td>
+                    <td>{{ o.actual }}</td>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <div style="width:80px; height:6px; background:#e2e8f0; border-radius:3px; overflow:hidden;">
+                                <div style="height:100%; background:#10b981; width:{{ o.completion_rate }}%;"></div>
+                            </div>
+                            <span style="font-weight:600; color:#10b981;">{{ "%.1f"|format(o.completion_rate) }}%</span>
+                        </div>
+                    </td>
+                    <td>{{ o.period }}</td>
+                    <td>
+                        {% if o.status == '已完成' %}<span class="badge bg-success">{{ o.status }}</span>
+                        {% elif o.status == '进行中' %}<span class="badge bg-info">{{ o.status }}</span>
+                        {% else %}<span class="badge bg-gray">{{ o.status }}</span>{% endif %}
+                    </td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        {{ render_edit_button(url_for('performance_objective_edit', id=o.id)) }}
+                        {{ render_delete_button(o.id, url_for('performance_objective_delete', id=o.id)) }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9">
+                        <div class="empty-state">
+                            <div class="icon">🎯</div>
+                            <p>暂无绩效目标</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

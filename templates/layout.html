@@ -1,0 +1,1147 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}智臻管理平台{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-bg: #1e293b;
+            --sidebar-hover: #334155;
+            --sidebar-active: #10b981;
+            --sidebar-text: #94a3b8;
+            --sidebar-text-hover: #f1f5f9;
+            --main-bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --primary: #10b981;
+            --primary-light: #d1fae5;
+            --primary-dark: #059669;
+            --accent: #6366f1;
+            --accent-light: #e0e7ff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
+            --shadow-lg: 0 4px 20px rgba(0,0,0,0.1);
+            --radius: 16px;
+            --radius-sm: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--main-bg);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===== Top Bar ===== */
+        .topbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 64px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--text-dark);
+            text-decoration: none;
+        }
+
+        .topbar-brand .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 14px;
+            background: var(--main-bg);
+            border-radius: 24px;
+            font-size: 13px;
+            color: var(--text-dark);
+        }
+
+        .topbar-user .avatar {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            padding: 6px 16px;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-logout:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+            background: #fef2f2;
+        }
+
+        /* ===== Layout ===== */
+        .layout { display: flex; min-height: 100vh; }
+
+        /* ===== Sidebar ===== */
+        .sidebar {
+            position: fixed;
+            top: 64px;
+            left: 0;
+            bottom: 0;
+            width: 240px;
+            background: var(--sidebar-bg);
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 999;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb { background: #475569; border-radius: 2px; }
+
+        /* Sidebar Section */
+        .sidebar-section {
+            margin-bottom: 4px;
+            border-radius: 8px;
+            margin-left: 8px;
+            margin-right: 8px;
+            background: #1a1f2e;
+        }
+
+        /* Section Header */
+        .sidebar-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: background 0.15s;
+            border-radius: 8px;
+        }
+
+        .sidebar-section-header:hover {
+            background: var(--sidebar-hover);
+        }
+
+        .sidebar-section:has(.sidebar-section-content) .sidebar-section-header {
+            border-radius: 8px 8px 0 0;
+        }
+
+        .sidebar-section:has(.sidebar-section-content.open) .sidebar-section-header {
+            border-radius: 8px 8px 0 0;
+        }
+
+        .sidebar-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-section-title .icon {
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            background: rgba(16, 185, 129, 0.15);
+            border-radius: 4px;
+            color: var(--primary);
+        }
+
+        .sidebar-section-toggle {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: all 0.2s;
+            color: #64748b;
+            font-size: 10px;
+        }
+
+        .sidebar-section-header:hover .sidebar-section-toggle {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .sidebar-section-toggle.active {
+            transform: rotate(90deg);
+            color: var(--primary);
+        }
+
+        /* Section Content */
+        .sidebar-section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, opacity 0.2s ease;
+            opacity: 0;
+        }
+
+        .sidebar-section-content.open {
+            max-height: 600px;
+            opacity: 1;
+        }
+
+        /* Sidebar Link */
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px 8px 44px;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 400;
+            position: relative;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .sidebar-link .icon {
+            font-size: 14px;
+            width: 18px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar-link:hover {
+            color: var(--sidebar-text-hover);
+            background: var(--sidebar-hover);
+        }
+
+        .sidebar-link.active {
+            color: #fff;
+            background: rgba(16, 185, 129, 0.15);
+            font-weight: 500;
+        }
+
+        .sidebar-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 16px;
+            background: var(--primary);
+            border-radius: 0 3px 3px 0;
+        }
+
+        .sidebar-link.active .icon {
+            color: var(--primary);
+        }
+
+        /* Home Link - Special */
+        .sidebar-home {
+            margin: 16px 8px;
+            padding: 0;
+            background: transparent !important;
+        }
+
+        .sidebar-home .sidebar-link {
+            padding: 10px 16px;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .sidebar-home .sidebar-link:hover {
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .sidebar-home .sidebar-link.active {
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        /* Sidebar Footer */
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 12px 16px;
+            border-top: 1px solid #334155;
+            font-size: 11px;
+            color: #64748b;
+            text-align: center;
+        }
+
+        /* ===== Main Content ===== */
+        .main-wrapper {
+            margin-left: 240px;
+            margin-top: 64px;
+            padding: 28px 32px;
+            min-height: calc(100vh - 64px);
+        }
+
+        /* ===== Page Header ===== */
+        .page-header {
+            margin-bottom: 24px;
+            animation: fadeInDown 0.4s ease;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+            border-radius: 2px;
+        }
+
+        .page-breadcrumb {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            padding-left: 14px;
+        }
+
+        /* ===== Alert ===== */
+        .alert {
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            font-size: 13.5px;
+            margin-bottom: 20px;
+            animation: fadeInDown 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .alert-success { background: #d1fae5; color: #065f46; border-left-color: var(--primary); }
+        .alert-danger { background: #fee2e2; color: #991b1b; border-left-color: #ef4444; }
+        .alert-info { background: #dbeafe; color: #1e40af; border-left-color: #3b82f6; }
+        .alert-warning { background: #fef3c7; color: #92400e; border-left-color: #f59e0b; }
+
+        /* ===== Search Bar ===== */
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.4s ease 0.1s both;
+        }
+
+        /* ===== Buttons ===== */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 24px;
+            padding: 8px 20px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #fff;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+            transform: translateY(-1px);
+            color: #fff;
+        }
+
+        .btn-outline-secondary {
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 8px 20px;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            background: transparent;
+            transition: all 0.2s;
+        }
+
+        .btn-outline-secondary:hover {
+            background: var(--main-bg);
+            border-color: var(--text-muted);
+            color: var(--text-dark);
+        }
+
+        .btn-outline-primary {
+            border: 1.5px solid var(--primary);
+            border-radius: 24px;
+            padding: 5px 14px;
+            font-size: 12px;
+            color: var(--primary);
+            background: transparent;
+            transition: all 0.2s;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-danger {
+            border-radius: 24px;
+            padding: 5px 14px;
+            font-size: 12px;
+            background: #fee2e2;
+            border: none;
+            color: #ef4444;
+            transition: all 0.2s;
+        }
+
+        .btn-danger:hover {
+            background: #ef4444;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        /* ===== Card ===== */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            animation: fadeInUp 0.4s ease 0.15s both;
+        }
+
+        /* ===== Table ===== */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--radius);
+        }
+
+        .table {
+            margin-bottom: 0;
+            font-size: 13.5px;
+            color: var(--text-dark);
+        }
+
+        .table thead th {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            font-weight: 600;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            padding: 14px 18px;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .table thead th:first-child {
+            border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+        }
+
+        .table thead th:last-child {
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        }
+
+        .table tbody td {
+            padding: 16px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .table tbody tr:hover {
+            background: linear-gradient(135deg, #f8fdfb, #f0fdf4);
+            transform: scale(1.002);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.08);
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tbody tr:last-child td:first-child {
+            border-radius: 0 0 0 var(--radius-sm);
+        }
+
+        .table tbody tr:last-child td:last-child {
+            border-radius: 0 0 var(--radius-sm) 0;
+        }
+
+        /* ===== Badge ===== */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 24px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .badge.bg-success { background: #d1fae5 !important; color: #065f46 !important; }
+        .badge.bg-info { background: #dbeafe !important; color: #1e40af !important; }
+        .badge.bg-warning { background: #fef3c7 !important; color: #92400e !important; }
+        .badge.bg-primary { background: #d1fae5 !important; color: #065f46 !important; }
+        .badge.bg-danger { background: #fee2e2 !important; color: #991b1b !important; }
+
+        /* ===== Animations ===== */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Empty State ===== */
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state .icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+            opacity: 0.4;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            margin: 0;
+        }
+
+        /* ===== Low Stock Highlight ===== */
+        tr.low-stock { background: #fffbeb !important; }
+        tr.low-stock td:first-child::before { content: '⚠'; margin-right: 6px; color: #f59e0b; }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-wrapper { margin-left: 0; padding: 20px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="topbar">
+    <a class="topbar-brand" href="{{ url_for('dashboard') }}">
+        <div class="logo-icon">📊</div>
+        <span>智臻管理平台</span>
+    </a>
+    <div class="topbar-right">
+        <div class="topbar-user">
+            <div class="avatar">{{ current_user.username[0]|upper if current_user else 'U' }}</div>
+            <span><strong>{{ current_user.username if current_user else '' }}</strong></span>
+            <span style="color:var(--text-muted); font-size:12px;">{{ current_user.user_type if current_user else '' }}</span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn-logout">退出</a>
+    </div>
+</div>
+
+<div class="layout">
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <!-- Home -->
+        <div class="sidebar-home">
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <span class="icon">🏠</span> 系统首页
+            </a>
+        </div>
+
+        {% if is_admin %}
+        <!-- 工资管理 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('salary-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">💰</span> 工资管理
+                </span>
+                <span class="sidebar-section-toggle" id="salary-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content open" id="salary-section">
+                <a href="{{ url_for('salary_list') }}" class="sidebar-link {% if request.path == '/salary' %}active{% endif %}">
+                    <span class="icon">📊</span> 工资信息
+                </a>
+                <a href="{{ url_for('salary_search') }}" class="sidebar-link {% if '/salary/search' in request.path %}active{% endif %}">
+                    <span class="icon">🔍</span> 工资查询
+                </a>
+                <a href="{{ url_for('salary_statistics_monthly') }}" class="sidebar-link {% if '/salary/statistics' in request.path %}active{% endif %}">
+                    <span class="icon">📈</span> 工资统计
+                </a>
+                <a href="{{ url_for('salary_social_security') }}" class="sidebar-link {% if '/salary/social-security' in request.path %}active{% endif %}">
+                    <span class="icon">🏥</span> 社保公积金
+                </a>
+                <a href="{{ url_for('salary_tax') }}" class="sidebar-link {% if '/salary/tax' in request.path %}active{% endif %}">
+                    <span class="icon">🏛️</span> 税务管理
+                </a>
+                <a href="{{ url_for('salary_bank_transfer') }}" class="sidebar-link {% if '/salary/bank-transfer' in request.path %}active{% endif %}">
+                    <span class="icon">🏦</span> 银行转账
+                </a>
+                <a href="{{ url_for('salary_config') }}" class="sidebar-link {% if '/salary/config' in request.path %}active{% endif %}">
+                    <span class="icon">⚙️</span> 项目配置
+                </a>
+                <a href="{{ url_for('salary_allowance') }}" class="sidebar-link {% if '/salary/allowance' in request.path %}active{% endif %}">
+                    <span class="icon">💵</span> 补贴标准
+                </a>
+            </div>
+        </div>
+
+        <!-- 人力资源管理（新增） -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('hr-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">👥</span> 人力资源管理
+                </span>
+                <span class="sidebar-section-toggle" id="hr-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content" id="hr-section">
+                <a href="{{ url_for('employee_list') }}" class="sidebar-link {% if '/employee' in request.path %}active{% endif %}">
+                    <span class="icon">👤</span> 员工档案
+                </a>
+                <a href="{{ url_for('attendance_list') }}" class="sidebar-link {% if '/attendance' in request.path %}active{% endif %}">
+                    <span class="icon">📅</span> 考勤管理
+                </a>
+                <a href="{{ url_for('leave_list') }}" class="sidebar-link {% if '/leave' in request.path %}active{% endif %}">
+                    <span class="icon">📝</span> 请假管理
+                </a>
+                <a href="{{ url_for('reimbursement_list') }}" class="sidebar-link {% if '/reimbursement' in request.path %}active{% endif %}">
+                    <span class="icon">💰</span> 报销管理
+                </a>
+            </div>
+        </div>
+
+        <!-- 设备管理 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('device-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">📦</span> 设备管理
+                </span>
+                <span class="sidebar-section-toggle" id="device-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content open" id="device-section">
+                <a href="{{ url_for('device_info_list') }}" class="sidebar-link {% if '/device/info' in request.path %}active{% endif %}">
+                    <span class="icon">📋</span> 设备基本信息
+                </a>
+                <a href="{{ url_for('device_stock_list') }}" class="sidebar-link {% if '/device/stock' in request.path %}active{% endif %}">
+                    <span class="icon">📦</span> 设备库存信息
+                </a>
+                <a href="{{ url_for('device_inout_list') }}" class="sidebar-link {% if '/device/inout' in request.path %}active{% endif %}">
+                    <span class="icon">🔄</span> 出入库记录
+                </a>
+                <a href="{{ url_for('device_purchase_list') }}" class="sidebar-link {% if '/device/purchase' in request.path %}active{% endif %}">
+                    <span class="icon">🛒</span> 设备采购清单
+                </a>
+            </div>
+        </div>
+
+        <!-- 采购供应管理 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('procurement-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">🏭</span> 采购供应管理
+                </span>
+                <span class="sidebar-section-toggle" id="procurement-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content" id="procurement-section">
+                <a href="{{ url_for('supplier_list') }}" class="sidebar-link {% if '/suppliers' in request.path and 'product' not in request.path %}active{% endif %}">
+                    <span class="icon">🏭</span> 供应商档案
+                </a>
+                <a href="{{ url_for('supplier_product_list') }}" class="sidebar-link {% if '/supplier_products' in request.path %}active{% endif %}">
+                    <span class="icon">📦</span> 供应商产品
+                </a>
+                <a href="{{ url_for('buyer_list') }}" class="sidebar-link {% if request.endpoint == 'buyer_list' %}active{% endif %}">
+                    <span class="icon">👨‍💼</span> 采购员档案
+                </a>
+                <a href="{{ url_for('buyer_evaluation_list') }}" class="sidebar-link {% if '/buyer_evaluations' in request.path %}active{% endif %}">
+                    <span class="icon">⭐</span> 采购员评价
+                </a>
+                <a href="{{ url_for('reserve_quota_list') }}" class="sidebar-link {% if '/reserve_quota' in request.path %}active{% endif %}">
+                    <span class="icon">📊</span> 储备定额
+                </a>
+                <a href="{{ url_for('quality_eval_param_list') }}" class="sidebar-link {% if '/quality_eval_params' in request.path %}active{% endif %}">
+                    <span class="icon">📝</span> 评价参数定义
+                </a>
+                <a href="{{ url_for('purchase_plan_list') }}" class="sidebar-link {% if '/purchase_plans' in request.path %}active{% endif %}">
+                    <span class="icon">📋</span> 采购计划表
+                </a>
+                <a href="{{ url_for('contract_list') }}" class="sidebar-link {% if '/contracts' in request.path %}active{% endif %}">
+                    <span class="icon">📄</span> 产品订货合同
+                </a>
+                <a href="{{ url_for('supply_notice_list') }}" class="sidebar-link {% if '/supply_notices' in request.path %}active{% endif %}">
+                    <span class="icon">📨</span> 供货计划通知单
+                </a>
+                <a href="{{ url_for('plan_tracking_list') }}" class="sidebar-link {% if '/plan_tracking' in request.path %}active{% endif %}">
+                    <span class="icon">🔍</span> 计划跟踪表
+                </a>
+                <a href="{{ url_for('inspection_list') }}" class="sidebar-link {% if '/inspections' in request.path %}active{% endif %}">
+                    <span class="icon">🔬</span> 请检单
+                </a>
+                <a href="{{ url_for('expense_list') }}" class="sidebar-link {% if '/expenses' in request.path %}active{% endif %}">
+                    <span class="icon">💴</span> 部门费用明细
+                </a>
+                <a href="{{ url_for('quality_rectification_list') }}" class="sidebar-link {% if '/quality_rectifications' in request.path %}active{% endif %}">
+                    <span class="icon">🛠️</span> 质量整改确认
+                </a>
+                <a href="{{ url_for('unqualified_notice_list') }}" class="sidebar-link {% if '/unqualified_notices' in request.path %}active{% endif %}">
+                    <span class="icon">❌</span> 不合格品处理
+                </a>
+                <a href="{{ url_for('cost_analysis_list') }}" class="sidebar-link {% if '/cost_analyses' in request.path %}active{% endif %}">
+                    <span class="icon">💰</span> 采购成本分析
+                </a>
+                <a href="{{ url_for('quality_performance_list') }}" class="sidebar-link {% if '/quality_performance' in request.path %}active{% endif %}">
+                    <span class="icon">⭐</span> 质量业绩分析
+                </a>
+                <a href="{{ url_for('workshop_plan_list') }}" class="sidebar-link {% if '/workshop_plans' in request.path %}active{% endif %}">
+                    <span class="icon">🏭</span> 车间生产计划
+                </a>
+            </div>
+        </div>
+
+        <!-- 招聘管理 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('recruitment-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">💼</span> 招聘管理
+                </span>
+                <span class="sidebar-section-toggle" id="recruitment-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content" id="recruitment-section">
+                <a href="{{ url_for('job_position_list') }}" class="sidebar-link {% if '/recruitment/positions' in request.path %}active{% endif %}">
+                    <span class="icon">📋</span> 职位列表
+                </a>
+                <a href="{{ url_for('resume_list') }}" class="sidebar-link {% if '/recruitment/resumes' in request.path %}active{% endif %}">
+                    <span class="icon">📄</span> 简历管理
+                </a>
+                <a href="{{ url_for('interview_list') }}" class="sidebar-link {% if '/recruitment/interviews' in request.path %}active{% endif %}">
+                    <span class="icon">👥</span> 面试安排
+                </a>
+            </div>
+        </div>
+
+        <!-- 培训管理 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('training-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">📚</span> 培训管理
+                </span>
+                <span class="sidebar-section-toggle" id="training-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content" id="training-section">
+                <a href="{{ url_for('training_course_list') }}" class="sidebar-link {% if '/training/courses' in request.path %}active{% endif %}">
+                    <span class="icon">📋</span> 课程管理
+                </a>
+                <a href="{{ url_for('training_record_list') }}" class="sidebar-link {% if '/training/records' in request.path %}active{% endif %}">
+                    <span class="icon">📝</span> 培训记录
+                </a>
+                <a href="{{ url_for('training_material_list') }}" class="sidebar-link {% if '/training/materials' in request.path %}active{% endif %}">
+                    <span class="icon">📁</span> 培训资料
+                </a>
+            </div>
+        </div>
+
+        <!-- 绩效管理 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('performance-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">📊</span> 绩效管理
+                </span>
+                <span class="sidebar-section-toggle" id="performance-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content" id="performance-section">
+                <a href="{{ url_for('performance_appraisal_list') }}" class="sidebar-link {% if '/performance/appraisals' in request.path %}active{% endif %}">
+                    <span class="icon">📋</span> 绩效考核
+                </a>
+                <a href="{{ url_for('performance_indicator_list') }}" class="sidebar-link {% if '/performance/indicators' in request.path %}active{% endif %}">
+                    <span class="icon">🎯</span> 考核指标
+                </a>
+                <a href="{{ url_for('performance_objective_list') }}" class="sidebar-link {% if '/performance/objectives' in request.path %}active{% endif %}">
+                    <span class="icon">🎯</span> 绩效目标
+                </a>
+            </div>
+        </div>
+
+        <!-- 固定资产管理 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('asset-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">🏢</span> 固定资产管理
+                </span>
+                <span class="sidebar-section-toggle" id="asset-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content" id="asset-section">
+                <a href="{{ url_for('fixed_asset_list') }}" class="sidebar-link {% if '/assets/list' in request.path %}active{% endif %}">
+                    <span class="icon">📋</span> 资产列表
+                </a>
+                <a href="{{ url_for('asset_depreciation_list') }}" class="sidebar-link {% if '/assets/depreciation' in request.path %}active{% endif %}">
+                    <span class="icon">📉</span> 折旧管理
+                </a>
+                <a href="{{ url_for('asset_maintenance_list') }}" class="sidebar-link {% if '/assets/maintenance' in request.path %}active{% endif %}">
+                    <span class="icon">🔧</span> 维修管理
+                </a>
+            </div>
+        </div>
+
+        <!-- 审批中心 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-content">
+                <a href="{{ url_for('approval_list') }}" class="sidebar-link {% if '/approvals' in request.path %}active{% endif %}">
+                    <span class="icon">✅</span> 审批中心
+                </a>
+            </div>
+        </div>
+
+        <!-- 组织架构 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('org-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">🏢</span> 组织架构
+                </span>
+                <span class="sidebar-section-toggle" id="org-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content" id="org-section">
+                <a href="{{ url_for('department_list') }}" class="sidebar-link {% if '/departments' in request.path %}active{% endif %}">
+                    <span class="icon">🏢</span> 部门管理
+                </a>
+                <a href="{{ url_for('role_list') }}" class="sidebar-link {% if '/roles' in request.path %}active{% endif %}">
+                    <span class="icon">👑</span> 角色权限
+                </a>
+            </div>
+        </div>
+
+        <!-- 项目协作 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('project-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">🚀</span> 项目协作
+                </span>
+                <span class="sidebar-section-toggle" id="project-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content" id="project-section">
+                <a href="{{ url_for('project_list') }}" class="sidebar-link {% if '/projects' in request.path %}active{% endif %}">
+                    <span class="icon">📊</span> 项目管理
+                </a>
+                <a href="{{ url_for('meeting_list') }}" class="sidebar-link {% if '/meetings' in request.path %}active{% endif %}">
+                    <span class="icon">📅</span> 会议管理
+                </a>
+                <a href="{{ url_for('worklog_list') }}" class="sidebar-link {% if '/worklogs' in request.path %}active{% endif %}">
+                    <span class="icon">📝</span> 工作日志
+                </a>
+            </div>
+        </div>
+
+        <!-- 人事管理 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('hrm-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">👥</span> 人事管理
+                </span>
+                <span class="sidebar-section-toggle" id="hrm-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content" id="hrm-section">
+                <a href="{{ url_for('onboarding_list') }}" class="sidebar-link {% if '/onboarding' in request.path %}active{% endif %}">
+                    <span class="icon">📥</span> 入职管理
+                </a>
+                <a href="{{ url_for('position_change_list') }}" class="sidebar-link {% if '/position-changes' in request.path %}active{% endif %}">
+                    <span class="icon">🔀</span> 调岗调薪
+                </a>
+                <a href="{{ url_for('rp_list') }}" class="sidebar-link {% if '/rewards-punishments' in request.path %}active{% endif %}">
+                    <span class="icon">🏆</span> 奖惩管理
+                </a>
+                <a href="{{ url_for('resignation_list') }}" class="sidebar-link {% if '/resignations' in request.path %}active{% endif %}">
+                    <span class="icon">📤</span> 离职管理
+                </a>
+            </div>
+        </div>
+
+        <!-- 行政办公 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('admin-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">📋</span> 行政办公
+                </span>
+                <span class="sidebar-section-toggle" id="admin-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content" id="admin-section">
+                <a href="{{ url_for('document_list') }}" class="sidebar-link {% if '/documents' in request.path %}active{% endif %}">
+                    <span class="icon">📁</span> 文档中心
+                </a>
+                <a href="{{ url_for('feedback_list') }}" class="sidebar-link {% if '/feedbacks' in request.path %}active{% endif %}">
+                    <span class="icon">💬</span> 意见反馈
+                </a>
+                <a href="{{ url_for('survey_list') }}" class="sidebar-link {% if '/surveys' in request.path %}active{% endif %}">
+                    <span class="icon">📊</span> 投票问卷
+                </a>
+                <a href="{{ url_for('points_mall_admin') }}" class="sidebar-link {% if '/points-mall' in request.path %}active{% endif %}">
+                    <span class="icon">🎁</span> 积分商城
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <!-- 员工视图菜单 -->
+        <!-- 我的工资 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-content open">
+                <a href="{{ url_for('salary_list') }}" class="sidebar-link {% if request.path == '/salary' or '/salary' in request.path %}active{% endif %}">
+                    <span class="icon">💰</span> 我的工资
+                </a>
+            </div>
+        </div>
+
+        <!-- 我的考勤 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-content">
+                <a href="{{ url_for('attendance_list') }}" class="sidebar-link {% if '/attendance' in request.path %}active{% endif %}">
+                    <span class="icon">📅</span> 我的考勤
+                </a>
+            </div>
+        </div>
+
+        <!-- 我的请假 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-content">
+                <a href="{{ url_for('leave_list') }}" class="sidebar-link {% if '/leave' in request.path %}active{% endif %}">
+                    <span class="icon">📝</span> 我的请假
+                </a>
+            </div>
+        </div>
+
+        <!-- 我的绩效 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-content">
+                <a href="{{ url_for('performance_objective_list') }}" class="sidebar-link {% if '/performance' in request.path %}active{% endif %}">
+                    <span class="icon">📊</span> 我的绩效
+                </a>
+            </div>
+        </div>
+
+        <!-- 个人设置 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('emp-settings-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">⚙️</span> 个人设置
+                </span>
+                <span class="sidebar-section-toggle" id="emp-settings-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content" id="emp-settings-section">
+                <a href="{{ url_for('employee_profile_edit') }}" class="sidebar-link {% if '/employee/profile/edit' in request.path %}active{% endif %}">
+                    <span class="icon">✏️</span> 编辑信息
+                </a>
+                <a href="{{ url_for('employee_change_password') }}" class="sidebar-link {% if '/employee/password' in request.path %}active{% endif %}">
+                    <span class="icon">🔑</span> 修改密码
+                </a>
+            </div>
+        </div>
+
+        <!-- 我的申请 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('emp-apply-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">📝</span> 我的申请
+                </span>
+                <span class="sidebar-section-toggle" id="emp-apply-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content" id="emp-apply-section">
+                <a href="{{ url_for('leave_add') }}" class="sidebar-link {% if request.path == '/leave/add' %}active{% endif %}">
+                    <span class="icon">📋</span> 申请请假
+                </a>
+                <a href="{{ url_for('employee_overtime_add') }}" class="sidebar-link {% if '/employee/overtime/add' in request.path %}active{% endif %}">
+                    <span class="icon">⏰</span> 申请加班
+                </a>
+                <a href="{{ url_for('employee_reimbursement_add') }}" class="sidebar-link {% if '/employee/reimbursement/add' in request.path %}active{% endif %}">
+                    <span class="icon">💰</span> 申请报销
+                </a>
+            </div>
+        </div>
+
+        <!-- 我的记录 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('emp-records-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">📊</span> 我的记录
+                </span>
+                <span class="sidebar-section-toggle" id="emp-records-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content" id="emp-records-section">
+                <a href="{{ url_for('employee_leave_balance') }}" class="sidebar-link {% if '/employee/leave/balance' in request.path %}active{% endif %}">
+                    <span class="icon">🏖️</span> 年假余额
+                </a>
+                <a href="{{ url_for('employee_overtime_list') }}" class="sidebar-link {% if '/employee/overtime/list' in request.path %}active{% endif %}">
+                    <span class="icon">⏰</span> 加班记录
+                </a>
+                <a href="{{ url_for('employee_reimbursement_list') }}" class="sidebar-link {% if '/employee/reimbursement/list' in request.path %}active{% endif %}">
+                    <span class="icon">💰</span> 报销记录
+                </a>
+            </div>
+        </div>
+
+        <!-- 工作台 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('emp-work-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">💼</span> 工作台
+                </span>
+                <span class="sidebar-section-toggle" id="emp-work-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content" id="emp-work-section">
+                <a href="{{ url_for('employee_notices') }}" class="sidebar-link {% if '/employee/notices' in request.path %}active{% endif %}">
+                    <span class="icon">📢</span> 公告通知
+                </a>
+                <a href="{{ url_for('employee_contacts') }}" class="sidebar-link {% if '/employee/contacts' in request.path %}active{% endif %}">
+                    <span class="icon">📇</span> 公司通讯录
+                </a>
+                <a href="{{ url_for('employee_training') }}" class="sidebar-link {% if '/employee/training' in request.path %}active{% endif %}">
+                    <span class="icon">📚</span> 培训课程
+                </a>
+                <a href="{{ url_for('employee_schedule') }}" class="sidebar-link {% if '/employee/schedule' in request.path %}active{% endif %}">
+                    <span class="icon">📅</span> 我的日程
+                </a>
+                <a href="{{ url_for('employee_benefits') }}" class="sidebar-link {% if '/employee/benefits' in request.path %}active{% endif %}">
+                    <span class="icon">🎁</span> 福利中心
+                </a>
+                <a href="{{ url_for('employee_requisition_list') }}" class="sidebar-link {% if '/employee/requisition' in request.path %}active{% endif %}">
+                    <span class="icon">📦</span> 物品领用
+                </a>
+                <a href="{{ url_for('employee_timeoff_convert') }}" class="sidebar-link {% if '/employee/timeoff' in request.path %}active{% endif %}">
+                    <span class="icon">🔄</span> 补休申请
+                </a>
+                <a href="{{ url_for('employee_attendance_stats') }}" class="sidebar-link {% if '/employee/attendance/stats' in request.path %}active{% endif %}">
+                    <span class="icon">📈</span> 考勤统计
+                </a>
+                <a href="{{ url_for('employee_worklogs') }}" class="sidebar-link {% if '/employee/worklogs' in request.path %}active{% endif %}">
+                    <span class="icon">📝</span> 工作日志
+                </a>
+                <a href="{{ url_for('employee_feedback') }}" class="sidebar-link {% if '/employee/feedback' in request.path %}active{% endif %}">
+                    <span class="icon">💬</span> 意见反馈
+                </a>
+                <a href="{{ url_for('employee_surveys') }}" class="sidebar-link {% if '/employee/surveys' in request.path %}active{% endif %}">
+                    <span class="icon">📊</span> 投票问卷
+                </a>
+                <a href="{{ url_for('employee_points_mall') }}" class="sidebar-link {% if '/employee/points-mall' in request.path %}active{% endif %}">
+                    <span class="icon">🎁</span> 积分商城
+                </a>
+                <a href="{{ url_for('checkin_page') }}" class="sidebar-link {% if '/checkin' in request.path %}active{% endif %}">
+                    <span class="icon">✅</span> 签到打卡
+                </a>
+                <a href="{{ url_for('notification_list') }}" class="sidebar-link {% if '/notifications' in request.path %}active{% endif %}">
+                    <span class="icon">🔔</span> 消息通知
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="sidebar-footer">
+            智臻管理平台 v1.0
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+<script>
+    // Sidebar Toggle Function
+    function toggleSection(sectionId) {
+        const section = document.getElementById(sectionId);
+        const toggle = document.getElementById(sectionId.replace('-section', '-toggle'));
+        
+        if (section) {
+            section.classList.toggle('open');
+        }
+        if (toggle) {
+            toggle.classList.toggle('active');
+        }
+    }
+
+    // Auto-open current section based on URL
+    document.addEventListener('DOMContentLoaded', function() {
+        const path = window.location.pathname;
+        
+        if (path.includes('/salary')) {
+            document.getElementById('salary-section').classList.add('open');
+            document.getElementById('salary-toggle').classList.add('active');
+        }
+        
+        if (path.includes('/device')) {
+            document.getElementById('device-section').classList.add('open');
+            document.getElementById('device-toggle').classList.add('active');
+        }
+        
+        if (path.includes('/procurement')) {
+            document.getElementById('procurement-section').classList.add('open');
+            document.getElementById('procurement-toggle').classList.add('active');
+        }
+        
+        if (path.includes('/employee') || path.includes('/attendance') || path.includes('/leave') || path.includes('/reimbursement')) {
+            document.getElementById('hr-section').classList.add('open');
+            document.getElementById('hr-toggle').classList.add('active');
+        }
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

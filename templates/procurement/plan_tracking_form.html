@@ -1,0 +1,26 @@
+﻿{% from 'macros.html' import render_back_button, render_input, render_textarea, render_select %}
+{% extends 'layout.html' %}
+{% block title %}新增计划跟踪记录{% endblock %}
+{% block page_title %}➕ 新增计划跟踪记录{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('plan_tracking_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ render_input('图号', 'drawing_no', '') }}
+            {{ render_input('材料名称', 'material_name', '', 'text', True) }}
+            {{ render_input('单位', 'unit', '') }}
+            {{ render_input('供应商名称', 'supplier_name', '') }}
+            {{ render_input('当前库存', 'current_stock', '0', 'number') }}
+            {{ render_input('供货量', 'supply_quantity', '0', 'number') }}
+            {{ render_input('到货数量', 'arrived_quantity', '0', 'number') }}
+            {{ render_select('采购状态', 'purchase_status', ['待采购','采购中','已完成'], '待采购') }}
+            {{ render_select('质量状态', 'quality_status', ['待检验','合格','不合格'], '待检验') }}
+            {{ render_input('发票状态', 'invoice_status', '') }}
+            {{ render_textarea('备注', 'remark', '') }}
+            <button type="submit" class="btn btn-primary">💾 保存</button>
+            <a href="{{ url_for('plan_tracking_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

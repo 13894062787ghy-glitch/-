@@ -1,0 +1,22 @@
+﻿{% from 'macros.html' import render_back_button, render_input, render_textarea %}
+{% extends 'layout.html' %}
+{% block title %}新增请检单{% endblock %}
+{% block page_title %}➕ 新增请检单{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('inspection_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ render_input('到货日期', 'arrival_date', '', 'date') }}
+            {{ render_input('部件名称', 'component_name', '', 'text', True) }}
+            {{ render_input('图号', 'drawing_no', '') }}
+            {{ render_input('单台数量', 'per_unit_quantity', '0', 'number') }}
+            {{ render_input('数量', 'quantity', '0', 'number') }}
+            {{ render_input('检验结果', 'inspection_result', '') }}
+            {{ render_textarea('备注', 'remark', '') }}
+            <button type="submit" class="btn btn-primary">💾 保存</button>
+            <a href="{{ url_for('inspection_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+﻿{% extends 'layout.html' %}
+{% block title %}{{ '编辑考核' if item else '添加绩效考核' }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ '编辑考核' if item else '添加绩效考核' }}</h1>
+    <div class="page-breadcrumb"><a href="{{ url_for('performance_appraisal_list') }}">绩效管理</a> · {{ '编辑' if item else '添加' }}</div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" style="max-width: 800px;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>员工编号</label>
+                    <input type="text" name="employee_no" value="{{ item.employee_no if item else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>员工姓名 *</label>
+                    <input type="text" name="employee_name" value="{{ item.employee_name if item else '' }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>部门</label>
+                    <input type="text" name="department" value="{{ item.department if item else '' }}" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>考核周期</label>
+                    <select name="appraisal_period" class="form-control">
+                        <option value="2024-Q1" {% if item and item.appraisal_period == '2024-Q1' %}selected{% endif %}>2024-Q1</option>
+                        <option value="2024-Q2" {% if item and item.appraisal_period == '2024-Q2' %}selected{% endif %}>2024-Q2</option>
+                        <option value="2024-Q3" {% if item and item.appraisal_period == '2024-Q3' %}selected{% endif %}>2024-Q3</option>
+                        <option value="2024-Q4" {% if item and item.appraisal_period == '2024-Q4' %}selected{% endif %}>2024-Q4</option>
+                        <option value="2024-年度" {% if item and item.appraisal_period == '2024-年度' %}selected{% endif %}>2024-年度</option>
+                        <option value="2025-Q1" {% if not item or item.appraisal_period == '2025-Q1' %}selected{% endif %}>2025-Q1</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>考核日期</label>
+                    <input type="date" name="appraisal_date" value="{{ item.appraisal_date if item else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>考核人</label>
+                    <input type="text" name="evaluator" value="{{ item.evaluator if item else '' }}" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>目标完成度 (0-100)</label>
+                    <input type="number" name="objectives_score" value="{{ item.objectives_score if item else '' }}" min="0" max="100" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>工作绩效 (0-100)</label>
+                    <input type="number" name="performance_score" value="{{ item.performance_score if item else '' }}" min="0" max="100" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>工作态度 (0-100)</label>
+                    <input type="number" name="attitude_score" value="{{ item.attitude_score if item else '' }}" min="0" max="100" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>团队协作 (0-100)</label>
+                    <input type="number" name="teamwork_score" value="{{ item.teamwork_score if item else '' }}" min="0" max="100" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>状态</label>
+                    <select name="status" class="form-control">
+                        <option value="待审核" {% if not item or item.status == '待审核' %}selected{% endif %}>待审核</option>
+                        <option value="已通过" {% if item and item.status == '已通过' %}selected{% endif %}>已通过</option>
+                        <option value="已驳回" {% if item and item.status == '已驳回' %}selected{% endif %}>已驳回</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>考核评语</label>
+                <textarea name="comments" rows="3" placeholder="请输入考核评语..." class="form-control">{{ item.comments if item else '' }}</textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{{ url_for('performance_appraisal_list') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+﻿{% extends 'layout.html' %}
+{% block title %}{{ '编辑指标' if item else '添加考核指标' }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ '编辑指标' if item else '添加考核指标' }}</h1>
+    <div class="page-breadcrumb"><a href="{{ url_for('performance_indicator_list') }}">绩效管理</a> · {{ '编辑' if item else '添加' }}</div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" style="max-width: 600px;">
+            <div class="form-group">
+                <label>指标名称 *</label>
+                <input type="text" name="indicator_name" value="{{ item.indicator_name if item else '' }}" required class="form-control">
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>分类</label>
+                    <select name="category" class="form-control">
+                        <option value="业绩指标" {% if not item or item.category == '业绩指标' %}selected{% endif %}>业绩指标</option>
+                        <option value="能力指标" {% if item and item.category == '能力指标' %}selected{% endif %}>能力指标</option>
+                        <option value="态度指标" {% if item and item.category == '态度指标' %}selected{% endif %}>态度指标</option>
+                        <option value="团队指标" {% if item and item.category == '团队指标' %}selected{% endif %}>团队指标</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>权重(%)</label>
+                    <input type="number" name="weight" value="{{ item.weight if item else '' }}" min="0" max="100" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select name="status" class="form-control">
+                        <option value="启用" {% if not item or item.status == '启用' %}selected{% endif %}>启用</option>
+                        <option value="禁用" {% if item and item.status == '禁用' %}selected{% endif %}>禁用</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>指标描述</label>
+                <textarea name="description" rows="2" placeholder="请输入指标描述..." class="form-control">{{ item.description if item else '' }}</textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{{ url_for('performance_indicator_list') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

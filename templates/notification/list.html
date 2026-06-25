@@ -1,0 +1,55 @@
+{% extends "layout.html" %}
+{% block title %}消息通知 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">🔔</span> 消息通知
+        {% if unread_count > 0 %}
+        <span class="badge badge-danger" style="font-size: 14px;">{{ unread_count }} 条未读</span>
+        {% endif %}
+    </h1>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <div class="notification-list">
+                {% for item in items %}
+                <a href="{{ url_for('notification_read', id=item['id']) }}" class="notification-item {% if item['is_read'] == 0 %}unread{% endif %}">
+                    <div class="notification-icon">
+                        {% if item['type'] == '系统' %}
+                        <span class="badge badge-primary">系统</span>
+                        {% elif item['type'] == '审批' %}
+                        <span class="badge badge-warning">审批</span>
+                        {% else %}
+                        <span class="badge badge-info">通知</span>
+                        {% endif %}
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">{{ item['title'] }}</div>
+                        <div class="notification-desc">{{ (item['content']|default(''))|truncate(50, True) }}</div>
+                        <div class="notification-time">{{ item['created_at'] }}</div>
+                    </div>
+                    {% if item['is_read'] == 0 %}
+                    <div class="notification-dot"></div>
+                    {% endif %}
+                </a>
+                {% else %}
+                <div class="text-center text-muted py-5">暂无消息</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+.notification-list { display: flex; flex-direction: column; gap: 8px; }
+.notification-item { display: flex; align-items: center; gap: 15px; padding: 15px; border-radius: 8px; text-decoration: none; color: inherit; transition: background 0.2s; }
+.notification-item:hover { background: #f8f9fa; }
+.notification-item.unread { background: #eff6ff; }
+.notification-icon { flex-shrink: 0; }
+.notification-content { flex: 1; min-width: 0; }
+.notification-title { font-weight: 500; margin-bottom: 4px; }
+.notification-desc { font-size: 13px; color: #6c757d; }
+.notification-time { font-size: 12px; color: #adb5bd; margin-top: 4px; }
+.notification-dot { width: 10px; height: 10px; background: #ef4444; border-radius: 50%; flex-shrink: 0; }
+</style>
+{% endblock %}

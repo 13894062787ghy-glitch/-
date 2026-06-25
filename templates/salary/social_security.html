@@ -1,0 +1,150 @@
+﻿{% extends "layout.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>社保公积金明细</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('salary_social_security_export', year=selected_year) }}" class="btn btn-secondary">
+            导出明细
+        </a>
+        <a href="{{ url_for('salary_list') }}" class="btn btn-secondary">返回工资列表</a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="get" action="{{ url_for('salary_social_security') }}">
+        <label>年份：</label>
+        <select name="year" onchange="this.form.submit()">
+            {% for y in years %}
+            <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}年</option>
+            {% endfor %}
+        </select>
+        <label style="margin-left: 16px;">月份：</label>
+        <select name="month" onchange="this.form.submit()">
+            <option value="">全部</option>
+            {% for m in range(1, 13) %}
+            <option value="{{ m }}" {% if m|string == selected_month|string %}selected{% endif %}>{{ m }}月</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="q" value="{{ keyword }}" placeholder="姓名/工号" style="margin-left: 16px;">
+        <button type="submit" class="btn btn-primary" style="margin-left: 8px;">查询</button>
+    </form>
+</div>
+
+<div class="stats-grid" style="margin-bottom: 24px;">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+            🏠
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">¥{{ (summary.total_housing or 0)|round(2) }}</div>
+            <div class="stat-label">住房公积金</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">
+            👴
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">¥{{ (summary.total_endowment or 0)|round(2) }}</div>
+            <div class="stat-label">养老保险</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+            ⚠️
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">¥{{ (summary.total_unemployment or 0)|round(2) }}</div>
+            <div class="stat-label">失业保险</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+            🏥
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">¥{{ (summary.total_medical or 0)|round(2) }}</div>
+            <div class="stat-label">医疗保险</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>社保公积金扣除明细</h3>
+    </div>
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>工号</th>
+                    <th>姓名</th>
+                    <th>部门</th>
+                    <th>年月</th>
+                    <th>住房公积金</th>
+                    <th>养老保险</th>
+                    <th>失业保险</th>
+                    <th>医疗保险</th>
+                    <th>合计</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.personal_salary_no }}</td>
+                    <td>{{ item.employee_name }}</td>
+                    <td>{{ item.department_name }}</td>
+                    <td>{{ item.salary_year }}-{{ "%02d"|format(item.salary_month) }}</td>
+                    <td>¥{{ (item.housing_fund or 0)|round(2) }}</td>
+                    <td>¥{{ (item.endowment_insurance or 0)|round(2) }}</td>
+                    <td>¥{{ (item.unemployment_insurance or 0)|round(2) }}</td>
+                    <td>¥{{ (item.medical_insurance or 0)|round(2) }}</td>
+                    <td><strong>¥{{ (item.total_social or 0)|round(2) }}</strong></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" class="text-center text-muted">暂无数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if pagination.total_pages > 1 %}
+<div class="pagination-wrapper">
+    <div class="pagination-container">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for(pagination.endpoint, page=pagination.prev_page, **pagination.args) }}" class="pagination-btn nav">
+            ← 上一页
+        </a>
+        {% else %}
+        <span class="pagination-btn disabled">← 上一页</span>
+        {% endif %}
+
+        {% for p in pagination.pages %}
+            {% if p == '...' %}
+            <span class="pagination-ellipsis">···</span>
+            {% else %}
+            <a href="{{ url_for(pagination.endpoint, page=p, **pagination.args) }}" 
+               class="pagination-btn {% if p == pagination.page %}active{% endif %}">
+                {{ p }}
+            </a>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for(pagination.endpoint, page=pagination.next_page, **pagination.args) }}" class="pagination-btn nav">
+            下一页 →
+        </a>
+        {% else %}
+        <span class="pagination-btn disabled">下一页 →</span>
+        {% endif %}
+    </div>
+    <div class="pagination-info">
+        共 <strong>{{ pagination.total }}</strong> 条记录
+    </div>
+</div>
+{% endif %}
+{% endblock %}

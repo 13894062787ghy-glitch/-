@@ -1,0 +1,227 @@
+﻿{% extends "layout.html" %}
+
+{% block title %}个人信息 - 智臻管理平台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>👤 个人信息</h2>
+    <p class="text-muted">{{ emp.employee_name }} - {{ emp.department }} - {{ emp.position }}</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="info-card">
+            <div class="info-avatar">
+                {{ emp.employee_name[0] }}
+            </div>
+            <div class="info-name">{{ emp.employee_name }}</div>
+            <div class="info-position">{{ emp.position }}</div>
+            <div class="info-status {{ 'status-active' if emp.status == '在职' else 'status-inactive' }}">
+                {{ emp.status }}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="data-card">
+            <div class="card-header">
+                <h5>基本信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>工号</label>
+                        <span>{{ emp.employee_no }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>姓名</label>
+                        <span>{{ emp.employee_name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>性别</label>
+                        <span>{{ emp.gender or '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>出生日期</label>
+                        <span>{{ emp.birth_date or '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>部门</label>
+                        <span>{{ emp.department or '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>职位</label>
+                        <span>{{ emp.position or '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>入职日期</label>
+                        <span>{{ emp.hire_date or '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>学历</label>
+                        <span>{{ emp.education or '-' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="data-card mt-3">
+            <div class="card-header">
+                <h5>联系方式</h5>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>手机</label>
+                        <span>{{ emp.phone or '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>邮箱</label>
+                        <span>{{ emp.email or '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>身份证号</label>
+                        <span>{{ emp.id_card or '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>地址</label>
+                        <span>{{ emp.address or '-' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="data-card mt-3">
+            <div class="card-header">
+                <h5>紧急联系人</h5>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>联系人</label>
+                        <span>{{ emp.emergency_contact or '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>联系电话</label>
+                        <span>{{ emp.emergency_phone or '-' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">返回首页</a>
+</div>
+
+<style>
+.page-header {
+    margin-bottom: 24px;
+}
+.page-header h2 {
+    margin: 0 0 4px 0;
+    font-size: 24px;
+    font-weight: 600;
+}
+.info-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.info-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    font-size: 32px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+}
+.info-name {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 4px;
+}
+.info-position {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+.info-status {
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+}
+.status-active {
+    background: #d1fae5;
+    color: #065f46;
+}
+.status-inactive {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.data-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.card-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+.card-header h5 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+.card-body {
+    padding: 24px;
+}
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+.info-item label {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+.info-item span {
+    font-size: 14px;
+    color: #1e293b;
+    font-weight: 500;
+}
+.mt-3 {
+    margin-top: 16px;
+}
+.mt-4 {
+    margin-top: 24px;
+}
+.btn {
+    display: inline-block;
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #475569;
+}
+.btn-outline-secondary:hover {
+    background: #f1f5f9;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+{% block title %}创建投票/问卷 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">📊</span> 创建投票/问卷</h1>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" style="max-width: 500px;">
+                <div class="form-group">
+                    <label class="form-label">标题 *</label>
+                    <input type="text" class="form-control" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">类型</label>
+                    <select class="form-control" name="type">
+                        <option value="投票">投票</option>
+                        <option value="问卷">问卷</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">描述</label>
+                    <textarea class="form-control" name="description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">选项（每行一个）</label>
+                    <textarea class="form-control" name="options" rows="5" placeholder="选项A&#10;选项B&#10;选项C"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">截止日期</label>
+                    <input type="date" class="form-control" name="end_date">
+                </div>
+                <div class="form-group">
+                    <label class="form-check-label">
+                        <input type="checkbox" name="is_anonymous" checked> 匿名投票
+                    </label>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">创建</button>
+                    <a href="{{ url_for('survey_list') }}" class="btn btn-secondary">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

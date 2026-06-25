@@ -1,0 +1,286 @@
+﻿{% extends "layout.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>银行转账管理</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('salary_bank_transfer_export', year=selected_year, month=selected_month) }}" class="btn btn-secondary">
+            导出代发清单
+        </a>
+        <a href="{{ url_for('salary_list') }}" class="btn btn-secondary">返回工资列表</a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="get" action="{{ url_for('salary_bank_transfer') }}">
+        <label>年份：</label>
+        <select name="year" onchange="this.form.submit()">
+            {% for y in range(2020, 2030) %}
+            <option value="{{ y }}" {% if y|string == selected_year|string %}selected{% endif %}>{{ y }}年</option>
+            {% endfor %}
+        </select>
+        <label style="margin-left: 16px;">月份：</label>
+        <select name="month" onchange="this.form.submit()">
+            {% for m in range(1, 13) %}
+            <option value="{{ m }}" {% if m|string == selected_month|string %}selected{% endif %}>{{ m }}月</option>
+            {% endfor %}
+        </select>
+        <label style="margin-left: 16px;">状态：</label>
+        <select name="status" onchange="this.form.submit()">
+            <option value="">全部</option>
+            <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>待转账</option>
+            <option value="completed" {% if selected_status == 'completed' %}selected{% endif %}>已转账</option>
+        </select>
+    </form>
+</div>
+
+{% if stats %}
+<div class="stats-grid" style="margin-bottom: 24px;">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+            👥
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.total }}</div>
+            <div class="stat-label">总人数</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+            ✅
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.completed or 0 }}</div>
+            <div class="stat-label">已转账</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg: #f59e0b, #d97706);">
+            ⏳
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.pending or 0 }}</div>
+            <div class="stat-label">待转账</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">
+            💰
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">¥{{ (stats.total_amount or 0)|round(2) }}</div>
+            <div class="stat-label">转账总额</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h3>{{ selected_year }}年{{ selected_month }}月工资转账明细</h3>
+    </div>
+    <form method="post" action="{{ url_for('salary_bank_transfer_batch') }}">
+        <div class="table-wrapper">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" id="selectAll"></th>
+                        <th>工号</th>
+                        <th>姓名</th>
+                        <th>部门</th>
+                        <th>实发工资</th>
+                        <th>银行账号</th>
+                        <th>状态</th>
+                        <th>转账日期</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>
+                            <input type="checkbox" name="salary_ids" value="{{ item.id }}" 
+                                   {% if item.transfer_status == 'completed' %}disabled{% endif %}>
+                        </td>
+                        <td>{{ item.personal_salary_no }}</td>
+                        <td><strong>{{ item.employee_name }}</strong></td>
+                        <td>{{ item.department_name }}</td>
+                        <td><strong style="color: #10b981;">¥{{ (item.net_salary or 0)|round(2) }}</strong></td>
+                        <td>
+                            {% if item.bank_account %}
+                            {{ item.bank_account }}
+                            {% else %}
+                            <span style="color: #94a3b8;">未填写</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.transfer_status == 'completed' %}
+                            <span class="badge badge-success">已转账</span>
+                            {% else %}
+                            <span class="badge badge-warning">待转账</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.transfer_date %}
+                            {{ item.transfer_date }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-primary" 
+                                    onclick="showUpdateModal({{ item.id }}, '{{ item.employee_name }}', '{{ item.bank_account or '' }}', '{{ item.transfer_status or 'pending' }}')">
+                                更新状态
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted">暂无数据</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div style="padding: 16px; border-top: 1px solid #e2e8f0; background: #f8fafc;">
+            <button type="submit" name="action" value="confirm" class="btn btn-success">
+                批量确认已转账
+            </button>
+            <span style="margin-left: 16px; color: #64748b; font-size: 13px;">
+                勾选需要确认的记录后点击批量确认
+            </span>
+        </div>
+    </form>
+</div>
+
+<!-- 更新状态模态框 -->
+<div id="updateModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>更新转账状态 - <span id="modal_employee_name"></span></h3>
+            <span class="modal-close" onclick="closeModal('updateModal')">&times;</span>
+        </div>
+        <form method="post" action="{{ url_for('salary_bank_transfer_update') }}">
+            <div class="modal-body">
+                <input type="hidden" name="salary_id" id="modal_salary_id">
+                <div class="form-group">
+                    <label>银行账号</label>
+                    <input type="text" name="bank_account" id="modal_bank_account" placeholder="请输入银行账号">
+                </div>
+                <div class="form-group">
+                    <label>转账状态</label>
+                    <select name="transfer_status" id="modal_transfer_status">
+                        <option value="pending">待转账</option>
+                        <option value="completed">已转账</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('updateModal')">取消</button>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// 全选/取消全选
+document.getElementById('selectAll').onclick = function() {
+    const checkboxes = document.querySelectorAll('input[name="salary_ids"]:not(:disabled)');
+    checkboxes.forEach(cb => cb.checked = this.checked);
+};
+
+function showUpdateModal(salaryId, employeeName, bankAccount, status) {
+    document.getElementById('modal_salary_id').value = salaryId;
+    document.getElementById('modal_employee_name').textContent = employeeName;
+    document.getElementById('modal_bank_account').value = bankAccount;
+    document.getElementById('modal_transfer_status').value = status;
+    document.getElementById('updateModal').style.display = 'block';
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+window.onclick = function(event) {
+    if (event.target.className === 'modal') {
+        event.target.style.display = 'none';
+    }
+}
+</script>
+
+<style>
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background: white;
+    margin: 10% auto;
+    padding: 0;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 450px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.modal-close {
+    font-size: 28px;
+    cursor: pointer;
+    color: #94a3b8;
+}
+
+.modal-close:hover {
+    color: #64748b;
+}
+
+.modal-body {
+    padding: 24px;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 20px 24px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-success {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.badge-warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+</style>
+{% endblock %}

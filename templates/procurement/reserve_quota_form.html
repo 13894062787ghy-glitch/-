@@ -1,0 +1,19 @@
+﻿{% from 'macros.html' import render_back_button, render_input %}
+{% extends 'layout.html' %}
+{% block title %}新增储备定额{% endblock %}
+{% block page_title %}➕ 新增储备定额{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('reserve_quota_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ render_input('物料名称', 'material_name', '', 'text', True) }}
+            {{ render_input('标准定额', 'standard_quota', '0', 'number') }}
+            {{ render_input('高储定额', 'high_quota', '0', 'number') }}
+            {{ render_input('低储定额', 'low_quota', '0', 'number') }}
+            <button type="submit" class="btn btn-primary">💾 保存</button>
+            <a href="{{ url_for('reserve_quota_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

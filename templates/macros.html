@@ -1,0 +1,59 @@
+﻿{% macro render_search(keyword, placeholder='输入关键字搜索...') %}
+<div class="search-bar">
+    <form method="GET" style="display:flex; gap:10px; flex:1; max-width:500px;">
+        <input type="text" class="form-control" name="q" value="{{ keyword }}" placeholder="{{ placeholder }}"
+               style="height:40px; border:1.5px solid #e2e8f0; border-radius:24px; padding:0 16px; font-size:13.5px; background:#fff; outline:none; transition:all 0.2s; flex:1;">
+        <button type="submit" class="btn btn-primary" style="height:40px; display:flex; align-items:center; gap:6px; white-space:nowrap;">
+            <span>🔍</span> 搜索
+        </button>
+        {% if keyword %}
+        <a href="{{ request.path }}" class="btn btn-outline-secondary" style="height:40px; display:flex; align-items:center;">重置</a>
+        {% endif %}
+    </form>
+</div>
+{% endmacro %}
+
+{% macro render_add_button(url, label='+ 新增记录') %}
+<div style="margin-bottom:16px;">
+    <a href="{{ url }}" class="btn btn-primary">{{ label }}</a>
+</div>
+{% endmacro %}
+
+{% macro render_back_button(url, label='← 返回列表') %}
+<div style="margin-bottom:16px;">
+    <a href="{{ url }}" class="btn btn-outline-secondary">{{ label }}</a>
+</div>
+{% endmacro %}
+
+{% macro render_delete_button(id, url) %}
+<a href="{{ url }}" class="btn btn-danger btn-sm" onclick="return confirm('确定删除此记录？')">🗑️ 删除</a>
+{% endmacro %}
+
+{% macro render_edit_button(url) %}
+<a href="{{ url }}" class="btn btn-outline-primary btn-sm">✏️ 编辑</a>
+{% endmacro %}
+
+{% macro render_input(label, name, value='', type='text', required=False) %}
+<div class="form-group">
+    <label class="form-label">{{ label }}{% if required %}<span class="text-danger">*</span>{% endif %}</label>
+    <input type="{{ type }}" class="form-control" name="{{ name }}" value="{{ value }}" {% if required %}required{% endif %}>
+</div>
+{% endmacro %}
+
+{% macro render_select(label, name, options, selected='') %}
+<div class="form-group">
+    <label class="form-label">{{ label }}</label>
+    <select class="form-control" name="{{ name }}">
+        {% for opt in options %}
+        <option value="{{ opt }}" {% if opt == selected %}selected{% endif %}>{{ opt }}</option>
+        {% endfor %}
+    </select>
+</div>
+{% endmacro %}
+
+{% macro render_textarea(label, name, value='', rows=3) %}
+<div class="form-group">
+    <label class="form-label">{{ label }}</label>
+    <textarea class="form-control" name="{{ name }}" rows="{{ rows }}">{{ value }}</textarea>
+</div>
+{% endmacro %}

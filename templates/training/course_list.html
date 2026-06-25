@@ -1,0 +1,50 @@
+﻿{% from 'macros.html' import render_search, render_add_button, render_delete_button, render_edit_button %}
+{% extends 'layout.html' %}
+{% block title %}课程列表{% endblock %}
+{% block content %}
+{{ render_search(keyword, '搜索课程名称或课程编号...') }}
+<div style="display:flex; gap:10px; margin-bottom:16px;">
+    {{ render_add_button(url_for('training_course_add'), '+ 添加课程') }}
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>课程名称</th><th>课程编号</th><th>分类</th><th>讲师</th><th>时长(小时)</th><th>状态</th><th>开始日期</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody>
+                {% for c in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#3b82f6;">{{ c.course_name }}</span></td>
+                    <td>{{ c.course_code }}</td>
+                    <td><span class="badge" style="background:#f1f5f9; color:#475569;">{{ c.category }}</span></td>
+                    <td>{{ c.trainer }}</td>
+                    <td>{{ c.duration }}</td>
+                    <td>
+                        {% if c.status == '未开始' %}<span class="badge bg-gray">{{ c.status }}</span>
+                        {% elif c.status == '进行中' %}<span class="badge bg-success">{{ c.status }}</span>
+                        {% elif c.status == '已结束' %}<span class="badge bg-info">{{ c.status }}</span>
+                        {% else %}<span class="badge bg-warning">{{ c.status }}</span>{% endif %}
+                    </td>
+                    <td>{{ c.start_date }}</td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        {{ render_edit_button(url_for('training_course_edit', id=c.id)) }}
+                        {{ render_delete_button(c.id, url_for('training_course_delete', id=c.id)) }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <div class="icon">📚</div>
+                            <p>暂无课程信息</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

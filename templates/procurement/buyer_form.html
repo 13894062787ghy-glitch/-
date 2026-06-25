@@ -1,0 +1,18 @@
+﻿{% from 'macros.html' import render_back_button, render_input %}
+{% extends 'layout.html' %}
+{% block title %}新增采购员{% endblock %}
+{% block page_title %}➕ 新增采购员{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('buyer_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ render_input('采购员姓名', 'buyer_name', '', 'text', True) }}
+            {{ render_input('联系电话', 'phone', '') }}
+            {{ render_input('家庭住址', 'home_address', '') }}
+            <button type="submit" class="btn btn-primary">💾 保存</button>
+            <a href="{{ url_for('buyer_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

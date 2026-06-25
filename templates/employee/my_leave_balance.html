@@ -1,0 +1,137 @@
+﻿{% extends "layout.html" %}
+
+{% block title %}我的年假 - 智臻管理平台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>🏖️ 我的年假</h2>
+    <p class="text-muted">查看您的年假余额及使用情况</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card stat-primary">
+            <div class="stat-icon">📅</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ total_days }}</div>
+                <div class="stat-label">年假总天数（天）</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card stat-success">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ used_days }}</div>
+                <div class="stat-label">已使用（天）</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card stat-warning">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ remaining_days }}</div>
+                <div class="stat-label">剩余可用（天）</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="data-card">
+    <div class="card-header">
+        <h5>📋 年假使用明细</h5>
+    </div>
+    <div class="card-body">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>年份</th>
+                    <th>请假类型</th>
+                    <th>开始日期</th>
+                    <th>结束日期</th>
+                    <th>天数</th>
+                    <th>状态</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for leave in leave_records %}
+                <tr>
+                    <td>{{ leave.start_date[:4] }}</td>
+                    <td>{{ leave.leave_type }}</td>
+                    <td>{{ leave.start_date }}</td>
+                    <td>{{ leave.end_date }}</td>
+                    <td>{{ leave.days }}</td>
+                    <td><span class="badge badge-{{ 'success' if leave.status == '已批准' else 'warning' if leave.status == '待审批' else 'danger' }}">{{ leave.status }}</span></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">暂无年假使用记录</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="data-card mt-3">
+    <div class="card-header">
+        <h5>ℹ️ 年假说明</h5>
+    </div>
+    <div class="card-body">
+        <ul class="info-list">
+            <li>员工入职满1年可享受带薪年假</li>
+            <li>工龄1-10年：年假5天</li>
+            <li>工龄10-20年：年假10天</li>
+            <li>工龄20年以上：年假15天</li>
+            <li>年假需提前申请，经审批后方可使用</li>
+            <li>年假不可跨年度累积使用</li>
+        </ul>
+    </div>
+</div>
+
+<style>
+.page-header { margin-bottom: 24px; }
+.page-header h2 { margin: 0 0 4px 0; font-size: 24px; font-weight: 600; }
+.stat-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.stat-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+}
+.stat-primary .stat-icon { background: #dbeafe; }
+.stat-success .stat-icon { background: #d1fae5; }
+.stat-warning .stat-icon { background: #fef3c7; }
+.stat-number { font-size: 28px; font-weight: 700; color: #1e293b; }
+.stat-label { font-size: 13px; color: #64748b; }
+.data-card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 20px; }
+.card-header { padding: 18px 24px; border-bottom: 1px solid #e2e8f0; }
+.card-header h5 { margin: 0; font-size: 16px; font-weight: 600; }
+.card-body { padding: 24px; }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th, .data-table td { padding: 12px; text-align: left; font-size: 14px; }
+.data-table th { background: #f8fafc; font-weight: 600; color: #475569; }
+.data-table tr:not(:last-child) td { border-bottom: 1px solid #f1f5f9; }
+.text-center { text-align: center; }
+.text-muted { color: #94a3b8; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+.badge-success { background: #d1fae5; color: #065f46; }
+.badge-warning { background: #fef3c7; color: #92400e; }
+.badge-danger { background: #fee2e2; color: #991b1b; }
+.info-list { margin: 0; padding-left: 20px; }
+.info-list li { font-size: 14px; color: #475569; margin-bottom: 8px; }
+.mt-3 { margin-top: 20px; }
+</style>
+{% endblock %}

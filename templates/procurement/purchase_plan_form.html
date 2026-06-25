@@ -1,0 +1,22 @@
+﻿{% from 'macros.html' import render_back_button, render_input, render_textarea %}
+{% extends 'layout.html' %}
+{% block title %}新增采购计划{% endblock %}
+{% block page_title %}➕ 新增采购计划{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('purchase_plan_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ render_input('计划日期', 'plan_date', '', 'date') }}
+            {{ render_input('图号', 'drawing_no', '') }}
+            {{ render_input('材料名称', 'material_name', '', 'text', True) }}
+            {{ render_input('单位', 'unit', '') }}
+            {{ render_input('数量', 'quantity', '0', 'number') }}
+            {{ render_input('供应商', 'supplier', '') }}
+            {{ render_textarea('备注', 'remark', '') }}
+            <button type="submit" class="btn btn-primary">💾 保存</button>
+            <a href="{{ url_for('purchase_plan_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

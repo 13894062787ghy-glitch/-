@@ -1,0 +1,41 @@
+﻿{% from 'macros.html' import render_add_button %}
+{% extends 'layout.html' %}
+{% block title %}质量业绩分析{% endblock %}
+{% block content %}
+{{ render_add_button(url_for('quality_performance_add'), '+ 新增业绩记录') }}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>供应商</th><th>采购员</th><th>产品</th><th>订货</th><th>到货</th><th>不合格</th><th>履约率</th><th>合格率</th><th>得分</th><th>等级</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody>
+                {% for q in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#10b981;">{{ q.supplier }}</span></td>
+                    <td>{{ q.buyer }}</td><td>{{ q.product_name }}</td>
+                    <td>{{ q.order_quantity }}</td><td>{{ q.arrival_quantity }}</td>
+                    <td style="color:#ef4444;">{{ q.unqualified_quantity }}</td>
+                    <td><strong>{{ '%.1f'|format(q.compliance_rate) }}%</strong></td>
+                    <td><strong>{{ '%.1f'|format(q.qualified_rate) }}%</strong></td>
+                    <td><strong style="color:#10b981; font-size:15px;">{{ '%.1f'|format(q.score) }}</strong></td>
+                    <td>
+                        {% if q.level == '一级' %}<span class="badge" style="background:#d1fae5; color:#065f46;">⭐ 一级</span>
+                        {% elif q.level == '二级' %}<span class="badge" style="background:#dbeafe; color:#1e40af;">⭐⭐ 二级</span>
+                        {% else %}<span class="badge" style="background:#fef3c7; color:#92400e;">⭐ 三级</span>{% endif %}
+                    </td>
+                    <td style="text-align:right;">
+                        <a href="{{ url_for('quality_performance_delete', id=q.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('确定删除？')">🗑️</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="11"><div class="empty-state"><div class="icon">⭐</div><p>暂无业绩分析记录</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="alert alert-info" style="margin-top:16px; font-size:13px;">
+    💡 评分规则：履约率 = 到货数量 / 订货数量 × 100；合格率 = (到货数量 - 不合格数量) / 到货数量 × 100；得分 = 两者平均；按自定义评价参数自动分级。
+</div>
+{% endblock %}

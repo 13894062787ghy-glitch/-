@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% block title %}投票问卷 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">📊</span> 投票/问卷管理</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('survey_add') }}" class="btn btn-primary">+ 创建投票</a>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>编号</th>
+                            <th>标题</th>
+                            <th>类型</th>
+                            <th>截止日期</th>
+                            <th>创建人</th>
+                            <th>状态</th>
+                            <th>创建时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item['survey_no'] }}</td>
+                            <td>{{ item['title'] }}</td>
+                            <td><span class="badge badge-info">{{ item['type'] }}</span></td>
+                            <td>{{ item['end_date']|default('-') }}</td>
+                            <td>{{ item['creator']|default('-') }}</td>
+                            <td>
+                                {% if item['status'] == '进行中' %}
+                                <span class="badge badge-success">{{ item['status'] }}</span>
+                                {% else %}
+                                <span class="badge badge-secondary">{{ item['status'] }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item['created_at'] }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="text-center text-muted">暂无投票/问卷</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

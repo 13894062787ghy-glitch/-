@@ -1,0 +1,88 @@
+﻿{% extends 'layout.html' %}
+{% block title %}申请报销{% endblock %}
+{% block content %}
+<div style="margin-bottom:16px;">
+    <a href="{{ url_for('employee_reimbursement_list') }}" class="btn btn-outline-secondary">← 返回列表</a>
+</div>
+<div class="card">
+    <div class="card-body" style="padding:28px;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <form method="POST">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">员工工号</label>
+                        <input type="text" class="form-control-custom" value="{{ emp.employee_no if emp else current_user.username }}" disabled style="background:#e2e8f0;">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">员工姓名</label>
+                        <input type="text" class="form-control-custom" value="{{ emp.employee_name if emp else '' }}" disabled style="background:#e2e8f0;">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">报销类型 <span class="required">*</span></label>
+                        <select class="form-control-custom" name="reimbursement_type" required>
+                            <option value="">请选择</option>
+                            <option value="差旅费">差旅费</option>
+                            <option value="交通费">交通费</option>
+                            <option value="餐饮费">餐饮费</option>
+                            <option value="办公费">办公费</option>
+                            <option value="通讯费">通讯费</option>
+                            <option value="招待费">招待费</option>
+                            <option value="培训费">培训费</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">报销金额（元） <span class="required">*</span></label>
+                        <input type="number" class="form-control-custom" name="amount" step="0.01" min="0" placeholder="请输入金额" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">申请日期</label>
+                        <input type="date" class="form-control-custom" name="apply_date" value="">
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">报销说明 <span class="required">*</span></label>
+                        <textarea class="form-control-custom" name="description" rows="3" style="height:auto; padding:10px 14px;" required placeholder="请详细描述报销事项"></textarea>
+                    </div>
+                </div>
+                <div class="col-12" style="margin-top:12px;">
+                    <button type="submit" class="btn btn-primary" style="height:44px; padding:0 32px;">💾 提交申请</button>
+                    <a href="{{ url_for('employee_reimbursement_list') }}" class="btn btn-outline-secondary" style="height:44px; padding:0 24px; margin-left:10px;">取消</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<style>
+.form-group-custom { margin-bottom:4px; }
+.form-label-custom { display:block; font-size:12.5px; font-weight:500; color:#475569; margin-bottom:5px; }
+.form-label-custom .required { color:#ef4444; }
+.form-control-custom { width:100%; height:40px; border:1.5px solid #e2e8f0; border-radius:10px; padding:0 14px; font-size:13.5px; font-family:inherit; color:#1e293b; background:#f8fafc; outline:none; transition:all 0.2s; }
+.form-control-custom:focus { border-color:#10b981; background:#fff; box-shadow:0 0 0 3px rgba(16,185,129,0.1); }
+textarea.form-control-custom { height:auto !important; }
+.alert { padding:12px 16px; border-radius:10px; margin-bottom:16px; font-size:14px; }
+.alert-success { background:#d1fae5; color:#065f46; }
+.alert-danger { background:#fee2e2; color:#991b1b; }
+.btn { display:inline-block; padding:8px 20px; border-radius:10px; font-size:14px; text-decoration:none; cursor:pointer; border:none; font-weight:500; }
+.btn-primary { background:linear-gradient(135deg,#10b981,#059669); color:#fff; }
+.btn-primary:hover { opacity:0.9; }
+.btn-outline-secondary { background:transparent; border:1px solid #e2e8f0; color:#475569; }
+</style>
+{% endblock %}

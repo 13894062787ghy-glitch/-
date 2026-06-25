@@ -1,0 +1,92 @@
+﻿{% extends 'layout.html' %}
+{% block title %}{% if item %}编辑请假申请{% else %}新增请假申请{% endif %}{% endblock %}
+{% block content %}
+<div style="margin-bottom:16px;">
+    <a href="{{ url_for('leave_list') }}" class="btn btn-outline-secondary">← 返回列表</a>
+</div>
+<div class="card">
+    <div class="card-body" style="padding:28px;">
+        <form method="POST">
+            <div class="row g-4">
+                {% if is_admin %}
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">员工工号 <span class="required">*</span></label>
+                        <input type="text" class="form-control-custom" name="employee_no" value="{{ item.employee_no if item else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">员工姓名 <span class="required">*</span></label>
+                        <input type="text" class="form-control-custom" name="employee_name" value="{{ item.employee_name if item else '' }}" required>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">员工工号</label>
+                        <input type="text" class="form-control-custom" value="{{ emp.employee_no if emp else current_user.username }}" disabled style="background:#e2e8f0;">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">员工姓名</label>
+                        <input type="text" class="form-control-custom" value="{{ emp.employee_name if emp else '' }}" disabled style="background:#e2e8f0;">
+                    </div>
+                </div>
+                {% endif %}
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">请假类型 <span class="required">*</span></label>
+                        <select class="form-control-custom" name="leave_type" required>
+                            <option value="">请选择</option>
+                            <option value="事假" {% if item and item.leave_type == '事假' %}selected{% endif %}>事假</option>
+                            <option value="病假" {% if item and item.leave_type == '病假' %}selected{% endif %}>病假</option>
+                            <option value="年假" {% if item and item.leave_type == '年假' %}selected{% endif %}>年假</option>
+                            <option value="婚假" {% if item and item.leave_type == '婚假' %}selected{% endif %}>婚假</option>
+                            <option value="产假" {% if item and item.leave_type == '产假' %}selected{% endif %}>产假</option>
+                            <option value="丧假" {% if item and item.leave_type == '丧假' %}selected{% endif %}>丧假</option>
+                            <option value="调休" {% if item and item.leave_type == '调休' %}selected{% endif %}>调休</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">开始日期 <span class="required">*</span></label>
+                        <input type="date" class="form-control-custom" name="start_date" value="{{ item.start_date if item else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">结束日期 <span class="required">*</span></label>
+                        <input type="date" class="form-control-custom" name="end_date" value="{{ item.end_date if item else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">请假天数 <span class="required">*</span></label>
+                        <input type="number" class="form-control-custom" name="days" value="{{ item.days if item else 1 }}" min="0.5" step="0.5" required>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">请假原因</label>
+                        <textarea class="form-control-custom" name="reason" rows="3" style="height:auto; padding:10px 14px;">{{ item.reason if item else '' }}</textarea>
+                    </div>
+                </div>
+                <div class="col-12" style="margin-top:12px;">
+                    <button type="submit" class="btn btn-primary" style="height:44px; padding:0 32px;">💾 提交申请</button>
+                    <a href="{{ url_for('leave_list') }}" class="btn btn-outline-secondary" style="height:44px; padding:0 24px; margin-left:10px;">取消</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<style>
+    .form-group-custom { margin-bottom:4px; }
+    .form-label-custom { display:block; font-size:12.5px; font-weight:500; color:#475569; margin-bottom:5px; }
+    .form-label-custom .required { color:#ef4444; }
+    .form-control-custom { width:100%; height:40px; border:1.5px solid #e2e8f0; border-radius:10px; padding:0 14px; font-size:13.5px; font-family:inherit; color:#1e293b; background:#f8fafc; outline:none; transition:all 0.2s; }
+    .form-control-custom:focus { border-color:#10b981; background:#fff; box-shadow:0 0 0 3px rgba(16,185,129,0.1); }
+</style>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% block title %}我的工作日志 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">📝</span> 我的工作日志</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('employee_worklog_add') }}" class="btn btn-primary">+ 写日志</a>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>类型</th>
+                            <th>日期</th>
+                            <th>工作内容</th>
+                            <th>明日计划</th>
+                            <th>状态</th>
+                            <th>提交时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td><span class="badge badge-info">{{ item['log_type'] }}</span></td>
+                            <td>{{ item['log_date'] }}</td>
+                            <td style="max-width: 300px;">{{ item['content']|truncate(50, True) }}</td>
+                            <td style="max-width: 200px;">{{ (item['plan']|default('-'))|truncate(30, True) }}</td>
+                            <td><span class="badge badge-success">{{ item['status'] }}</span></td>
+                            <td>{{ item['created_at'] }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="text-center text-muted">暂无日志记录</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

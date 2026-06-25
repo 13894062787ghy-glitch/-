@@ -1,0 +1,22 @@
+﻿{% from 'macros.html' import render_back_button, render_input, render_textarea, render_select %}
+{% extends 'layout.html' %}
+{% block title %}{% if item %}编辑库存{% else %}新增库存{% endif %}{% endblock %}
+{% block page_title %}{% if item %}✏️ 编辑库存{% else %}➕ 新增库存记录{% endif %}{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('device_stock_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ render_input('设备编码', 'device_code', item.device_code if item else '', 'text', True) }}
+            {{ render_input('设备名称', 'device_name', item.device_name if item else '', 'text', True) }}
+            {{ render_input('库存数量', 'stock_quantity', item.stock_quantity if item else '0', 'number') }}
+            {{ render_select('设备状态', 'device_status', ['正常','维修中','已报废','待采购'], item.device_status if item else '正常') }}
+            {{ render_input('库存临界值', 'critical_value', item.critical_value if item else '0', 'number') }}
+            {{ render_input('存放位置', 'storage_location', item.storage_location if item else '') }}
+            {{ render_textarea('备注', 'remark', item.remark if item else '') }}
+            <button type="submit" class="btn btn-primary">💾 保存</button>
+            <a href="{{ url_for('device_stock_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

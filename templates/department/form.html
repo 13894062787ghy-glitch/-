@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+{% block title %}{{ '编辑' if item else '添加' }}部门 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">🏢</span> {{ '编辑' if item else '添加' }}部门</h1>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" style="max-width: 500px;">
+                <div class="form-group">
+                    <label class="form-label">部门名称 *</label>
+                    <input type="text" class="form-control" name="dept_name" value="{{ item['dept_name']|default('') }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">上级部门</label>
+                    <select class="form-control" name="parent_id">
+                        <option value="0">无</option>
+                        {% for d in depts %}
+                        <option value="{{ d['id'] }}" {% if item and item['parent_id'] == d['id'] %}selected{% endif %}>{{ d['dept_name'] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">部门负责人</label>
+                    <input type="text" class="form-control" name="dept_head" value="{{ item['dept_head']|default('') }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">联系电话</label>
+                    <input type="text" class="form-control" name="phone" value="{{ item['phone']|default('') }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">排序</label>
+                    <input type="number" class="form-control" name="sort_order" value="{{ item['sort_order']|default(0) }}">
+                </div>
+                {% if item %}
+                <div class="form-group">
+                    <label class="form-label">状态</label>
+                    <select class="form-control" name="status">
+                        <option value="在职" {% if item['status'] == '在职' %}selected{% endif %}">在职</option>
+                        <option value="停用" {% if item['status'] == '停用' %}selected{% endif %}">停用</option>
+                    </select>
+                </div>
+                {% endif %}
+                <div class="form-group">
+                    <label class="form-label">描述</label>
+                    <textarea class="form-control" name="description" rows="3">{{ item['description']|default('') }}</textarea>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <a href="{{ url_for('department_list') }}" class="btn btn-secondary">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

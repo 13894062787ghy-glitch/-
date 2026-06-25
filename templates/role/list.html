@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% block title %}角色管理 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">👑</span> 角色权限管理</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('role_add') }}" class="btn btn-primary">+ 添加角色</a>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>角色名称</th>
+                            <th>角色编码</th>
+                            <th>描述</th>
+                            <th>状态</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item['role_name'] }}</td>
+                            <td><code>{{ item['role_code'] }}</code></td>
+                            <td>{{ item['description']|default('-') }}</td>
+                            <td>
+                                {% if item['status'] == '启用' %}
+                                <span class="badge badge-success">{{ item['status'] }}</span>
+                                {% else %}
+                                <span class="badge badge-secondary">{{ item['status'] }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item['created_at'] }}</td>
+                            <td>
+                                <a href="{{ url_for('role_edit', id=item['id']) }}" class="btn-link">编辑</a>
+                                <a href="{{ url_for('role_delete', id=item['id']) }}" class="btn-link text-danger" onclick="return confirm('确定删除吗？')">删除</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="text-center text-muted">暂无角色数据</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

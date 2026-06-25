@@ -1,0 +1,248 @@
+﻿{% extends "layout.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>补贴标准管理</h1>
+    <div class="page-actions">
+        <button class="btn btn-primary" onclick="showAddModal()">添加补贴标准</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>补贴类型列表</h3>
+    </div>
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>补贴代码</th>
+                    <th>补贴名称</th>
+                    <th>标准金额</th>
+                    <th>生效日期</th>
+                    <th>说明</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td><code>{{ item.allowance_type }}</code></td>
+                    <td><strong>{{ item.allowance_name }}</strong></td>
+                    <td><strong style="color: #10b981;">¥{{ (item.standard_amount or 0)|round(2) }}</strong></td>
+                    <td>{{ item.effective_date }}</td>
+                    <td>{{ item.description or '-' }}</td>
+                    <td>
+                        <button class="btn btn-sm btn-secondary" onclick="showEditModal({{ item.id }}, '{{ item.allowance_type }}', '{{ item.allowance_name }}', {{ item.standard_amount }}, '{{ item.effective_date or '' }}', '{{ item.description or '' }}')">
+                            编辑
+                        </button>
+                        <a href="{{ url_for('salary_allowance_delete', id=item.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('确定要删除吗？')">
+                            删除
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">暂无补贴标准</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 常见补贴类型提示 -->
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+        <h3>常用补贴类型代码参考</h3>
+    </div>
+    <div style="padding: 24px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+            <div style="padding: 12px; background: #f8fafc; border-radius: 8px;">
+                <code style="color: #10b981;">HOUSING_SUBSIDY</code>
+                <div style="font-size: 13px; color: #64748b; margin-top: 4px;">住房补贴</div>
+            </div>
+            <div style="padding: 12px; background: #f8fafc; border-radius: 8px;">
+                <code style="color: #10b981;">ONE_CHILD</code>
+                <div style="font-size: 13px; color: #64748b; margin-top: 4px;">独生子女保健费</div>
+            </div>
+            <div style="padding: 12px; background: #f8fafc; border-radius: 8px;">
+                <code style="color: #10b981;">MEAL</code>
+                <div style="font-size: 13px; color: #64748b; margin-top: 4px;">工作餐补贴</div>
+            </div>
+            <div style="padding: 12px; background: #f8fafc; border-radius: 8px;">
+                <code style="color: #10b981;">COMMUNICATION</code>
+                <div style="font-size: 13px; color: #64748b; margin-top: 4px;">通讯补贴</div>
+            </div>
+            <div style="padding: 12px; background: #f8fafc; border-radius: 8px;">
+                <code style="color: #10b981;">TRANSPORT</code>
+                <div style="font-size: 13px; color: #64748b; margin-top: 4px;">交通补贴</div>
+            </div>
+            <div style="padding: 12px; background: #f8fafc; border-radius: 8px;">
+                <code style="color: #10b981;">HIGH_TEMP</code>
+                <div style="font-size: 13px; color: #64748b; margin-top: 4px;">高温津贴</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加模态框 -->
+<div id="addModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>添加补贴标准</h3>
+            <span class="modal-close" onclick="closeModal('addModal')">&times;</span>
+        </div>
+        <form method="post" action="{{ url_for('salary_allowance_add') }}">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>补贴代码 *</label>
+                    <input type="text" name="allowance_type" required placeholder="如: HOUSING_SUBSIDY">
+                </div>
+                <div class="form-group">
+                    <label>补贴名称 *</label>
+                    <input type="text" name="allowance_name" required placeholder="如: 住房补贴">
+                </div>
+                <div class="form-group">
+                    <label>标准金额 *</label>
+                    <input type="number" step="0.01" name="standard_amount" required value="0">
+                </div>
+                <div class="form-group">
+                    <label>生效日期</label>
+                    <input type="date" name="effective_date" value="">
+                </div>
+                <div class="form-group">
+                    <label>说明</label>
+                    <textarea name="description" rows="3" placeholder="补贴说明"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addModal')">取消</button>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 编辑模态框 -->
+<div id="editModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>编辑补贴标准</h3>
+            <span class="modal-close" onclick="closeModal('editModal')">&times;</span>
+        </div>
+        <form method="post" id="editForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>补贴代码</label>
+                    <input type="text" id="edit_allowance_type" readonly style="background: #f1f5f9;">
+                </div>
+                <div class="form-group">
+                    <label>补贴名称 *</label>
+                    <input type="text" name="allowance_name" id="edit_allowance_name" required>
+                </div>
+                <div class="form-group">
+                    <label>标准金额 *</label>
+                    <input type="number" step="0.01" name="standard_amount" id="edit_standard_amount" required>
+                </div>
+                <div class="form-group">
+                    <label>生效日期</label>
+                    <input type="date" name="effective_date" id="edit_effective_date">
+                </div>
+                <div class="form-group">
+                    <label>说明</label>
+                    <textarea name="description" id="edit_description" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('editModal')">取消</button>
+                <button type="submit" class="btn btn-primary">保存修改</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function showAddModal() {
+    document.getElementById('addModal').style.display = 'block';
+}
+
+function showEditModal(id, type, name, amount, date, description) {
+    document.getElementById('edit_allowance_type').value = type;
+    document.getElementById('edit_allowance_name').value = name;
+    document.getElementById('edit_standard_amount').value = amount;
+    document.getElementById('edit_effective_date').value = date;
+    document.getElementById('edit_description').value = description;
+    document.getElementById('editForm').action = '/salary/allowance/' + id + '/edit';
+    document.getElementById('editModal').style.display = 'block';
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+window.onclick = function(event) {
+    if (event.target.className === 'modal') {
+        event.target.style.display = 'none';
+    }
+}
+</script>
+
+<style>
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background: white;
+    margin: 5% auto;
+    padding: 0;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.modal-close {
+    font-size: 28px;
+    cursor: pointer;
+    color: #94a3b8;
+}
+
+.modal-close:hover {
+    color: #64748b;
+}
+
+.modal-body {
+    padding: 24px;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 20px 24px;
+    border-top: 1px solid #e2e8f0;
+}
+</style>
+{% endblock %}

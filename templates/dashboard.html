@@ -1,0 +1,1020 @@
+﻿{% extends 'layout.html' %}
+{% block title %}系统首页{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">数据仪表盘</h1>
+    <div class="page-breadcrumb">{{ current_user.username }} · {{ current_user.user_type }} · {{ current_user.personal_salary_no }}</div>
+</div>
+
+<!-- Time greeting -->
+<div class="greeting-card">
+    <div class="greeting-content">
+        <div class="greeting-icon">🌤️</div>
+        <div class="greeting-text">
+            <h2>您好，{{ current_user.username }}</h2>
+            <p>今天是 <span id="current-date"></span>，祝您工作顺利</p>
+        </div>
+    </div>
+    <div class="greeting-decoration">
+        <div class="deco-circle circle-1"></div>
+        <div class="deco-circle circle-2"></div>
+        <div class="deco-circle circle-3"></div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#d1fae5; color:#059669;">💰</div>
+        <div class="stat-info">
+            <div class="stat-value">¥{{ '%.2f'|format(stats.total_salary_amount) }}</div>
+            <div class="stat-label">累计发放工资</div>
+        </div>
+        <div class="stat-trend up">↑ 12%</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#dbeafe; color:#3b82f6;">📦</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.device_count }}</div>
+            <div class="stat-label">设备数量</div>
+        </div>
+        <div class="stat-trend up">↑ 8%</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#fef3c7; color:#d97706;">👥</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.employee_count }}</div>
+            <div class="stat-label">员工总数</div>
+        </div>
+        <div class="stat-trend up">↑ 3%</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#e0e7ff; color:#4f46e5;">📊</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.attendance_rate }}%</div>
+            <div class="stat-label">月考勤率</div>
+        </div>
+        <div class="stat-trend up">↑ 2%</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#fce7f3; color:#be185d;">📝</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.pending_leave }}</div>
+            <div class="stat-label">待审批请假</div>
+        </div>
+        {% if stats.pending_leave > 0 %}<div class="stat-trend down">⚠️</div>{% endif %}
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#fee2e2; color:#ef4444;">💰</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.pending_reimbursement }}</div>
+            <div class="stat-label">待审批报销</div>
+        </div>
+        {% if stats.pending_reimbursement > 0 %}<div class="stat-trend down">⚠️</div>{% endif %}
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#d1fae5; color:#059669;">📅</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.attendance_count }}</div>
+            <div class="stat-label">考勤记录</div>
+        </div>
+        <div class="stat-trend up">↑ 15%</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#fef3c7; color:#d97706;">🏭</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.supplier_count }}</div>
+            <div class="stat-label">供应商</div>
+        </div>
+        <div class="stat-trend up">↑ 5%</div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="charts-row">
+    <div class="chart-card">
+        <div class="chart-header">
+            <h3>工资统计趋势</h3>
+            <div class="chart-tabs">
+                <button class="chart-tab active" onclick="switchChart('salary')">工资</button>
+                <button class="chart-tab" onclick="switchChart('device')">设备</button>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="mainChart"></canvas>
+        </div>
+    </div>
+    <div class="chart-card">
+        <div class="chart-header">
+            <h3>库存状态分布</h3>
+        </div>
+        <div class="chart-container">
+            <canvas id="pieChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Second Charts Row -->
+<div class="charts-row">
+    <div class="chart-card">
+        <div class="chart-header">
+            <h3>部门工资分布</h3>
+        </div>
+        <div class="chart-container">
+            <canvas id="barChart"></canvas>
+        </div>
+    </div>
+    <div class="chart-card">
+        <div class="chart-header">
+            <h3>考勤状态统计</h3>
+        </div>
+        <div class="chart-container">
+            <canvas id="attendanceChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- System Cards -->
+<div class="systems-grid">
+    <!-- 工资管理系统 -->
+    <div class="system-card salary">
+        <div class="card-header-section">
+            <div class="card-icon-wrap salary-icon">
+                <span class="card-icon">💰</span>
+            </div>
+            <div class="card-title-area">
+                <h3>工资管理系统</h3>
+                <span class="card-subtitle">Salary Management</span>
+            </div>
+            <div class="card-arrow">→</div>
+        </div>
+        <div class="card-desc">员工工资信息录入、修改、查询与综合管理</div>
+        <div class="card-stats">
+            <div class="stat-item">
+                <span class="stat-num">1</span>
+                <span class="stat-label">管理模块</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-num">📊</span>
+                <span class="stat-label">工资核算</span>
+            </div>
+        </div>
+        <a href="{{ url_for('salary_list') }}" class="card-link">进入管理 →</a>
+        <div class="card-glow"></div>
+    </div>
+
+    <!-- 设备管理系统 -->
+    <div class="system-card device">
+        <div class="card-header-section">
+            <div class="card-icon-wrap device-icon">
+                <span class="card-icon">🏢</span>
+            </div>
+            <div class="card-title-area">
+                <h3>器械设备管理系统</h3>
+                <span class="card-subtitle">Equipment Management</span>
+            </div>
+            <div class="card-arrow">→</div>
+        </div>
+        <div class="card-desc">设备基本信息、库存管理、出入库与采购清单</div>
+        <div class="card-stats">
+            <div class="stat-item">
+                <span class="stat-num">4</span>
+                <span class="stat-label">管理模块</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-num">📦</span>
+                <span class="stat-label">库存跟踪</span>
+            </div>
+        </div>
+        <a href="{{ url_for('device_info_list') }}" class="card-link">进入管理 →</a>
+        <div class="card-glow"></div>
+    </div>
+
+    <!-- 采购供应管理系统 -->
+    <div class="system-card procurement">
+        <div class="card-header-section">
+            <div class="card-icon-wrap procurement-icon">
+                <span class="card-icon">📦</span>
+            </div>
+            <div class="card-title-area">
+                <h3>采购供应管理系统</h3>
+                <span class="card-subtitle">Procurement & Supply</span>
+            </div>
+            <div class="card-arrow">→</div>
+        </div>
+        <div class="card-desc">供应商、采购计划、合同、质量业绩全流程管理</div>
+        <div class="card-stats">
+            <div class="stat-item">
+                <span class="stat-num">17</span>
+                <span class="stat-label">管理模块</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-num">🏭</span>
+                <span class="stat-label">供应链</span>
+            </div>
+        </div>
+        <a href="{{ url_for('supplier_list') }}" class="card-link">进入管理 →</a>
+        <div class="card-glow"></div>
+    </div>
+</div>
+
+<!-- Quick Info -->
+<div class="info-section">
+    <div class="info-card">
+        <div class="info-header">
+            <span class="info-icon">💡</span>
+            <h4>使用提示</h4>
+        </div>
+        <div class="info-list">
+            <div class="info-row">
+                <span class="info-dot" style="background:#10b981;"></span>
+                <span>左侧导航栏可切换三大系统及其全部子功能模块</span>
+            </div>
+            <div class="info-row">
+                <span class="info-dot" style="background:#3b82f6;"></span>
+                <span>所有模块均支持新增 / 编辑 / 删除 / 关键字搜索</span>
+            </div>
+            <div class="info-row">
+                <span class="info-dot" style="background:#f59e0b;"></span>
+                <span>质量业绩分析自动计算履约率、合格率并评分分级</span>
+            </div>
+            <div class="info-row">
+                <span class="info-dot" style="background:#6366f1;"></span>
+                <span>设备库存低于临界值时行高亮预警 ⚠️</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-card account-card">
+        <div class="info-header">
+            <span class="info-icon">👤</span>
+            <h4>当前账号</h4>
+        </div>
+        <div class="account-info">
+            <div class="account-avatar">{{ current_user.username[0]|upper }}</div>
+            <div class="account-details">
+                <strong>{{ current_user.username }}</strong>
+                <span>{{ current_user.user_type }}</span>
+                <span class="account-id">工号: {{ current_user.personal_salary_no }}</span>
+            </div>
+        </div>
+        <div class="account-hint">默认账号：admin / emp001，密码均为 123456</div>
+    </div>
+</div>
+
+<style>
+    /* ===== Greeting Card ===== */
+    .greeting-card {
+        background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+        border-radius: 16px;
+        padding: 28px 32px;
+        margin-bottom: 28px;
+        position: relative;
+        overflow: hidden;
+        animation: slideDown 0.5s ease;
+    }
+
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateY(-15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .greeting-content {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .greeting-icon {
+        font-size: 48px;
+        line-height: 1;
+    }
+
+    .greeting-text h2 {
+        color: #fff;
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+
+    .greeting-text p {
+        color: rgba(255,255,255,0.85);
+        font-size: 14px;
+    }
+
+    .greeting-text span {
+        font-weight: 500;
+    }
+
+    .greeting-decoration {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 300px;
+    }
+
+    .deco-circle {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.08);
+    }
+
+    .circle-1 { width: 120px; height: 120px; right: 40px; top: -30px; }
+    .circle-2 { width: 80px; height: 80px; right: 140px; top: 20px; }
+    .circle-3 { width: 60px; height: 60px; right: 80px; bottom: -20px; }
+
+    /* ===== Systems Grid ===== */
+    .systems-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-bottom: 28px;
+    }
+
+    @media (max-width: 992px) {
+        .systems-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ===== System Card ===== */
+    .system-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 28px;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid #e2e8f0;
+        animation: fadeInUp 0.5s ease both;
+    }
+
+    .system-card:nth-child(1) { animation-delay: 0.1s; }
+    .system-card:nth-child(2) { animation-delay: 0.2s; }
+    .system-card:nth-child(3) { animation-delay: 0.3s; }
+
+    .system-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+    }
+
+    /* Top color bar */
+    .system-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+    }
+
+    .system-card.salary::before { background: linear-gradient(90deg, #10b981, #34d399); }
+    .system-card.device::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+    .system-card.procurement::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+
+    /* Glow effect on hover */
+    .card-glow {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 20px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+    }
+
+    .system-card.salary:hover .card-glow { background: radial-gradient(circle at top right, rgba(16,185,129,0.08), transparent 60%); opacity: 1; }
+    .system-card.device:hover .card-glow { background: radial-gradient(circle at top right, rgba(59,130,246,0.08), transparent 60%); opacity: 1; }
+    .system-card.procurement:hover .card-glow { background: radial-gradient(circle at top right, rgba(245,158,11,0.08), transparent 60%); opacity: 1; }
+
+    /* Header */
+    .card-header-section {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    .card-icon-wrap {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .salary-icon { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+    .device-icon { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+    .procurement-icon { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+
+    .card-icon { font-size: 24px; }
+
+    .card-title-area {
+        flex: 1;
+    }
+
+    .card-title-area h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 2px;
+    }
+
+    .card-subtitle {
+        font-size: 11px;
+        color: #94a3b8;
+        letter-spacing: 0.5px;
+    }
+
+    .card-arrow {
+        font-size: 18px;
+        color: #cbd5e1;
+        transition: all 0.2s;
+    }
+
+    .system-card:hover .card-arrow {
+        transform: translateX(4px);
+        color: #10b981;
+    }
+
+    /* Description */
+    .card-desc {
+        font-size: 13px;
+        color: #64748b;
+        line-height: 1.6;
+        margin-bottom: 16px;
+    }
+
+    /* Stats */
+    .card-stats {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding: 12px 14px;
+        background: #f8fafc;
+        border-radius: 10px;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .stat-num {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .stat-divider {
+        width: 1px;
+        height: 20px;
+        background: #e2e8f0;
+    }
+
+    /* Link button */
+    .card-link {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 18px;
+        border-radius: 24px;
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .salary .card-link { background: #d1fae5; color: #065f46; }
+    .salary .card-link:hover { background: #10b981; color: #fff; }
+
+    .device .card-link { background: #dbeafe; color: #1e40af; }
+    .device .card-link:hover { background: #3b82f6; color: #fff; }
+
+    .procurement .card-link { background: #fef3c7; color: #92400e; }
+    .procurement .card-link:hover { background: #f59e0b; color: #fff; }
+
+    /* ===== Info Section ===== */
+    .info-section {
+        display: grid;
+        grid-template-columns: 1fr 320px;
+        gap: 24px;
+        animation: fadeInUp 0.5s ease 0.4s both;
+    }
+
+    @media (max-width: 900px) {
+        .info-section { grid-template-columns: 1fr; }
+    }
+
+    .info-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 24px;
+    }
+
+    .info-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .info-icon { font-size: 18px; }
+
+    .info-header h4 {
+        font-size: 15px;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .info-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13.5px;
+        color: #475569;
+    }
+
+    .info-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    /* Account Card */
+    .account-card {
+        text-align: center;
+    }
+
+    .account-info {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .account-avatar {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, #10b981, #6366f1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: 700;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+    }
+
+    .account-details {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .account-details strong {
+        font-size: 16px;
+        color: #1e293b;
+    }
+
+    .account-details span {
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .account-id {
+        font-size: 12px !important;
+        color: #94a3b8 !important;
+        font-family: monospace;
+        background: #f1f5f9;
+        padding: 2px 8px;
+        border-radius: 4px;
+        margin-top: 4px;
+    }
+
+    .account-hint {
+        font-size: 12px;
+        color: #94a3b8;
+        padding: 10px 14px;
+        background: #f8fafc;
+        border-radius: 8px;
+    }
+
+    /* ===== Enhanced Stats Grid ===== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    @media (max-width: 992px) {
+        .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 576px) {
+        .stats-grid { grid-template-columns: 1fr; }
+    }
+
+    .stat-card {
+        background: var(--card-bg);
+        border-radius: var(--radius);
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        border: 1px solid var(--border);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        animation: fadeInUp 0.5s ease both;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(180deg, var(--primary), var(--accent));
+    }
+
+    .stat-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover .stat-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .stat-info {
+        flex: 1;
+    }
+
+    .stat-value {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--text-dark);
+        line-height: 1.2;
+        letter-spacing: -0.5px;
+    }
+
+    .stat-label {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-top: 4px;
+    }
+
+    .stat-trend {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 20px;
+        position: absolute;
+        top: 16px;
+        right: 16px;
+    }
+
+    .stat-trend.up {
+        background: var(--primary-light);
+        color: var(--primary-dark);
+    }
+
+    .stat-trend.down {
+        background: #fee2e2;
+        color: #ef4444;
+    }
+
+    /* ===== Enhanced Charts Row ===== */
+    .charts-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 24px;
+        margin-bottom: 28px;
+    }
+
+    @media (max-width: 900px) {
+        .charts-row { grid-template-columns: 1fr; }
+    }
+
+    .chart-card {
+        background: var(--card-bg);
+        border-radius: var(--radius);
+        padding: 24px;
+        border: 1px solid var(--border);
+        animation: fadeInUp 0.5s ease 0.3s both;
+        transition: all 0.3s ease;
+    }
+
+    .chart-card:hover {
+        box-shadow: var(--shadow-lg);
+    }
+
+    .chart-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .chart-header h3 {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .chart-tabs {
+        display: flex;
+        gap: 8px;
+    }
+
+    .chart-tab {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 10px;
+        font-size: 13px;
+        cursor: pointer;
+        background: var(--main-bg);
+        color: var(--text-muted);
+        transition: all 0.2s ease;
+        font-weight: 500;
+    }
+
+    .chart-tab:hover {
+        background: #e2e8f0;
+        color: var(--text-dark);
+    }
+
+    .chart-tab.active {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .chart-container {
+        height: 280px;
+        position: relative;
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Set current date
+    const now = new Date();
+    const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+    document.getElementById('current-date').textContent = now.toLocaleDateString('zh-CN', options);
+
+    // Salary data from backend
+    const salaryLabels = [
+        {% for row in salary_data %}'{{ row.salary_year }}/{{ '%02d'|format(row.salary_month) }}'{% if not loop.last %},{% endif %}
+        {% else %}'无数据'{% endfor %}
+    ];
+    
+    const salaryValues = [
+        {% for row in salary_data %}{{ row.total|int }}{% if not loop.last %},{% endif %}
+        {% else %}0{% endfor %}
+    ];
+
+    // Stock status data
+    const stockLabels = [
+        {% for row in stock_status %}'{{ row.device_status }}'{% if not loop.last %},{% endif %}
+        {% else %}'无数据'{% endfor %}
+    ];
+    
+    const stockValues = [
+        {% for row in stock_status %}{{ row.count }}{% if not loop.last %},{% endif %}
+        {% else %}0{% endfor %}
+    ];
+
+    const stockColors = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#6366f1'];
+
+    // Department salary data
+    const deptLabels = [
+        {% for row in department_salary %}'{{ row.department_name }}'{% if not loop.last %},{% endif %}
+        {% else %}'无数据'{% endfor %}
+    ];
+    
+    const deptValues = [
+        {% for row in department_salary %}{{ row.total|int }}{% if not loop.last %},{% endif %}
+        {% else %}0{% endfor %}
+    ];
+
+    // Attendance stats data
+    const attendanceLabels = [
+        {% for row in attendance_stats %}'{{ row.status }}'{% if not loop.last %},{% endif %}
+        {% else %}'无数据'{% endfor %}
+    ];
+    
+    const attendanceValues = [
+        {% for row in attendance_stats %}{{ row.count }}{% if not loop.last %},{% endif %}
+        {% else %}0{% endfor %}
+    ];
+
+    const attendanceColors = ['#10b981', '#f59e0b', '#f59e0b', '#ef4444', '#6366f1'];
+
+    // Main Chart
+    const mainCtx = document.getElementById('mainChart').getContext('2d');
+    const mainChart = new Chart(mainCtx, {
+        type: 'line',
+        data: {
+            labels: salaryLabels.reverse(),
+            datasets: [{
+                label: '实发工资总额',
+                data: salaryValues.reverse(),
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#10b981',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 6,
+                pointHoverRadius: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '¥' + value.toLocaleString();
+                        },
+                        font: { size: 11 },
+                        color: '#64748b'
+                    },
+                    grid: { color: '#f1f5f9' }
+                },
+                x: {
+                    ticks: { font: { size: 11 }, color: '#64748b' },
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+
+    // Pie Chart
+    const pieCtx = document.getElementById('pieChart').getContext('2d');
+    const pieChart = new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: stockLabels,
+            datasets: [{
+                data: stockValues,
+                backgroundColor: stockColors,
+                borderWidth: 0,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        padding: 16,
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        font: { size: 12 },
+                        color: '#475569'
+                    }
+                }
+            },
+            cutout: '60%'
+        }
+    });
+
+    // Bar Chart - Department Salary
+    const barCtx = document.getElementById('barChart').getContext('2d');
+    const barChart = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: deptLabels,
+            datasets: [{
+                label: '工资总额',
+                data: deptValues,
+                backgroundColor: [
+                    'rgba(16, 185, 129, 0.8)',
+                    'rgba(59, 130, 246, 0.8)',
+                    'rgba(245, 158, 11, 0.8)',
+                    'rgba(139, 92, 246, 0.8)',
+                    'rgba(236, 72, 153, 0.8)',
+                    'rgba(14, 165, 233, 0.8)'
+                ],
+                borderRadius: 8,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '¥' + (value / 10000).toFixed(1) + '万';
+                        },
+                        font: { size: 11 },
+                        color: '#64748b'
+                    },
+                    grid: { color: '#f1f5f9' }
+                },
+                x: {
+                    ticks: { font: { size: 11 }, color: '#64748b' },
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+
+    // Attendance Chart
+    const attendanceCtx = document.getElementById('attendanceChart').getContext('2d');
+    const attendanceChart = new Chart(attendanceCtx, {
+        type: 'doughnut',
+        data: {
+            labels: attendanceLabels,
+            datasets: [{
+                data: attendanceValues,
+                backgroundColor: attendanceColors,
+                borderWidth: 0,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        padding: 16,
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        font: { size: 12 },
+                        color: '#475569'
+                    }
+                }
+            },
+            cutout: '60%'
+        }
+    });
+
+    function switchChart(type) {
+        document.querySelectorAll('.chart-tab').forEach(tab => tab.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+</script>
+{% endblock %}

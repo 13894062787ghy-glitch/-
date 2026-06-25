@@ -1,0 +1,47 @@
+﻿{% extends 'layout.html' %}
+{% block title %}员工档案列表{% endblock %}
+{% block content %}
+<div class="search-bar">
+    <form method="GET" style="display:flex; gap:10px; flex:1; max-width:500px;">
+        <input type="text" name="q" value="{{ keyword }}" placeholder="搜索工号、姓名或部门..."
+               style="height:40px; border:1.5px solid #e2e8f0; border-radius:24px; padding:0 16px; font-size:13.5px; background:#fff; outline:none; transition:all 0.2s; flex:1;">
+        <button type="submit" class="btn btn-primary" style="height:40px;">🔍 搜索</button>
+    </form>
+</div>
+<div style="display:flex; gap:10px; margin-bottom:16px;">
+    <a href="{{ url_for('employee_add') }}" class="btn btn-primary">+ 新增员工</a>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>工号</th><th>姓名</th><th>性别</th><th>部门</th><th>职位</th><th>入职日期</th><th>状态</th><th>联系电话</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody>
+                {% for e in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#10b981;">{{ e.employee_no }}</span></td>
+                    <td>{{ e.employee_name }}</td>
+                    <td>{{ e.gender }}</td>
+                    <td>{{ e.department }}</td>
+                    <td>{{ e.position }}</td>
+                    <td>{{ e.hire_date }}</td>
+                    <td>
+                        {% if e.status == '在职' %}<span class="badge bg-success">{{ e.status }}</span>
+                        {% elif e.status == '离职' %}<span class="badge bg-danger">{{ e.status }}</span>
+                        {% else %}<span class="badge bg-warning">{{ e.status }}</span>{% endif %}
+                    </td>
+                    <td>{{ e.phone }}</td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        <a href="{{ url_for('employee_edit', id=e.id) }}" class="btn btn-outline-primary btn-sm">✏️ 编辑</a>
+                        <a href="{{ url_for('employee_delete', id=e.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('确定删除？')">🗑️</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9"><div class="empty-state"><div class="icon">👤</div><p>暂无员工档案</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

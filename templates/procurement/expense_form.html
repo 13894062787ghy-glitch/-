@@ -1,0 +1,19 @@
+﻿{% from 'macros.html' import render_back_button, render_input %}
+{% extends 'layout.html' %}
+{% block title %}新增费用记录{% endblock %}
+{% block page_title %}➕ 新增部门费用记录{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('expense_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ render_input('发生日期', 'occur_date', '', 'date') }}
+            {{ render_input('费用名称', 'expense_name', '', 'text', True) }}
+            {{ render_input('费用金额', 'expense_amount', '0', 'number') }}
+            {{ render_input('记录人', 'recorder', '') }}
+            <button type="submit" class="btn btn-primary">💾 保存</button>
+            <a href="{{ url_for('expense_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

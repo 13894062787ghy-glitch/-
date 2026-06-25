@@ -1,0 +1,19 @@
+﻿{% from 'macros.html' import render_back_button, render_input %}
+{% extends 'layout.html' %}
+{% block title %}新增成本分析{% endblock %}
+{% block page_title %}➕ 新增采购成本记录{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('cost_analysis_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ render_input('供应商', 'supplier', '', 'text', True) }}
+            {{ render_input('产品名称', 'product_name', '', 'text', True) }}
+            {{ render_input('数量', 'quantity', '0', 'number') }}
+            {{ render_input('单价', 'unit_price', '0', 'number') }}
+            <button type="submit" class="btn btn-primary">💾 保存（自动计算总金额）</button>
+            <a href="{{ url_for('cost_analysis_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

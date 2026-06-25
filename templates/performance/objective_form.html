@@ -1,0 +1,73 @@
+﻿{% extends 'layout.html' %}
+{% block title %}{{ '编辑目标' if item else '添加绩效目标' }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ '编辑目标' if item else '添加绩效目标' }}</h1>
+    <div class="page-breadcrumb"><a href="{{ url_for('performance_objective_list') }}">绩效管理</a> · {{ '编辑' if item else '添加' }}</div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" style="max-width: 800px;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>员工编号</label>
+                    <input type="text" name="employee_no" value="{{ item.employee_no if item else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>员工姓名 *</label>
+                    <input type="text" name="employee_name" value="{{ item.employee_name if item else '' }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>部门</label>
+                    <input type="text" name="department" value="{{ item.department if item else '' }}" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>目标名称 *</label>
+                <input type="text" name="objective_title" value="{{ item.objective_title if item else '' }}" required class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label>目标描述</label>
+                <textarea name="objective_description" rows="3" placeholder="请输入目标描述..." class="form-control">{{ item.objective_description if item else '' }}</textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>目标值</label>
+                    <input type="number" name="target" value="{{ item.target if item else '' }}" min="0" step="any" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>实际完成</label>
+                    <input type="number" name="actual" value="{{ item.actual if item else '' }}" min="0" step="any" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>周期</label>
+                    <select name="period" class="form-control">
+                        <option value="2024-Q1" {% if item and item.period == '2024-Q1' %}selected{% endif %}>2024-Q1</option>
+                        <option value="2024-Q2" {% if item and item.period == '2024-Q2' %}selected{% endif %}>2024-Q2</option>
+                        <option value="2024-Q3" {% if item and item.period == '2024-Q3' %}selected{% endif %}>2024-Q3</option>
+                        <option value="2024-Q4" {% if item and item.period == '2024-Q4' %}selected{% endif %}>2024-Q4</option>
+                        <option value="2025-Q1" {% if not item or item.period == '2025-Q1' %}selected{% endif %}>2025-Q1</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select name="status" class="form-control">
+                        <option value="进行中" {% if not item or item.status == '进行中' %}selected{% endif %}>进行中</option>
+                        <option value="已完成" {% if item and item.status == '已完成' %}selected{% endif %}>已完成</option>
+                        <option value="已取消" {% if item and item.status == '已取消' %}selected{% endif %}>已取消</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{{ url_for('performance_objective_list') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

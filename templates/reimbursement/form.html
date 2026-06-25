@@ -1,0 +1,71 @@
+﻿{% extends 'layout.html' %}
+{% block title %}{% if item %}编辑报销申请{% else %}新增报销申请{% endif %}{% endblock %}
+{% block content %}
+<div style="margin-bottom:16px;">
+    <a href="{{ url_for('reimbursement_list') }}" class="btn btn-outline-secondary">← 返回列表</a>
+</div>
+<div class="card">
+    <div class="card-body" style="padding:28px;">
+        <form method="POST">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">员工工号 <span class="required">*</span></label>
+                        <input type="text" class="form-control-custom" name="employee_no" value="{{ item.employee_no if item else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">员工姓名 <span class="required">*</span></label>
+                        <input type="text" class="form-control-custom" name="employee_name" value="{{ item.employee_name if item else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">报销类型 <span class="required">*</span></label>
+                        <select class="form-control-custom" name="reimbursement_type" required>
+                            <option value="">请选择</option>
+                            <option value="交通费" {% if item and item.reimbursement_type == '交通费' %}selected{% endif %}>交通费</option>
+                            <option value="餐饮费" {% if item and item.reimbursement_type == '餐饮费' %}selected{% endif %}>餐饮费</option>
+                            <option value="住宿费" {% if item and item.reimbursement_type == '住宿费' %}selected{% endif %}>住宿费</option>
+                            <option value="办公用品" {% if item and item.reimbursement_type == '办公用品' %}selected{% endif %}>办公用品</option>
+                            <option value="通讯费" {% if item and item.reimbursement_type == '通讯费' %}selected{% endif %}>通讯费</option>
+                            <option value="培训费" {% if item and item.reimbursement_type == '培训费' %}selected{% endif %}>培训费</option>
+                            <option value="其他" {% if item and item.reimbursement_type == '其他' %}selected{% endif %}>其他</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">报销金额 <span class="required">*</span></label>
+                        <input type="number" class="form-control-custom" name="amount" value="{{ item.amount if item else '' }}" min="0" step="0.01" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">申请日期 <span class="required">*</span></label>
+                        <input type="date" class="form-control-custom" name="apply_date" value="{{ item.apply_date if item else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">报销说明</label>
+                        <textarea class="form-control-custom" name="description" rows="3" style="height:auto; padding:10px 14px;">{{ item.description if item else '' }}</textarea>
+                    </div>
+                </div>
+                <div class="col-12" style="margin-top:12px;">
+                    <button type="submit" class="btn btn-primary" style="height:44px; padding:0 32px;">💾 提交申请</button>
+                    <a href="{{ url_for('reimbursement_list') }}" class="btn btn-outline-secondary" style="height:44px; padding:0 24px; margin-left:10px;">取消</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<style>
+    .form-group-custom { margin-bottom:4px; }
+    .form-label-custom { display:block; font-size:12.5px; font-weight:500; color:#475569; margin-bottom:5px; }
+    .form-label-custom .required { color:#ef4444; }
+    .form-control-custom { width:100%; height:40px; border:1.5px solid #e2e8f0; border-radius:10px; padding:0 14px; font-size:13.5px; font-family:inherit; color:#1e293b; background:#f8fafc; outline:none; transition:all 0.2s; }
+    .form-control-custom:focus { border-color:#10b981; background:#fff; box-shadow:0 0 0 3px rgba(16,185,129,0.1); }
+</style>
+{% endblock %}

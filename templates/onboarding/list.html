@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+{% block title %}入职管理 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">📥</span> 入职管理</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('onboarding_add') }}" class="btn btn-primary">+ 添加入职</a>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <form class="search-bar" method="GET">
+                <select name="status">
+                    <option value="all" {% if status == 'all' %}selected{% endif %}">全部状态</option>
+                    <option value="待入职" {% if status == '待入职' %}selected{% endif %}">待入职</option>
+                    <option value="已发Offer" {% if status == '已发Offer' %}selected{% endif %}">已发Offer</option>
+                    <option value="已入职" {% if status == '已入职' %}selected{% endif %}">已入职</option>
+                    <option value="已取消" {% if status == '已取消' %}selected{% endif %}">已取消</option>
+                </select>
+                <button type="submit" class="btn btn-primary">筛选</button>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>编号</th>
+                            <th>姓名</th>
+                            <th>手机</th>
+                            <th>邮箱</th>
+                            <th>职位</th>
+                            <th>部门</th>
+                            <th>状态</th>
+                            <th>创建时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item['onboarding_no'] }}</td>
+                            <td>{{ item['candidate_name'] }}</td>
+                            <td>{{ item['phone']|default('-') }}</td>
+                            <td>{{ item['email']|default('-') }}</td>
+                            <td>{{ item['position']|default('-') }}</td>
+                            <td>{{ item['department']|default('-') }}</td>
+                            <td>
+                                {% if item['status'] == '待入职' %}
+                                <span class="badge badge-warning">{{ item['status'] }}</span>
+                                {% elif item['status'] == '已入职' %}
+                                <span class="badge badge-success">{{ item['status'] }}</span>
+                                {% else %}
+                                <span class="badge badge-secondary">{{ item['status'] }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item['created_at'] }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="8" class="text-center text-muted">暂无入职记录</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

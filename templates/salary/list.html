@@ -1,0 +1,66 @@
+{% from 'macros.html' import render_search, render_add_button, render_delete_button, render_edit_button %}
+{% from 'macros/pagination.html' import render_pagination %}
+{% extends 'layout.html' %}
+{% block title %}工资信息列表{% endblock %}
+{% block content %}
+{{ render_search(keyword, '搜索工号或姓名...') }}
+<div style="display:flex; gap:10px; margin-bottom:16px;">
+    {% if is_admin %}
+    {{ render_add_button(url_for('salary_add'), '+ 添加工资记录') }}
+    <a href="{{ url_for('salary_import') }}" class="btn btn-outline-secondary" style="height:40px; display:flex; align-items:center; gap:6px;">
+        📤 导入CSV
+    </a>
+    <a href="{{ url_for('salary_export') }}" class="btn btn-outline-secondary" style="height:40px; display:flex; align-items:center; gap:6px;">
+        📥 导出CSV
+    </a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>工号</th><th>员工姓名</th><th>部门</th>
+                    <th>年月</th><th>应发</th><th>扣除</th><th>实发</th>
+                    <th style="text-align:right;">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#10b981;">{{ s.personal_salary_no }}</span></td>
+                    <td>{{ s.employee_name }}</td>
+                    <td>{{ s.department_name }}</td>
+                    <td><span class="badge" style="background:#f1f5f9; color:#475569;">{{ s.salary_year }}/{{ '%02d'|format(s.salary_month) }}</span></td>
+                    <td><strong>¥{{ '%.2f'|format(s.total_salary) }}</strong></td>
+                    <td style="color:#ef4444;">¥{{ '%.2f'|format(s.housing_fund + s.endowment_insurance + s.unemployment_insurance + s.medical_insurance + s.income_tax) }}</td>
+                    <td><strong style="color:#10b981; font-size:15px;">¥{{ '%.2f'|format(s.net_salary) }}</strong></td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        {% if is_admin %}
+                        {{ render_edit_button(url_for('salary_edit', id=s.id)) }}
+                        {{ render_delete_button(s.id, url_for('salary_delete', id=s.id)) }}
+                        {% else %}
+                        <a href="{{ url_for('employee_salary_detail', id=s.id) }}" class="btn btn-outline-primary btn-sm">查看详情</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <div class="icon">💰</div>
+                            <p>暂无工资记录，点击上方按钮添加</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if pagination %}
+{{ render_pagination(pagination) }}
+{% endif %}
+{% endblock %}

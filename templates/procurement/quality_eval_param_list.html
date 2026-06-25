@@ -1,0 +1,43 @@
+﻿{% extends 'layout.html' %}
+{% block title %}质量业绩评价参数{% endblock %}
+{% block content %}
+<div class="search-bar">
+    <form method="GET" style="display:flex; gap:10px; flex:1; max-width:500px;">
+        <input type="text" class="form-control" name="q" value="" placeholder="搜索..."
+               style="height:40px; border:1.5px solid #e2e8f0; border-radius:24px; padding:0 16px; font-size:13.5px; background:#fff; outline:none; transition:all 0.2s; flex:1;">
+        <button type="submit" class="btn btn-primary" style="height:40px; display:flex; align-items:center; gap:6px; white-space:nowrap;">
+            <span>🔍</span> 搜索
+        </button>
+    </form>
+</div>
+
+<div style="margin-bottom:16px;">
+    <a href="{{ url_for('quality_eval_param_add') }}" class="btn btn-primary">+ 新增记录</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>参数范围</th><th>结果等级</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for q in items %}
+                <tr>
+                    <td>{{ q.param_range }}</td>
+                    <td><span class="badge bg-info">{{ q.result_level }}</span></td>
+                    <td style="white-space:nowrap;">
+                        <a href="{{ url_for('quality_eval_param_delete', id=q.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('确定删除此记录？')">删除</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3"><div class="empty-state"><div class="icon">📋</div><p>暂无记录</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="alert alert-info mt-3">
+    <small>💡 例如：得分>85 等级=一级 ; 得分70-85 等级=二级 ; 得分<70 等级=三级</small>
+</div>
+{% endblock %}

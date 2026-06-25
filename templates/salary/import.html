@@ -1,0 +1,110 @@
+﻿{% extends 'layout.html' %}
+{% block title %}工资数据导入{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">工资数据导入</h1>
+    <div class="page-breadcrumb"><a href="{{ url_for('salary_list') }}">工资管理</a> · 数据导入</div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>📥 CSV文件导入</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data" style="max-width: 600px; margin: 0 auto;">
+            <div class="form-group">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151;">选择CSV文件</label>
+                <input type="file" name="file" accept=".csv" 
+                       style="width: 100%; padding: 12px; border: 2px dashed #e2e8f0; border-radius: 12px; background: #f8fafc; cursor: pointer;"
+                       onchange="previewFile(this)">
+                <p style="margin-top: 8px; font-size: 13px; color: #64748b;">
+                    支持 .csv 文件格式，请确保文件编码为 UTF-8
+                </p>
+            </div>
+            
+            <div class="form-group" style="margin-top: 20px;">
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 15px;">
+                    📤 上传并导入
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 20px;">
+    <div class="card-header">
+        <h3>📋 导入格式说明</h3>
+    </div>
+    <div class="card-body">
+        <div style="background: #f8fafc; padding: 16px; border-radius: 8px; font-family: monospace; font-size: 13px; white-space: pre-wrap;">
+ID,个人工资号,员工姓名,部门编号,部门名称,年份,月份,岗位工资,年功工资,固定合计,效益工资,加班工资,补扣工资,独生保健补贴,房屋补贴,公积金,养老保险,失业保险,医疗保险,所得税,总工资,实发工资
+,EMP001,张三,D001,技术部,2024,6,4800,500,5300,1600,0,0,0,300,640,640,40,160,90,7200,6310
+,EMP002,李四,D001,销售部,2024,6,3900,422.5,4322.5,1300,0,0,0,300,520,520,32.5,130,45,6275,5267.5
+        </div>
+        
+        <div style="margin-top: 16px;">
+            <h4 style="font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">字段说明：</h4>
+            <ul style="list-style: none; padding: 0; font-size: 13px; color: #64748b;">
+                <li style="padding: 4px 0;">• <strong>个人工资号</strong> - 必填，员工工号</li>
+                <li style="padding: 4px 0;">• <strong>员工姓名</strong> - 必填，员工姓名</li>
+                <li style="padding: 4px 0;">• <strong>年份/月份</strong> - 必填，工资所属年月</li>
+                <li style="padding: 4px 0;">• <strong>其他字段</strong> - 数值类型，支持为空（默认0）</li>
+            </ul>
+        </div>
+        
+        <div style="margin-top: 16px; padding: 12px; background: #fffbeb; border-radius: 8px; border-left: 4px solid #f59e0b;">
+            <p style="font-size: 13px; color: #92400e; margin: 0;">
+                <strong>提示：</strong>如果工资记录已存在（相同工号、年份、月份），将自动更新原有记录
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 20px;">
+    <div class="card-header">
+        <h3>📥 下载导入模板</h3>
+    </div>
+    <div class="card-body">
+        <a href="{{ url_for('salary_export') }}" class="btn btn-outline-secondary" style="padding: 10px 20px;">
+            📥 下载CSV模板（包含现有数据）
+        </a>
+        <p style="margin-top: 12px; font-size: 13px; color: #64748b;">
+            可以先导出现有数据作为模板，修改后再导入
+        </p>
+    </div>
+</div>
+
+<style>
+    .card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+    }
+    
+    .card-header {
+        padding: 20px 24px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .card-header h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: #1e293b;
+    }
+    
+    .card-body {
+        padding: 24px;
+    }
+</style>
+
+<script>
+    function previewFile(input) {
+        if (input.files.length > 0) {
+            alert(`已选择文件: ${input.files[0].name}`);
+        }
+    }
+</script>
+{% endblock %}

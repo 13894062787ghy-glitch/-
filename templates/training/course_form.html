@@ -1,0 +1,100 @@
+﻿{% extends 'layout.html' %}
+{% block title %}{{ '编辑课程' if item else '添加课程' }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ '编辑课程' if item else '添加课程' }}</h1>
+    <div class="page-breadcrumb"><a href="{{ url_for('training_course_list') }}">培训管理</a> · {{ '编辑' if item else '添加' }}</div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" style="max-width: 800px;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>课程名称 *</label>
+                    <input type="text" name="course_name" value="{{ item.course_name if item else '' }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>课程编号</label>
+                    <input type="text" name="course_code" value="{{ item.course_code if item else '' }}" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>课程分类</label>
+                    <select name="category" class="form-control">
+                        <option value="">请选择</option>
+                        <option value="技术培训" {% if item and item.category == '技术培训' %}selected{% endif %}>技术培训</option>
+                        <option value="管理培训" {% if item and item.category == '管理培训' %}selected{% endif %}>管理培训</option>
+                        <option value="职业发展" {% if item and item.category == '职业发展' %}selected{% endif %}>职业发展</option>
+                        <option value="安全培训" {% if item and item.category == '安全培训' %}selected{% endif %}>安全培训</option>
+                        <option value="其他" {% if item and item.category == '其他' %}selected{% endif %}>其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>课程级别</label>
+                    <select name="level" class="form-control">
+                        <option value="初级" {% if not item or item.level == '初级' %}selected{% endif %}>初级</option>
+                        <option value="中级" {% if item and item.level == '中级' %}selected{% endif %}>中级</option>
+                        <option value="高级" {% if item and item.level == '高级' %}selected{% endif %}>高级</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>讲师</label>
+                    <input type="text" name="trainer" value="{{ item.trainer if item else '' }}" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>时长(小时)</label>
+                    <input type="number" name="duration" value="{{ item.duration if item else '' }}" min="1" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>最大人数</label>
+                    <input type="number" name="max_participants" value="{{ item.max_participants if item else '20' }}" min="1" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select name="status" class="form-control">
+                        <option value="未开始" {% if not item or item.status == '未开始' %}selected{% endif %}>未开始</option>
+                        <option value="进行中" {% if item and item.status == '进行中' %}selected{% endif %}>进行中</option>
+                        <option value="已结束" {% if item and item.status == '已结束' %}selected{% endif %}>已结束</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>开始日期</label>
+                    <input type="date" name="start_date" value="{{ item.start_date if item else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>结束日期</label>
+                    <input type="date" name="end_date" value="{{ item.end_date if item else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>培训地点</label>
+                    <input type="text" name="location" value="{{ item.location if item else '' }}" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>课程描述</label>
+                <textarea name="description" rows="3" placeholder="请输入课程描述..." class="form-control">{{ item.description if item else '' }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>备注</label>
+                <textarea name="remark" rows="2" class="form-control">{{ item.remark if item else '' }}</textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{{ url_for('training_course_list') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "layout.html" %}
+{% block title %}{{ '编辑' if item else '添加' }}会议 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">📅</span> {{ '编辑' if item else '添加' }}会议</h1>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" style="max-width: 600px;">
+                <div class="form-group">
+                    <label class="form-label">会议主题 *</label>
+                    <input type="text" class="form-control" name="title" value="{{ item['title']|default('') }}" required>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">会议室</label>
+                            <input type="text" class="form-control" name="room" value="{{ item['room']|default('') }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">组织者</label>
+                            <input type="text" class="form-control" name="organizer" value="{{ item['organizer']|default('') }}">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="form-label">会议日期</label>
+                            <input type="date" class="form-control" name="meeting_date" value="{{ item['meeting_date']|default('') }}">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="form-label">开始时间</label>
+                            <input type="time" class="form-control" name="start_time" value="{{ item['start_time']|default('') }}">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="form-label">结束时间</label>
+                            <input type="time" class="form-control" name="end_time" value="{{ item['end_time']|default('') }}">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">参会人员</label>
+                    <input type="text" class="form-control" name="participants" value="{{ item['participants']|default('') }}" placeholder="多个人员用逗号分隔">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">会议内容</label>
+                    <textarea class="form-control" name="content" rows="4">{{ item['content']|default('') }}</textarea>
+                </div>
+                {% if item %}
+                <div class="form-group">
+                    <label class="form-label">会议纪要</label>
+                    <textarea class="form-control" name="minutes" rows="4">{{ item['minutes']|default('') }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">状态</label>
+                    <select class="form-control" name="status">
+                        <option value="未开始" {% if item['status'] == '未开始' %}selected{% endif %}">未开始</option>
+                        <option value="进行中" {% if item['status'] == '进行中' %}selected{% endif %}">进行中</option>
+                        <option value="已结束" {% if item['status'] == '已结束' %}selected{% endif %}">已结束</option>
+                    </select>
+                </div>
+                {% endif %}
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <a href="{{ url_for('meeting_list') }}" class="btn btn-secondary">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "layout.html" %}
+{% block title %}奖惩管理 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">🏆</span> 奖惩管理</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('rp_add') }}" class="btn btn-primary">+ 添加记录</a>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <form class="search-bar" method="GET">
+                <input type="text" name="q" placeholder="搜索员工..." value="{{ keyword }}">
+                <select name="type">
+                    <option value="all" {% if rp_type == 'all' %}selected{% endif %}">全部类型</option>
+                    <option value="奖励" {% if rp_type == '奖励' %}selected{% endif %}">奖励</option>
+                    <option value="惩罚" {% if rp_type == '惩罚' %}selected{% endif %}">惩罚</option>
+                </select>
+                <button type="submit" class="btn btn-primary">搜索</button>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>编号</th>
+                            <th>员工</th>
+                            <th>部门</th>
+                            <th>类型</th>
+                            <th>类别</th>
+                            <th>金额</th>
+                            <th>原因</th>
+                            <th>日期</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item['rp_no'] }}</td>
+                            <td>{{ item['employee_name'] }}</td>
+                            <td>{{ item['department']|default('-') }}</td>
+                            <td>
+                                {% if item['type'] == '奖励' %}
+                                <span class="badge badge-success">{{ item['type'] }}</span>
+                                {% else %}
+                                <span class="badge badge-danger">{{ item['type'] }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item['category']|default('-') }}</td>
+                            <td>¥{{ item['amount'] }}</td>
+                            <td style="max-width: 200px;">{{ item['reason']|truncate(30, True) }}</td>
+                            <td>{{ item['rp_date'] }}</td>
+                            <td>
+                                <a href="{{ url_for('rp_delete', id=item['id']) }}" class="btn-link text-danger" onclick="return confirm('确定删除吗？')">删除</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="9" class="text-center text-muted">暂无奖惩记录</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

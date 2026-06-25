@@ -1,0 +1,79 @@
+﻿{% extends 'layout.html' %}
+{% block title %}{{ '编辑维修' if item else '添加维修记录' }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ '编辑维修' if item else '添加维修记录' }}</h1>
+    <div class="page-breadcrumb"><a href="{{ url_for('asset_maintenance_list') }}">固定资产管理</a> · {{ '编辑' if item else '添加' }}</div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" style="max-width: 600px;">
+            <div class="form-group">
+                <label>选择资产 *</label>
+                <select name="asset_id" class="form-control" required>
+                    <option value="">请选择资产</option>
+                    {% for a in assets %}
+                    <option value="{{ a.id }}" {% if item and item.asset_id == a.id %}selected{% endif %}>
+                        {{ a.asset_code }} - {{ a.asset_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>维修日期 *</label>
+                    <input type="date" name="maintenance_date" value="{{ item.maintenance_date if item else '' }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>维修类型</label>
+                    <select name="maintenance_type" class="form-control">
+                        <option value="日常保养" {% if not item or item.maintenance_type == '日常保养' %}selected{% endif %}>日常保养</option>
+                        <option value="故障维修" {% if item and item.maintenance_type == '故障维修' %}selected{% endif %}>故障维修</option>
+                        <option value="大修" {% if item and item.maintenance_type == '大修' %}selected{% endif %}>大修</option>
+                        <option value="升级改造" {% if item and item.maintenance_type == '升级改造' %}selected{% endif %}>升级改造</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>维修费用</label>
+                    <input type="number" name="maintenance_cost" value="{{ item.maintenance_cost if item else '' }}" min="0" step="0.01" class="form-control" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>维修公司</label>
+                    <input type="text" name="maintenance_company" value="{{ item.maintenance_company if item else '' }}" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>状态</label>
+                    <select name="status" class="form-control">
+                        <option value="已完成" {% if not item or item.status == '已完成' %}selected{% endif %}>已完成</option>
+                        <option value="进行中" {% if item and item.status == '进行中' %}selected{% endif %}>进行中</option>
+                        <option value="已取消" {% if item and item.status == '已取消' %}selected{% endif %}>已取消</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>维修描述</label>
+                <textarea name="description" rows="3" placeholder="请描述维修内容..." class="form-control">{{ item.description if item else '' }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>备注</label>
+                <textarea name="remark" rows="2" class="form-control">{{ item.remark if item else '' }}</textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{{ url_for('asset_maintenance_list') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

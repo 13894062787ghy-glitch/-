@@ -1,0 +1,112 @@
+﻿{% extends 'layout.html' %}
+{% block title %}{{ '编辑资产' if item else '添加固定资产' }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ '编辑资产' if item else '添加固定资产' }}</h1>
+    <div class="page-breadcrumb"><a href="{{ url_for('fixed_asset_list') }}">固定资产管理</a> · {{ '编辑' if item else '添加' }}</div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" style="max-width: 800px;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>资产编号 *</label>
+                    <input type="text" name="asset_code" value="{{ item.asset_code if item else '' }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>资产名称 *</label>
+                    <input type="text" name="asset_name" value="{{ item.asset_name if item else '' }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>资产类型</label>
+                    <select name="asset_type" class="form-control">
+                        <option value="">请选择</option>
+                        <option value="办公设备" {% if item and item.asset_type == '办公设备' %}selected{% endif %}>办公设备</option>
+                        <option value="IT设备" {% if item and item.asset_type == 'IT设备' %}selected{% endif %}>IT设备</option>
+                        <option value="生产设备" {% if item and item.asset_type == '生产设备' %}selected{% endif %}>生产设备</option>
+                        <option value="运输工具" {% if item and item.asset_type == '运输工具' %}selected{% endif %}>运输工具</option>
+                        <option value="房屋建筑物" {% if item and item.asset_type == '房屋建筑物' %}selected{% endif %}>房屋建筑物</option>
+                        <option value="其他" {% if item and item.asset_type == '其他' %}selected{% endif %}>其他</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>品牌</label>
+                    <input type="text" name="brand" value="{{ item.brand if item else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>型号</label>
+                    <input type="text" name="model" value="{{ item.model if item else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>购入日期</label>
+                    <input type="date" name="purchase_date" value="{{ item.purchase_date if item else '' }}" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>购入金额</label>
+                    <input type="number" name="purchase_price" value="{{ item.purchase_price if item else '' }}" min="0" step="0.01" class="form-control" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>使用年限(年)</label>
+                    <input type="number" name="useful_life" value="{{ item.useful_life if item else '5' }}" min="1" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>残值</label>
+                    <input type="number" name="residual_value" value="{{ item.residual_value if item else '' }}" min="0" step="0.01" class="form-control" placeholder="0.00">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>折旧方法</label>
+                    <select name="depreciation_method" class="form-control">
+                        <option value="直线法" {% if not item or item.depreciation_method == '直线法' %}selected{% endif %}>直线法</option>
+                        <option value="双倍余额递减法" {% if item and item.depreciation_method == '双倍余额递减法' %}selected{% endif %}>双倍余额递减法</option>
+                        <option value="年数总和法" {% if item and item.depreciation_method == '年数总和法' %}selected{% endif %}>年数总和法</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>使用部门</label>
+                    <input type="text" name="department" value="{{ item.department if item else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>存放位置</label>
+                    <input type="text" name="location" value="{{ item.location if item else '' }}" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>责任人</label>
+                    <input type="text" name="responsible_person" value="{{ item.responsible_person if item else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select name="status" class="form-control">
+                        <option value="在用" {% if not item or item.status == '在用' %}selected{% endif %}>在用</option>
+                        <option value="闲置" {% if item and item.status == '闲置' %}selected{% endif %}>闲置</option>
+                        <option value="维修" {% if item and item.status == '维修' %}selected{% endif %}>维修</option>
+                        <option value="报废" {% if item and item.status == '报废' %}selected{% endif %}>报废</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>备注</label>
+                <textarea name="remark" rows="2" class="form-control">{{ item.remark if item else '' }}</textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{{ url_for('fixed_asset_list') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

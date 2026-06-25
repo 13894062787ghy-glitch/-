@@ -1,0 +1,44 @@
+{% extends 'layout.html' %}
+{% block title %}不合格品处理通知单{% endblock %}
+{% block content %}
+<div class="search-bar">
+    <form method="GET" style="display:flex; gap:10px; flex:1; max-width:500px;">
+        <input type="text" class="form-control" name="q" value="" placeholder="搜索..."
+               style="height:40px; border:1.5px solid #e2e8f0; border-radius:24px; padding:0 16px; font-size:13.5px; background:#fff; outline:none; transition:all 0.2s; flex:1;">
+        <button type="submit" class="btn btn-primary" style="height:40px; display:flex; align-items:center; gap:6px; white-space:nowrap;">
+            <span>🔍</span> 搜索
+        </button>
+    </form>
+</div>
+
+<div style="margin-bottom:16px;">
+    <a href="{{ url_for('unqualified_notice_add') }}" class="btn btn-primary">+ 新增记录</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>供应商</th><th>质量单号</th><th>部门处理意见</th><th>返回日期</th><th>处理日期</th><th>主管领导</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for u in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#10b981;">{{ u.supplier_name }}</span></td>
+                    <td>{{ u.quality_no }}</td>
+                    <td>{{ (u.department_opinion or '')|truncate(30, True) }}</td>
+                    <td>{{ u.return_date if u.return_date else '' }}</td>
+                    <td>{{ u.handle_date if u.handle_date else '' }}</td>
+                    <td>{{ u.manager_signature or '' }}</td>
+                    <td style="white-space:nowrap;">
+                        <a href="{{ url_for('unqualified_notice_delete', id=u.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('确定删除此记录？')">删除</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7"><div class="empty-state"><div class="icon">📋</div><p>暂无记录</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

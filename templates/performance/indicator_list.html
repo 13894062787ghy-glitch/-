@@ -1,0 +1,45 @@
+﻿{% from 'macros.html' import render_search, render_add_button, render_delete_button, render_edit_button %}
+{% extends 'layout.html' %}
+{% block title %}考核指标{% endblock %}
+{% block content %}
+{{ render_search(keyword, '搜索指标名称或分类...') }}
+<div style="display:flex; gap:10px; margin-bottom:16px;">
+    {{ render_add_button(url_for('performance_indicator_add'), '+ 添加指标') }}
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>指标名称</th><th>分类</th><th>权重(%)</th><th>状态</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody>
+                {% for i in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#3b82f6;">{{ i.indicator_name }}</span></td>
+                    <td><span class="badge" style="background:#f1f5f9; color:#475569;">{{ i.category }}</span></td>
+                    <td>{{ i.weight }}%</td>
+                    <td>
+                        {% if i.status == '启用' %}<span class="badge bg-success">{{ i.status }}</span>
+                        {% else %}<span class="badge bg-gray">{{ i.status }}</span>{% endif %}
+                    </td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        {{ render_edit_button(url_for('performance_indicator_edit', id=i.id)) }}
+                        {{ render_delete_button(i.id, url_for('performance_indicator_delete', id=i.id)) }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <div class="icon">🎯</div>
+                            <p>暂无考核指标</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

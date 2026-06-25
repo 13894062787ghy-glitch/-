@@ -1,0 +1,21 @@
+﻿{% from 'macros.html' import render_back_button, render_input, render_textarea %}
+{% extends 'layout.html' %}
+{% block title %}新增不合格品处理通知单{% endblock %}
+{% block page_title %}➕ 新增不合格品处理通知单{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('unqualified_notice_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ render_input('供应商名称', 'supplier_name', '') }}
+            {{ render_input('质量单号', 'quality_no', '') }}
+            {{ render_textarea('部门处理意见', 'department_opinion', '') }}
+            {{ render_input('返回日期', 'return_date', '', 'date') }}
+            {{ render_input('处理日期', 'handle_date', '', 'date') }}
+            {{ render_input('主管领导', 'manager_signature', '') }}
+            <button type="submit" class="btn btn-primary">💾 保存</button>
+            <a href="{{ url_for('unqualified_notice_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

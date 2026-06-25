@@ -1,0 +1,105 @@
+﻿{% extends 'layout.html' %}
+{% block title %}{{ '编辑简历' if item else '添加简历' }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ '编辑简历' if item else '添加简历' }}</h1>
+    <div class="page-breadcrumb"><a href="{{ url_for('resume_list') }}">招聘管理</a> · {{ '编辑' if item else '添加' }}</div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" style="max-width: 800px;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>候选人姓名 *</label>
+                    <input type="text" name="candidate_name" value="{{ item.candidate_name if item else '' }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>性别</label>
+                    <select name="gender" class="form-control">
+                        <option value="">请选择</option>
+                        <option value="男" {% if item and item.gender == '男' %}selected{% endif %}>男</option>
+                        <option value="女" {% if item and item.gender == '女' %}selected{% endif %}>女</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>年龄</label>
+                    <input type="number" name="age" value="{{ item.age if item else '' }}" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>联系电话</label>
+                    <input type="tel" name="phone" value="{{ item.phone if item else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>邮箱</label>
+                    <input type="email" name="email" value="{{ item.email if item else '' }}" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>学历</label>
+                    <select name="education" class="form-control">
+                        <option value="">请选择</option>
+                        <option value="高中" {% if item and item.education == '高中' %}selected{% endif %}>高中</option>
+                        <option value="专科" {% if item and item.education == '专科' %}selected{% endif %}>专科</option>
+                        <option value="本科" {% if item and item.education == '本科' %}selected{% endif %}>本科</option>
+                        <option value="硕士" {% if item and item.education == '硕士' %}selected{% endif %}>硕士</option>
+                        <option value="博士" {% if item and item.education == '博士' %}selected{% endif %}>博士</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>工作经验</label>
+                    <input type="text" name="experience" value="{{ item.experience if item else '' }}" placeholder="如：3-5年" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>应聘职位 *</label>
+                    <input type="text" name="position_applied" value="{{ item.position_applied if item else '' }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>来源</label>
+                    <select name="source" class="form-control">
+                        <option value="">请选择</option>
+                        <option value="智联招聘" {% if item and item.source == '智联招聘' %}selected{% endif %}>智联招聘</option>
+                        <option value="前程无忧" {% if item and item.source == '前程无忧' %}selected{% endif %}>前程无忧</option>
+                        <option value="BOSS直聘" {% if item and item.source == 'BOSS直聘' %}selected{% endif %}>BOSS直聘</option>
+                        <option value="拉勾网" {% if item and item.source == '拉勾网' %}selected{% endif %}>拉勾网</option>
+                        <option value="内部推荐" {% if item and item.source == '内部推荐' %}selected{% endif %}>内部推荐</option>
+                        <option value="其他" {% if item and item.source == '其他' %}selected{% endif %}>其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select name="status" class="form-control">
+                        <option value="待筛选" {% if not item or item.status == '待筛选' %}selected{% endif %}>待筛选</option>
+                        <option value="待面试" {% if item and item.status == '待面试' %}selected{% endif %}>待面试</option>
+                        <option value="已录用" {% if item and item.status == '已录用' %}selected{% endif %}>已录用</option>
+                        <option value="已拒绝" {% if item and item.status == '已拒绝' %}selected{% endif %}>已拒绝</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>简历文件</label>
+                <input type="text" name="resume_file" value="{{ item.resume_file if item else '' }}" placeholder="上传路径或链接" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label>备注</label>
+                <textarea name="remark" rows="2" class="form-control">{{ item.remark if item else '' }}</textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{{ url_for('resume_list') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

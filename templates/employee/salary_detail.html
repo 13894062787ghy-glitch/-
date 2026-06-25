@@ -1,0 +1,178 @@
+﻿{% extends "layout.html" %}
+
+{% block title %}工资条详情 - 智臻管理平台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>💵 工资条详情</h2>
+    <p class="text-muted">{{ salary.salary_year }}年{{ salary.salary_month }}月 工资单</p>
+</div>
+
+<div class="salary-card">
+    <div class="salary-header">
+        <div class="emp-info">
+            <div class="emp-name">{{ salary.employee_name }}</div>
+            <div class="emp-dept">{{ salary.department_name }} · {{ salary.personal_salary_no }}</div>
+        </div>
+        <div class="salary-status">
+            <span class="status-badge">已发放</span>
+            <div class="salary-date">{{ salary.salary_year }}年{{ salary.salary_month }}月</div>
+        </div>
+    </div>
+    
+    <div class="salary-body">
+        <div class="salary-section">
+            <h4>💰 应发工资</h4>
+            <div class="salary-grid">
+                <div class="salary-item">
+                    <span class="label">基本工资</span>
+                    <span class="value">¥ {{ "%.2f"|format(salary.position_salary or 0) }}</span>
+                </div>
+                <div class="salary-item">
+                    <span class="label">工龄工资</span>
+                    <span class="value">¥ {{ "%.2f"|format(salary.seniority_salary or 0) }}</span>
+                </div>
+                <div class="salary-item">
+                    <span class="label">绩效工资</span>
+                    <span class="value">¥ {{ "%.2f"|format(salary.performance_salary or 0) }}</span>
+                </div>
+                <div class="salary-item">
+                    <span class="label">岗位津贴</span>
+                    <span class="value">¥ {{ "%.2f"|format(salary.position_allowance or 0) }}</span>
+                </div>
+                <div class="salary-item">
+                    <span class="label">交通补贴</span>
+                    <span class="value">¥ {{ "%.2f"|format(salary.transport_allowance or 0) }}</span>
+                </div>
+                <div class="salary-item">
+                    <span class="label">餐补</span>
+                    <span class="value">¥ {{ "%.2f"|format(salary.meal_allowance or 0) }}</span>
+                </div>
+                <div class="salary-item">
+                    <span class="label">全勤奖</span>
+                    <span class="value">¥ {{ "%.2f"|format(salary.full_attendance_bonus or 0) }}</span>
+                </div>
+                <div class="salary-item">
+                    <span class="label">其他补贴</span>
+                    <span class="value">¥ {{ "%.2f"|format(salary.other_allowance or 0) }}</span>
+                </div>
+            </div>
+            <div class="salary-total">
+                <span>应发合计</span>
+                <span class="total-value">¥ {{ "%.2f"|format(salary.gross_salary or 0) }}</span>
+            </div>
+        </div>
+        
+        <div class="salary-section deductions">
+            <h4>➖ 社保公积金（个人）</h4>
+            <div class="salary-grid">
+                <div class="salary-item">
+                    <span class="label">养老保险</span>
+                    <span class="value">-¥ {{ "%.2f"|format(salary.endowment_insurance or 0) }}</span>
+                </div>
+                <div class="salary-item">
+                    <span class="label">医疗保险</span>
+                    <span class="value">-¥ {{ "%.2f"|format(salary.medical_insurance or 0) }}</span>
+                </div>
+                <div class="salary-item">
+                    <span class="label">失业保险</span>
+                    <span class="value">-¥ {{ "%.2f"|format(salary.unemployment_insurance or 0) }}</span>
+                </div>
+                <div class="salary-item">
+                    <span class="label">住房公积金</span>
+                    <span class="value">-¥ {{ "%.2f"|format(salary.housing_fund or 0) }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="salary-section deductions">
+            <h4>➖ 代扣个人所得税</h4>
+            <div class="salary-grid">
+                <div class="salary-item">
+                    <span class="label">个人所得税</span>
+                    <span class="value">-¥ {{ "%.2f"|format(salary.income_tax or 0) }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="salary-final">
+            <div class="final-label">实发工资</div>
+            <div class="final-value">¥ {{ "%.2f"|format(salary.net_salary or 0) }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="action-bar">
+    <a href="{{ url_for('salary_list') }}" class="btn btn-outline-secondary">← 返回工资列表</a>
+</div>
+
+<style>
+.page-header { margin-bottom: 24px; }
+.page-header h2 { margin: 0 0 4px 0; font-size: 24px; font-weight: 600; }
+.salary-card { background: #fff; border-radius: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; }
+.salary-header {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    padding: 24px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.emp-name { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+.emp-dept { font-size: 13px; opacity: 0.9; }
+.salary-status { text-align: right; }
+.status-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+.salary-date { font-size: 14px; opacity: 0.9; }
+.salary-body { padding: 28px; }
+.salary-section { margin-bottom: 24px; }
+.salary-section h4 { font-size: 15px; font-weight: 600; color: #475569; margin: 0 0 16px 0; }
+.salary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+.salary-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border-radius: 10px;
+    font-size: 14px;
+}
+.salary-item .label { color: #64748b; }
+.salary-item .value { color: #1e293b; font-weight: 500; }
+.deductions .salary-item .value { color: #ef4444; }
+.salary-total {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: #f0fdf4;
+    border-radius: 10px;
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: 600;
+}
+.total-value { color: #10b981; }
+.salary-final {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    padding: 20px 24px;
+    border-radius: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.final-label { font-size: 16px; }
+.final-value { font-size: 32px; font-weight: 700; }
+.action-bar { margin-top: 20px; }
+.btn { display: inline-block; padding: 10px 20px; border-radius: 10px; font-size: 14px; text-decoration: none; cursor: pointer; border: 1px solid #e2e8f0; background: #fff; color: #475569; }
+.btn-outline-secondary:hover { background: #f8fafc; }
+</style>
+{% endblock %}

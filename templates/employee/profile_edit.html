@@ -1,0 +1,264 @@
+﻿{% extends "layout.html" %}
+
+{% block title %}编辑个人信息 - 智臻管理平台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>✏️ 编辑个人信息</h2>
+    <p class="text-muted">修改您的个人联系方式等信息</p>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="data-card">
+            <div class="card-header">
+                <h5>基本信息（不可修改）</h5>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>工号</label>
+                        <span>{{ emp.employee_no }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>姓名</label>
+                        <span>{{ emp.employee_name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>部门</label>
+                        <span>{{ emp.department or '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>职位</label>
+                        <span>{{ emp.position or '-' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="data-card mt-3">
+            <div class="card-header">
+                <h5>联系方式（可修改）</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="form-grid">
+                        <div class="form-item">
+                            <label>手机号码</label>
+                            <input type="text" name="phone" value="{{ emp.phone or '' }}" placeholder="请输入手机号码">
+                        </div>
+                        <div class="form-item">
+                            <label>电子邮箱</label>
+                            <input type="email" name="email" value="{{ emp.email or '' }}" placeholder="请输入电子邮箱">
+                        </div>
+                        <div class="form-item full-width">
+                            <label>家庭住址</label>
+                            <input type="text" name="address" value="{{ emp.address or '' }}" placeholder="请输入家庭住址">
+                        </div>
+                    </div>
+                    
+                    <div class="section-divider">
+                        <h6>紧急联系人</h6>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-item">
+                            <label>紧急联系人姓名</label>
+                            <input type="text" name="emergency_contact" value="{{ emp.emergency_contact or '' }}" placeholder="请输入紧急联系人姓名">
+                        </div>
+                        <div class="form-item">
+                            <label>紧急联系人电话</label>
+                            <input type="text" name="emergency_phone" value="{{ emp.emergency_phone or '' }}" placeholder="请输入紧急联系人电话">
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">💾 保存修改</button>
+                        <a href="{{ url_for('employee_info', id=emp.id) }}" class="btn btn-outline-secondary">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="data-card">
+            <div class="card-header">
+                <h5>其他操作</h5>
+            </div>
+            <div class="card-body">
+                <a href="{{ url_for('employee_change_password') }}" class="quick-action">
+                    <span class="action-icon">🔑</span>
+                    <div class="action-text">
+                        <strong>修改登录密码</strong>
+                        <small>更换您的账号登录密码</small>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.page-header {
+    margin-bottom: 24px;
+}
+.page-header h2 {
+    margin: 0 0 4px 0;
+    font-size: 24px;
+    font-weight: 600;
+}
+.alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+.alert-success { background: #d1fae5; color: #065f46; }
+.alert-danger { background: #fee2e2; color: #991b1b; }
+.alert-warning { background: #fef3c7; color: #92400e; }
+.data-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.card-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+.card-header h5 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+.card-body {
+    padding: 24px;
+}
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+.info-item label {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+.info-item span {
+    font-size: 14px;
+    color: #1e293b;
+    font-weight: 500;
+}
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+.form-item {
+    margin-bottom: 16px;
+}
+.form-item.full-width {
+    grid-column: 1 / -1;
+}
+.form-item label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #475569;
+    margin-bottom: 6px;
+}
+.form-item input {
+    width: 100%;
+    height: 42px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 14px;
+    color: #1e293b;
+    background: #f8fafc;
+    transition: all 0.2s;
+}
+.form-item input:focus {
+    outline: none;
+    border-color: #10b981;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+}
+.section-divider {
+    margin: 24px 0 20px;
+    padding-top: 20px;
+    border-top: 1px dashed #e2e8f0;
+}
+.section-divider h6 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+}
+.form-actions {
+    margin-top: 24px;
+    display: flex;
+    gap: 12px;
+}
+.btn {
+    display: inline-block;
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    font-weight: 500;
+}
+.btn-primary {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+}
+.btn-primary:hover { opacity: 0.9; }
+.btn-outline-secondary {
+    background: transparent;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+}
+.btn-outline-secondary:hover { background: #f8fafc; }
+.mt-3 {
+    margin-top: 20px;
+}
+.quick-action {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #334155;
+    transition: all 0.2s;
+}
+.quick-action:hover {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+.action-icon {
+    font-size: 28px;
+}
+.action-text strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 2px;
+}
+.action-text small {
+    font-size: 12px;
+    color: #64748b;
+}
+</style>
+{% endblock %}

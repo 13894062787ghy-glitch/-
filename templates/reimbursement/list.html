@@ -1,0 +1,69 @@
+﻿{% from 'macros/pagination.html' import render_pagination %}
+{% extends 'layout.html' %}
+{% block title %}报销申请列表{% endblock %}
+{% block content %}
+<div class="search-bar" style="flex-wrap:wrap;">
+    <form method="GET" style="display:flex; gap:10px; flex:1; max-width:800px; flex-wrap:wrap;">
+        <input type="text" name="q" value="{{ keyword }}" placeholder="搜索工号、姓名或报销类型..."
+               style="height:40px; border:1.5px solid #e2e8f0; border-radius:24px; padding:0 16px; font-size:13.5px; background:#fff; outline:none; transition:all 0.2s; min-width:150px;">
+        <select name="year" style="height:40px; border:1.5px solid #e2e8f0; border-radius:24px; padding:0 12px; font-size:13.5px; background:#fff; outline:none; min-width:100px;">
+            <option value="">年份</option>
+            <option value="2024" {% if year_filter == '2024' %}selected{% endif %}>2024</option>
+            <option value="2025" {% if year_filter == '2025' %}selected{% endif %}>2025</option>
+            <option value="2026" {% if year_filter == '2026' %}selected{% endif %}>2026</option>
+        </select>
+        <select name="month" style="height:40px; border:1.5px solid #e2e8f0; border-radius:24px; padding:0 12px; font-size:13.5px; background:#fff; outline:none; min-width:80px;">
+            <option value="">月份</option>
+            {% for m in ['01','02','03','04','05','06','07','08','09','10','11','12'] %}
+            <option value="{{ m }}" {% if month_filter == m %}selected{% endif %}>{{ m }}月</option>
+            {% endfor %}
+        </select>
+        <input type="date" name="day" value="{{ day_filter }}" style="height:40px; border:1.5px solid #e2e8f0; border-radius:24px; padding:0 12px; font-size:13.5px; background:#fff; outline:none;">
+        <button type="submit" class="btn btn-primary" style="height:40px;">🔍 筛选</button>
+    </form>
+</div>
+<div style="display:flex; gap:10px; margin-bottom:16px;">
+    <a href="{{ url_for('reimbursement_add') }}" class="btn btn-primary">+ 新增报销申请</a>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>工号</th><th>姓名</th><th>报销类型</th><th>申请金额</th><th>申请日期</th><th>状态</th><th>审批金额</th><th>审批人</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody>
+                {% for r in items %}
+                <tr>
+                    <td><span style="font-weight:600; color:#10b981;">{{ r.employee_no }}</span></td>
+                    <td>{{ r.employee_name }}</td>
+                    <td>{{ r.reimbursement_type }}</td>
+                    <td style="color:#10b981; font-weight:600;">¥{{ '%.2f'|format(r.amount) }}</td>
+                    <td>{{ r.apply_date }}</td>
+                    <td>
+                        {% if r.status == '待审批' %}<span class="badge bg-warning">{{ r.status }}</span>
+                        {% elif r.status == '已批准' %}<span class="badge bg-success">{{ r.status }}</span>
+                        {% elif r.status == '已拒绝' %}<span class="badge bg-danger">{{ r.status }}</span>
+                        {% else %}<span class="badge bg-info">{{ r.status }}</span>{% endif %}
+                    </td>
+                    <td>{% if r.approve_amount %}¥{{ '%.2f'|format(r.approve_amount) }}{% else %}-{% endif %}</td>
+                    <td>{{ r.approver }}</td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        {% if r.status == '待审批' %}
+                        <a href="{{ url_for('reimbursement_approve', id=r.id) }}" class="btn btn-outline-primary btn-sm">✅ 审批</a>
+                        {% endif %}
+                        <a href="{{ url_for('reimbursement_edit', id=r.id) }}" class="btn btn-outline-primary btn-sm">✏️</a>
+                        <a href="{{ url_for('reimbursement_delete', id=r.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('确定删除？')">🗑️</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9"><div class="empty-state"><div class="icon">💰</div><p>暂无报销申请</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if pagination %}
+{{ render_pagination(pagination) }}
+{% endif %}
+{% endblock %}

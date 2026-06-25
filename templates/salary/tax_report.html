@@ -1,0 +1,112 @@
+﻿{% extends "layout.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>税务申报表</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('salary_tax') }}" class="btn btn-secondary">返回个税明细</a>
+        <a href="{{ url_for('salary_tax_export', year=selected_year) }}" class="btn btn-primary">导出申报表</a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="get" action="{{ url_for('salary_tax_report') }}">
+        <label>选择年份：</label>
+        <select name="year" onchange="this.form.submit()">
+            {% for y in years %}
+            <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}年</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+{% if yearly_summary %}
+<div class="stats-grid" style="margin-bottom: 24px;">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+            👥
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">{{ yearly_summary.employee_count }}</div>
+            <div class="stat-label">员工总数</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">
+            💰
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">¥{{ (yearly_summary.total_gross or 0)|round(2) }}</div>
+            <div class="stat-label">收入总额</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+            🏛️
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">¥{{ (yearly_summary.total_tax or 0)|round(2) }}</div>
+            <div class="stat-label">税额合计</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+            %
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">{{ ((yearly_summary.total_tax or 0) / (yearly_summary.total_gross or 1) * 100)|round(1) }}%</div>
+            <div class="stat-label">综合税率</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h3>{{ selected_year }}年度个人所得税申报明细</h3>
+    </div>
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>工号</th>
+                    <th>姓名</th>
+                    <th>部门</th>
+                    <th>月份数</th>
+                    <th>收入合计</th>
+                    <th>税额合计</th>
+                    <th>月均税额</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in tax_report %}
+                <tr>
+                    <td>{{ item.personal_salary_no }}</td>
+                    <td><strong>{{ item.employee_name }}</strong></td>
+                    <td>{{ item.department_name }}</td>
+                    <td>{{ item.months }}个月</td>
+                    <td>¥{{ (item.total_gross or 0)|round(2) }}</td>
+                    <td><strong style="color: #ef4444;">¥{{ (item.total_tax or 0)|round(2) }}</strong></td>
+                    <td>¥{{ (item.avg_monthly_tax or 0)|round(2) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted">暂无数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            {% if yearly_summary %}
+            <tfoot>
+                <tr style="background: #f8fafc; font-weight: 600;">
+                    <td colspan="3">合计</td>
+                    <td>-</td>
+                    <td>¥{{ (yearly_summary.total_gross or 0)|round(2) }}</td>
+                    <td style="color: #ef4444;">¥{{ (yearly_summary.total_tax or 0)|round(2) }}</td>
+                    <td>-</td>
+                </tr>
+            </tfoot>
+            {% endif %}
+        </table>
+    </div>
+</div>
+{% endblock %}

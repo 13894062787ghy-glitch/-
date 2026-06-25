@@ -1,0 +1,23 @@
+﻿{% from 'macros.html' import render_back_button, render_input, render_textarea %}
+{% extends 'layout.html' %}
+{% block title %}新增质量整改确认{% endblock %}
+{% block page_title %}➕ 新增质量整改确认书{% endblock %}
+{% block content %}
+{{ render_back_button(url_for('quality_rectification_list')) }}
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ render_input('质量单号', 'quality_no', '') }}
+            {{ render_textarea('原因分析', 'reason_analysis', '') }}
+            {{ render_textarea('采取措施', 'measures', '') }}
+            {{ render_input('执行日期', 'execute_date', '', 'date') }}
+            {{ render_input('发出日期', 'send_date', '', 'date') }}
+            {{ render_input('接收日期', 'receive_date', '', 'date') }}
+            {{ render_textarea('接收反馈意见', 'receive_feedback', '') }}
+            {{ render_input('供方负责人签字', 'supplier_signature', '') }}
+            <button type="submit" class="btn btn-primary">💾 保存</button>
+            <a href="{{ url_for('quality_rectification_list') }}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

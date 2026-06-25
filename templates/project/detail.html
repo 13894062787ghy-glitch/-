@@ -1,0 +1,124 @@
+{% extends "layout.html" %}
+{% block title %}{{ project['project_name'] }} - 项目详情{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">🚀</span> {{ project['project_name'] }}</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('project_list') }}" class="btn btn-secondary">返回列表</a>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="card">
+        <div class="card-body">
+            <div class="detail-view">
+                <div class="detail-row">
+                    <span class="detail-label">项目编号</span>
+                    <span class="detail-value">{{ project['project_no'] }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">项目类型</span>
+                    <span class="detail-value">{{ project['project_type']|default('-') }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">负责人</span>
+                    <span class="detail-value">{{ project['manager']|default('-') }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">项目成员</span>
+                    <span class="detail-value">{{ project['members']|default('-') }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">起止日期</span>
+                    <span class="detail-value">{{ project['start_date'] }} ~ {{ project['end_date'] }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">项目预算</span>
+                    <span class="detail-value">¥{{ project['budget'] }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">状态</span>
+                    <span class="detail-value">{{ project['status'] }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">描述</span>
+                    <span class="detail-value">{{ project['description']|default('-') }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>任务列表</h3>
+            <button class="btn btn-sm btn-primary" onclick="document.getElementById('add-task-form').style.display='block'">+ 添加任务</button>
+        </div>
+        <div class="card-body">
+            <div id="add-task-form" style="display: none; margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                <form method="POST" action="{{ url_for('project_task_add', id=project['id']) }}">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" name="task_name" placeholder="任务名称" required>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="text" class="form-control" name="assignee" placeholder="负责人">
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-control" name="priority">
+                                <option value="高">高优先级</option>
+                                <option value="中" selected>中优先级</option>
+                                <option value="低">低优先级</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="date" class="form-control" name="due_date">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary">添加</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>任务名称</th>
+                        <th>负责人</th>
+                        <th>优先级</th>
+                        <th>截止日期</th>
+                        <th>进度</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr>
+                        <td>{{ task['task_name'] }}</td>
+                        <td>{{ task['assignee']|default('-') }}</td>
+                        <td>
+                            {% if task['priority'] == '高' %}
+                            <span class="badge badge-danger">{{ task['priority'] }}</span>
+                            {% elif task['priority'] == '中' %}
+                            <span class="badge badge-warning">{{ task['priority'] }}</span>
+                            {% else %}
+                            <span class="badge badge-info">{{ task['priority'] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ task['due_date']|default('-') }}</td>
+                        <td>
+                            <div class="progress" style="width: 100px;">
+                                <div class="progress-bar" style="width: {{ task['progress'] }}%"></div>
+                            </div>
+                        </td>
+                        <td><span class="badge badge-info">{{ task['status'] }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center text-muted">暂无任务</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

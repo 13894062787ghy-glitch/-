@@ -1,0 +1,90 @@
+﻿{% extends 'layout.html' %}
+{% block title %}{{ '编辑面试' if item else '添加面试' }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ '编辑面试' if item else '添加面试' }}</h1>
+    <div class="page-breadcrumb"><a href="{{ url_for('interview_list') }}">招聘管理</a> · {{ '编辑' if item else '添加' }}</div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" style="max-width: 800px;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>候选人 *</label>
+                    <select name="resume_id" class="form-control" required>
+                        <option value="">请选择候选人</option>
+                        {% for r in resumes %}
+                        <option value="{{ r.id }}" {% if item and item.resume_id == r.id %}selected{% endif %}>{{ r.candidate_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>候选人姓名</label>
+                    <input type="text" name="candidate_name" value="{{ item.candidate_name if item else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>应聘职位</label>
+                    <input type="text" name="position_name" value="{{ item.position_name if item else '' }}" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>面试日期 *</label>
+                    <input type="date" name="interview_date" value="{{ item.interview_date if item else '' }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>面试时间 *</label>
+                    <input type="time" name="interview_time" value="{{ item.interview_time if item else '' }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>面试地点</label>
+                    <input type="text" name="location" value="{{ item.location if item else '' }}" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>面试官</label>
+                    <input type="text" name="interviewer" value="{{ item.interviewer if item else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>面试轮次</label>
+                    <select name="round" class="form-control">
+                        <option value="初试" {% if not item or item.round == '初试' %}selected{% endif %}>初试</option>
+                        <option value="复试" {% if item and item.round == '复试' %}selected{% endif %}>复试</option>
+                        <option value="终面" {% if item and item.round == '终面' %}selected{% endif %}>终面</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>面试结果</label>
+                    <select name="result" class="form-control">
+                        <option value="待面试" {% if not item or item.result == '待面试' %}selected{% endif %}>待面试</option>
+                        <option value="通过" {% if item and item.result == '通过' %}selected{% endif %}>通过</option>
+                        <option value="未通过" {% if item and item.result == '未通过' %}selected{% endif %}>未通过</option>
+                        <option value="待定" {% if item and item.result == '待定' %}selected{% endif %}>待定</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>评分</label>
+                    <input type="number" name="score" value="{{ item.score if item else '' }}" min="0" max="100" class="form-control" placeholder="0-100">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>面试反馈</label>
+                <textarea name="feedback" rows="3" placeholder="请输入面试反馈..." class="form-control">{{ item.feedback if item else '' }}</textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{{ url_for('interview_list') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

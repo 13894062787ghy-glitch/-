@@ -1,0 +1,72 @@
+﻿{% extends 'layout.html' %}
+{% block title %}{{ '编辑资料' if item else '添加培训资料' }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ '编辑资料' if item else '添加培训资料' }}</h1>
+    <div class="page-breadcrumb"><a href="{{ url_for('training_material_list') }}">培训管理</a> · {{ '编辑' if item else '添加' }}</div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" style="max-width: 800px;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>资料名称 *</label>
+                    <input type="text" name="material_name" value="{{ item.material_name if item else '' }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>所属课程</label>
+                    <select name="course_id" class="form-control" onchange="updateCourseName(this)">
+                        <option value="">请选择课程</option>
+                        {% for c in courses %}
+                        <option value="{{ c.id }}" {% if item and item.course_id == c.id %}selected{% endif %} data-name="{{ c.course_name }}">{{ c.course_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>课程名称</label>
+                    <input type="text" name="course_name" id="course_name" value="{{ item.course_name if item else '' }}" readonly class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>文件路径</label>
+                    <input type="text" name="file_path" value="{{ item.file_path if item else '' }}" placeholder="上传路径或URL" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>文件类型</label>
+                    <select name="file_type" class="form-control">
+                        <option value="文档" {% if not item or item.file_type == '文档' %}selected{% endif %}>文档</option>
+                        <option value="图片" {% if item and item.file_type == '图片' %}selected{% endif %}>图片</option>
+                        <option value="视频" {% if item and item.file_type == '视频' %}selected{% endif %}>视频</option>
+                        <option value="音频" {% if item and item.file_type == '音频' %}selected{% endif %}>音频</option>
+                        <option value="其他" {% if item and item.file_type == '其他' %}selected{% endif %}>其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>上传人</label>
+                    <input type="text" name="uploaded_by" value="{{ item.uploaded_by if item else '' }}" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>备注</label>
+                <textarea name="remark" rows="2" class="form-control">{{ item.remark if item else '' }}</textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{{ url_for('training_material_list') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function updateCourseName(select) {
+    var option = select.options[select.selectedIndex];
+    document.getElementById('course_name').value = option.getAttribute('data-name') || '';
+}
+</script>
+{% endblock %}

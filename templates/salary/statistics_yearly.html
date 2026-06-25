@@ -1,0 +1,99 @@
+﻿{% extends "layout.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>年度工资汇总报表</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('salary_list') }}" class="btn btn-secondary">返回工资列表</a>
+    </div>
+</div>
+
+<div class="stats-grid" style="margin-bottom: 24px;">
+    {% for item in yearly_stats %}
+    <div class="stat-card" style="cursor: pointer;" onclick="location.href='{{ url_for('salary_statistics_monthly', year=item.salary_year) }}'">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+            📅
+        </div>
+        <div class="stat-info">
+            <div class="stat-label">{{ item.salary_year }}年</div>
+            <div class="stat-value">{{ item.record_count }}条</div>
+            <div class="stat-label">实发 ¥{{ (item.total_net or 0)|round(0) }}</div>
+        </div>
+        {% for g in growth_data %}
+            {% if g.year == item.salary_year %}
+            <span class="stat-trend {% if g.growth > 0 %}up{% else %}down{% endif %}">
+                {% if g.growth > 0 %}+{% endif %}{{ g.growth|round(1) }}%
+            </span>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>年度对比详情</h3>
+    </div>
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>年份</th>
+                    <th>员工数</th>
+                    <th>记录数</th>
+                    <th>应发总额</th>
+                    <th>实发总额</th>
+                    <th>年平均</th>
+                    <th>最高</th>
+                    <th>最低</th>
+                    <th>个税总额</th>
+                    <th>绩效总额</th>
+                    <th>加班总额</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in yearly_stats %}
+                <tr>
+                    <td><strong>{{ item.salary_year }}</strong></td>
+                    <td>{{ item.employee_count }}</td>
+                    <td>{{ item.record_count }}</td>
+                    <td>¥{{ (item.total_gross or 0)|round(2) }}</td>
+                    <td><strong>¥{{ (item.total_net or 0)|round(2) }}</strong></td>
+                    <td>¥{{ (item.avg_net or 0)|round(2) }}</td>
+                    <td>¥{{ (item.max_net or 0)|round(2) }}</td>
+                    <td>¥{{ (item.min_net or 0)|round(2) }}</td>
+                    <td>¥{{ (item.total_tax or 0)|round(2) }}</td>
+                    <td>¥{{ (item.total_performance or 0)|round(2) }}</td>
+                    <td>¥{{ (item.total_overtime or 0)|round(2) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="11" class="text-center text-muted">暂无数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if growth_data %}
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+        <h3>年度同比增长趋势</h3>
+    </div>
+    <div style="padding: 24px;">
+        {% for g in growth_data %}
+        <div style="display: flex; align-items: center; margin-bottom: 12px; padding: 12px; background: #f8fafc; border-radius: 8px;">
+            <strong style="width: 80px;">{{ g.year }}年</strong>
+            <div style="flex: 1; height: 24px; background: #e2e8f0; border-radius: 4px; margin: 0 16px; position: relative; overflow: hidden;">
+                <div style="position: absolute; left: 0; top: 0; height: 100%; width: {% if g.growth > 0 %}{{ [g.growth, 100]|min }}{% else %}0{% endif %}%; background: linear-gradient(90deg, #10b981, #059669);"></div>
+            </div>
+            <span style="font-weight: 600; color: {% if g.growth > 0 %}#10b981{% else %}#ef4444{% endif %};">
+                {% if g.growth > 0 %}+{% endif %}{{ g.growth|round(1) }}%
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

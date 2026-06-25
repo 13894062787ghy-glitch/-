@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+{% block title %}签到打卡 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">✅</span> 签到打卡</h1>
+</div>
+
+<div class="page-body">
+    <div class="card" style="text-align: center; padding: 40px;">
+        <div class="checkin-display">
+            <div style="font-size: 48px; margin-bottom: 20px;">🕐</div>
+            <div style="font-size: 48px; font-weight: 300; margin-bottom: 10px;" id="current-time">--:--:--</div>
+            <div style="font-size: 16px; color: #6c757d; margin-bottom: 30px;">{{ today }}</div>
+            
+            <form method="POST" action="{{ url_for('do_checkin') }}">
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 200px; height: 60px; font-size: 18px; border-radius: 30px;">
+                    {% if today_checkin and today_checkin['checkout_time'] %}
+                    今日已完成
+                    {% elif today_checkin %}
+                    签退
+                    {% else %}
+                    签到
+                    {% endif %}
+                </button>
+            </form>
+
+            {% if today_checkin %}
+            <div style="margin-top: 30px;">
+                <p>签到时间：{{ today_checkin['checkin_time']|default('-') }}</p>
+                <p>签退时间：{{ today_checkin['checkout_time']|default('-') }}</p>
+                <p>状态：<span class="badge badge-success">{{ today_checkin['status'] }}</span></p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>最近签到记录</h3>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>签到时间</th>
+                        <th>签退时间</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent %}
+                    <tr>
+                        <td>{{ item['checkin_date'] }}</td>
+                        <td>{{ item['checkin_time'] }}</td>
+                        <td>{{ item['checkout_time']|default('-') }}</td>
+                        <td><span class="badge badge-success">{{ item['status'] }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center text-muted">暂无记录</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+function updateTime() {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('zh-CN', { hour12: false });
+    document.getElementById('current-time').textContent = timeStr;
+}
+updateTime();
+setInterval(updateTime, 1000);
+</script>
+{% endblock %}

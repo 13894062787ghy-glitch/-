@@ -1,0 +1,72 @@
+{% extends "layout.html" %}
+{% block title %}审批中心 - 智臻管理平台{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="page-icon">✅</span> 审批中心</h1>
+</div>
+
+<div class="page-body">
+    <div class="stats-row">
+        <div class="stat-card stat-pending">
+            <div class="stat-value">{{ pending_count }}</div>
+            <div class="stat-label">待审批</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form class="search-bar" method="GET">
+                <input type="text" name="q" placeholder="搜索审批单..." value="{{ keyword }}">
+                <select name="status">
+                    <option value="all" {% if status == 'all' %}selected{% endif %}">全部状态</option>
+                    <option value="待审批" {% if status == '待审批' %}selected{% endif %}">待审批</option>
+                    <option value="已通过" {% if status == '已通过' %}selected{% endif %}">已通过</option>
+                    <option value="已拒绝" {% if status == '已拒绝' %}selected{% endif %}">已拒绝</option>
+                </select>
+                <button type="submit" class="btn btn-primary">搜索</button>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>审批编号</th>
+                            <th>类型</th>
+                            <th>标题</th>
+                            <th>申请人</th>
+                            <th>状态</th>
+                            <th>申请时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item['approval_no'] }}</td>
+                            <td><span class="badge badge-info">{{ item['approval_type'] }}</span></td>
+                            <td>{{ item['title'] }}</td>
+                            <td>{{ item['applicant_name'] }}</td>
+                            <td>
+                                {% if item['status'] == '待审批' %}
+                                <span class="badge badge-warning">{{ item['status'] }}</span>
+                                {% elif item['status'] == '已通过' %}
+                                <span class="badge badge-success">{{ item['status'] }}</span>
+                                {% else %}
+                                <span class="badge badge-danger">{{ item['status'] }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item['created_at'] }}</td>
+                            <td>
+                                <a href="{{ url_for('approval_detail', id=item['id']) }}" class="btn-link">查看</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="text-center text-muted">暂无审批记录</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
