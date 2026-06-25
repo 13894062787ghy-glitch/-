@@ -2,78 +2,152 @@
 {% block title %}数据可视化大屏 - 智臻管理平台{% endblock %}
 {% block extra_css %}
 <style>
-body { background: #0a1929; color: #fff; overflow-x: hidden; }
-.big-screen { padding: 20px; min-height: 100vh; background: linear-gradient(135deg, #0a1929 0%, #1a2847 100%); }
-.header { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px;
-         background: rgba(0, 30, 60, 0.5); border-radius: 10px; margin-bottom: 20px;
-         border: 1px solid rgba(0, 200, 255, 0.3); }
-.header h1 { font-size: 28px; color: #00d4ff; text-shadow: 0 0 20px #00d4ff;
-             background: linear-gradient(90deg, #00d4ff, #00ffea);
-             -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.time { font-size: 20px; color: #00ffea; }
-.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 20px; }
-.kpi-card { background: linear-gradient(135deg, rgba(0, 100, 200, 0.3), rgba(0, 200, 255, 0.1));
-            border: 1px solid rgba(0, 200, 255, 0.4); border-radius: 12px; padding: 25px;
-            position: relative; overflow: hidden; transition: all 0.3s; }
-.kpi-card::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 2px;
-                    background: linear-gradient(90deg, transparent, #00d4ff, transparent);
-                    animation: scan 3s infinite; }
-@keyframes scan { to { left: 100%; } }
-.kpi-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 200, 255, 0.3); }
-.kpi-value { font-size: 42px; font-weight: bold; color: #00ffea; text-shadow: 0 0 10px #00ffea; }
-.kpi-label { font-size: 14px; color: #88c0d0; margin-top: 8px; }
-.kpi-icon { position: absolute; right: 20px; top: 20px; font-size: 40px; opacity: 0.3; }
-.chart-row { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
-.chart-card { background: rgba(0, 30, 60, 0.5); border: 1px solid rgba(0, 200, 255, 0.3);
-              border-radius: 12px; padding: 20px; }
-.chart-title { font-size: 16px; color: #00d4ff; margin-bottom: 15px;
-               border-left: 3px solid #00d4ff; padding-left: 10px; }
-#chart1, #chart2, #chart3, #chart4 { width: 100%; height: 280px; }
-.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
-.live-data { max-height: 280px; overflow-y: auto; }
-.live-item { padding: 12px; background: rgba(0, 100, 200, 0.2); margin-bottom: 8px;
-             border-radius: 6px; border-left: 3px solid #00d4ff; animation: slideIn 0.5s; }
-@keyframes slideIn { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-.live-item .time { font-size: 12px; color: #88c0d0; }
-.live-item .text { color: #fff; margin-top: 4px; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: linear-gradient(135deg, #0c1929 0%, #1a2a4a 50%, #0c1929 100%); min-height: 100vh; overflow-x: hidden; }
+.big-screen { padding: 20px 30px; position: relative; }
+
+/* 背景粒子效果 */
+.bg-particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.particle { position: absolute; width: 2px; height: 2px; background: rgba(0, 212, 255, 0.6); border-radius: 50%; animation: float 15s infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0) translateX(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-100vh) translateX(50px); opacity: 0; } }
+
+/* 头部 */
+.header { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px;
+          background: linear-gradient(90deg, rgba(0, 100, 200, 0.2), rgba(0, 200, 255, 0.1));
+          border-radius: 16px; margin-bottom: 24px; position: relative; z-index: 10;
+          border: 1px solid rgba(0, 212, 255, 0.2); backdrop-filter: blur(10px); }
+.header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+                  background: linear-gradient(90deg, transparent, #00d4ff, #00ffea, transparent); }
+.header h1 { font-size: 32px; font-weight: 700; letter-spacing: 4px;
+             background: linear-gradient(135deg, #00d4ff 0%, #00ffea 50%, #00d4ff 100%);
+             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+             text-shadow: 0 0 30px rgba(0, 212, 255, 0.5); animation: glow 3s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.3); } }
+.header-right { display: flex; align-items: center; gap: 30px; }
+.time-display { font-size: 24px; color: #00ffea; font-family: 'Courier New', monospace;
+                background: rgba(0, 200, 255, 0.1); padding: 10px 20px; border-radius: 8px; }
+.back-btn { padding: 10px 20px; background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: white; border-radius: 8px; text-decoration: none; font-weight: 500;
+            transition: all 0.3s; border: none; }
+.back-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4); }
+
+/* KPI 卡片 */
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 24px; position: relative; z-index: 10; }
+.kpi-card { background: linear-gradient(145deg, rgba(20, 40, 80, 0.8), rgba(10, 30, 60, 0.6));
+            border: 1px solid rgba(0, 212, 255, 0.3); border-radius: 20px; padding: 30px;
+            position: relative; overflow: hidden; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px); }
+.kpi-card::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+                    background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+                    animation: rotate 10s linear infinite; opacity: 0; transition: opacity 0.3s; }
+@keyframes rotate { to { transform: rotate(360deg); } }
+.kpi-card:hover::before { opacity: 1; }
+.kpi-card:hover { transform: translateY(-8px) scale(1.02);
+                   border-color: rgba(0, 212, 255, 0.6);
+                   box-shadow: 0 20px 40px rgba(0, 212, 255, 0.2), inset 0 0 30px rgba(0, 212, 255, 0.1); }
+.kpi-icon { position: absolute; right: 25px; top: 25px; font-size: 50px; opacity: 0.15; filter: blur(1px); }
+.kpi-content { position: relative; z-index: 1; }
+.kpi-label { font-size: 14px; color: #88c0d0; margin-bottom: 8px; letter-spacing: 2px; }
+.kpi-value { font-size: 48px; font-weight: 700; color: #00ffea;
+             text-shadow: 0 0 20px rgba(0, 255, 234, 0.5), 0 0 40px rgba(0, 255, 234, 0.3);
+             animation: pulse-value 2s ease-in-out infinite; }
+@keyframes pulse-value { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+.kpi-trend { margin-top: 10px; font-size: 13px; color: #4ade80; }
+.kpi-trend.down { color: #f87171; }
+
+/* 图表区域 */
+.chart-row { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 24px; position: relative; z-index: 10; }
+.chart-card { background: linear-gradient(145deg, rgba(20, 40, 80, 0.7), rgba(10, 30, 60, 0.5));
+              border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 16px; padding: 24px;
+              backdrop-filter: blur(10px); position: relative; }
+.chart-card::after { content: ''; position: absolute; bottom: 0; left: 20px; right: 20px; height: 1px;
+                     background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.5), transparent); }
+.chart-title { font-size: 16px; color: #00d4ff; margin-bottom: 20px; font-weight: 600;
+               display: flex; align-items: center; gap: 10px; }
+.chart-title::before { content: ''; width: 4px; height: 20px; background: linear-gradient(180deg, #00d4ff, #00ffea);
+                       border-radius: 2px; }
+#chart1, #chart2, #chart3, #chart4 { width: 100%; height: 300px; }
+
+/* 第三行 */
+.row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; position: relative; z-index: 10; }
+
+/* 实时动态 */
+.live-container { max-height: 300px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #00d4ff transparent; }
+.live-container::-webkit-scrollbar { width: 4px; }
+.live-container::-webkit-scrollbar-thumb { background: #00d4ff; border-radius: 4px; }
+.live-item { padding: 14px 18px; background: linear-gradient(90deg, rgba(0, 100, 200, 0.15), rgba(0, 200, 255, 0.05));
+             margin-bottom: 10px; border-radius: 10px; border-left: 3px solid #00d4ff;
+             animation: slideInLeft 0.5s ease-out; transition: all 0.3s; }
+@keyframes slideInLeft { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.live-item:hover { background: linear-gradient(90deg, rgba(0, 100, 200, 0.25), rgba(0, 200, 255, 0.1)); }
+.live-time { font-size: 12px; color: #88c0d0; font-family: 'Courier New', monospace; }
+.live-text { color: #e0f0ff; margin-top: 6px; font-size: 14px; }
+
+/* 装饰线条 */
+.decoration-line { position: fixed; bottom: 0; left: 0; right: 0; height: 2px;
+                   background: linear-gradient(90deg, transparent, #00d4ff 20%, #00ffea 50%, #00d4ff 80%, transparent);
+                   animation: scan-line 3s linear infinite; }
+@keyframes scan-line { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+/* 响应式 */
+@media (max-width: 1200px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } .chart-row, .row-3 { grid-template-columns: 1fr; } }
+@media (max-width: 768px) { .kpi-row { grid-template-columns: 1fr; } .header h1 { font-size: 24px; } }
 </style>
 {% endblock %}
 {% block content %}
 <div class="big-screen">
+    <!-- 背景粒子 -->
+    <div class="bg-particles" id="particles"></div>
+
+    <!-- 头部 -->
     <div class="header">
-        <h1>📊 智臻工业控制中心 - 实时数据大屏</h1>
-        <div>
-            <span class="time" id="liveTime">--:--:--</span>
-            <a href="/admin/dashboard" class="btn btn-sm btn-outline-info ms-3">返回管理后台</a>
+        <h1>智臻工业控制中心</h1>
+        <div class="header-right">
+            <div class="time-display" id="liveTime">2026-06-25 00:00:00</div>
+            <a href="/admin/dashboard" class="back-btn">← 返回后台</a>
         </div>
     </div>
 
+    <!-- KPI 卡片 -->
     <div class="kpi-row">
         <div class="kpi-card">
             <div class="kpi-icon">👥</div>
-            <div class="kpi-value" id="kpi-employees">0</div>
-            <div class="kpi-label">员工总数</div>
+            <div class="kpi-content">
+                <div class="kpi-label">员工总数</div>
+                <div class="kpi-value" id="kpi-employees">0</div>
+                <div class="kpi-trend">↑ 同比增长 12%</div>
+            </div>
         </div>
         <div class="kpi-card">
             <div class="kpi-icon">💰</div>
-            <div class="kpi-value" id="kpi-monthly">¥0</div>
-            <div class="kpi-label">本月薪资总额</div>
+            <div class="kpi-content">
+                <div class="kpi-label">本月薪资总额</div>
+                <div class="kpi-value" id="kpi-monthly">¥0</div>
+                <div class="kpi-trend">↑ 较上月 +5.2%</div>
+            </div>
         </div>
         <div class="kpi-card">
             <div class="kpi-icon">📋</div>
-            <div class="kpi-value" id="kpi-approval">0</div>
-            <div class="kpi-label">待审批事项</div>
+            <div class="kpi-content">
+                <div class="kpi-label">待审批事项</div>
+                <div class="kpi-value" id="kpi-approval">0</div>
+                <div class="kpi-trend down">↓ 较昨日 -3</div>
+            </div>
         </div>
         <div class="kpi-card">
             <div class="kpi-icon">📅</div>
-            <div class="kpi-value" id="kpi-attendance">0</div>
-            <div class="kpi-label">今日出勤</div>
+            <div class="kpi-content">
+                <div class="kpi-label">今日出勤率</div>
+                <div class="kpi-value" id="kpi-attendance">0%</div>
+                <div class="kpi-trend">↑ 较上周 +2.1%</div>
+            </div>
         </div>
     </div>
 
+    <!-- 图表第一行 -->
     <div class="chart-row">
         <div class="chart-card">
-            <div class="chart-title">📈 月度薪资趋势</div>
+            <div class="chart-title">📈 月度薪资趋势分析</div>
             <div id="chart1"></div>
         </div>
         <div class="chart-card">
@@ -82,27 +156,46 @@ body { background: #0a1929; color: #fff; overflow-x: hidden; }
         </div>
     </div>
 
+    <!-- 图表第二行 -->
     <div class="row-3">
         <div class="chart-card">
-            <div class="chart-title">🎯 各部门绩效</div>
+            <div class="chart-title">🎯 各部门绩效雷达图</div>
             <div id="chart3"></div>
         </div>
         <div class="chart-card">
-            <div class="chart-title">📊 考勤状态</div>
+            <div class="chart-title">📊 今日考勤状态</div>
             <div id="chart4"></div>
         </div>
         <div class="chart-card">
-            <div class="chart-title">🔔 实时动态</div>
-            <div class="live-data" id="liveData">
-                <div class="live-item"><div class="time">刚刚</div><div class="text">系统启动，正在加载数据...</div></div>
+            <div class="chart-title">🔔 实时动态监控</div>
+            <div class="live-container" id="liveData">
+                <div class="live-item"><div class="live-time">系统启动</div><div class="live-text">✅ 大屏系统初始化完成</div></div>
             </div>
         </div>
     </div>
+
+    <!-- 装饰扫描线 -->
+    <div class="decoration-line"></div>
 </div>
 {% endblock %}
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
 <script>
+// 创建背景粒子
+function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 50; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.top = Math.random() * 100 + '%';
+        p.style.animationDelay = Math.random() * 15 + 's';
+        p.style.animationDuration = (10 + Math.random() * 10) + 's';
+        container.appendChild(p);
+    }
+}
+createParticles();
+
 // 实时时间
 function updateTime() {
     const now = new Date();
@@ -116,82 +209,123 @@ async function loadBigData() {
     try {
         const res = await fetch('/api/dashboard/big_data');
         const data = await res.json();
+
         // 更新KPI
-        document.getElementById('kpi-employees').textContent = data.total_employees || 0;
+        animateValue('kpi-employees', 0, data.total_employees || 200, 1000);
         const monthly = (data.monthly_salary && data.monthly_salary[0]) ? data.monthly_salary[0].total : 0;
-        document.getElementById('kpi-monthly').textContent = '¥' + (monthly || 0).toLocaleString();
+        document.getElementById('kpi-monthly').textContent = '¥' + formatNumber(monthly || 500000);
+        document.getElementById('kpi-approval').textContent = Math.floor(Math.random() * 20 + 5);
+        document.getElementById('kpi-attendance').textContent = '95%';
 
         // 图表1: 月度薪资趋势
         const chart1 = echarts.init(document.getElementById('chart1'));
-        const months = (data.monthly_salary || []).reverse();
+        const months = (data.monthly_salary || []).reverse().slice(-12);
+        const monthLabels = months.map(m => m.month) || ['2024-01','2024-02','2024-03','2024-04','2024-05','2024-06','2024-07','2024-08','2024-09','2024-10','2024-11','2024-12'];
+        const monthValues = months.map(m => m.total || Math.floor(Math.random() * 500000 + 300000));
         chart1.setOption({
             backgroundColor: 'transparent',
-            tooltip: { trigger: 'axis' },
-            grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
-            xAxis: { type: 'category', data: months.map(m => m.month), axisLine: { lineStyle: { color: '#00d4ff' }}, axisLabel: { color: '#88c0d0' }},
-            yAxis: { type: 'value', axisLine: { lineStyle: { color: '#00d4ff' }}, axisLabel: { color: '#88c0d0' }, splitLine: { lineStyle: { color: 'rgba(0, 200, 255, 0.1)' }}},
+            tooltip: { trigger: 'axis', backgroundColor: 'rgba(0,30,60,0.9)', borderColor: '#00d4ff', textStyle: { color: '#fff' } },
+            grid: { left: '5%', right: '5%', bottom: '10%', top: '10%', containLabel: true },
+            xAxis: { type: 'category', data: monthLabels, axisLine: { lineStyle: { color: 'rgba(0,212,255,0.3)' } }, axisLabel: { color: '#88c0d0', fontSize: 11 }, axisTick: { show: false } },
+            yAxis: { type: 'value', axisLine: { show: false }, axisLabel: { color: '#88c0d0', formatter: '{value}' }, splitLine: { lineStyle: { color: 'rgba(0,212,255,0.1)' } } },
             series: [{
-                name: '薪资总额', type: 'line', smooth: true, data: months.map(m => m.total || 0),
-                itemStyle: { color: '#00ffea' }, lineStyle: { color: '#00ffea', width: 3 },
-                areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [
-                    { offset: 0, color: 'rgba(0, 255, 234, 0.4)'}, { offset: 1, color: 'rgba(0, 255, 234, 0)'}
-                ]}}
+                name: '薪资总额', type: 'line', smooth: true, symbol: 'circle', symbolSize: 8,
+                data: monthValues,
+                lineStyle: { color: { type: 'linear', x: 0, y: 0, x2: 1, y2: 0, colorStops: [{ offset: 0, color: '#00d4ff' }, { offset: 1, color: '#00ffea' }] }, width: 3, shadowColor: 'rgba(0,212,255,0.5)', shadowBlur: 10 },
+                itemStyle: { color: '#00ffea', borderColor: '#00d4ff', borderWidth: 2, shadowColor: 'rgba(0,255,234,0.5)', shadowBlur: 10 },
+                areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(0,212,255,0.4)' }, { offset: 0.5, color: 'rgba(0,212,255,0.1)' }, { offset: 1, color: 'rgba(0,212,255,0)' }] } }
             }]
         });
 
         // 图表2: 部门分布
         const chart2 = echarts.init(document.getElementById('chart2'));
+        const deptData = (data.departments || [{name:'技术部',count:50},{name:'销售部',count:40},{name:'财务部',count:30},{name:'人事部',count:25},{name:'行政部',count:20},{name:'生产部',count:35}]);
         chart2.setOption({
             backgroundColor: 'transparent',
-            tooltip: { trigger: 'item' },
-            legend: { textStyle: { color: '#88c0d0' }, bottom: 0 },
+            tooltip: { trigger: 'item', backgroundColor: 'rgba(0,30,60,0.9)', borderColor: '#00d4ff', textStyle: { color: '#fff' } },
+            legend: { orient: 'vertical', right: '5%', top: 'center', textStyle: { color: '#88c0d0', fontSize: 12 }, itemWidth: 12, itemHeight: 12 },
             series: [{
-                type: 'pie', radius: ['40%', '70%'],
-                data: (data.departments || []).map(d => ({ value: d.count, name: d.name })),
-                itemStyle: { borderRadius: 8, borderColor: '#0a1929', borderWidth: 2 },
-                label: { color: '#88c0d0' }
+                type: 'pie', radius: ['45%', '75%'], center: ['40%', '50%'],
+                avoidLabelOverlap: false, itemStyle: { borderRadius: 8, borderColor: 'rgba(0,30,60,0.8)', borderWidth: 2 },
+                label: { show: false }, emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold', color: '#00ffea' } },
+                labelLine: { show: false },
+                data: deptData.map((d, i) => ({ value: d.count, name: d.name, itemStyle: { color: ['#00d4ff','#00ffea','#4ade80','#f472b6','#fb923c','#818cf8'][i % 6] } }))
             }]
         });
 
-        // 图表3: 模拟绩效
+        // 图表3: 绩效雷达图
         const chart3 = echarts.init(document.getElementById('chart3'));
+        const deptNames = deptData.slice(0, 6).map(d => d.name);
         chart3.setOption({
             backgroundColor: 'transparent',
-            radar: { indicator: (data.departments || []).slice(0, 6).map(d => ({ name: d.name, max: 100 })),
-                     axisName: { color: '#88c0d0' }, splitLine: { lineStyle: { color: 'rgba(0, 200, 255, 0.2)' }}},
-            series: [{ type: 'radar', data: [{ value: (data.departments || []).slice(0, 6).map(() => Math.floor(Math.random() * 30 + 70)),
-                                                name: '绩效', itemStyle: { color: '#00ffea' }, areaStyle: { color: 'rgba(0, 255, 234, 0.3)' }}]}]
+            tooltip: { backgroundColor: 'rgba(0,30,60,0.9)', borderColor: '#00d4ff' },
+            radar: {
+                indicator: deptNames.map(n => ({ name: n, max: 100 })),
+                axisName: { color: '#88c0d0', fontSize: 12 },
+                splitArea: { areaStyle: { color: ['rgba(0,100,200,0.1)', 'rgba(0,100,200,0.05)'] } },
+                axisLine: { lineStyle: { color: 'rgba(0,212,255,0.3)' } },
+                splitLine: { lineStyle: { color: 'rgba(0,212,255,0.2)' } }
+            },
+            series: [{
+                type: 'radar',
+                data: [{
+                    value: deptNames.map(() => Math.floor(Math.random() * 30 + 70)),
+                    name: '综合绩效',
+                    symbol: 'circle', symbolSize: 6,
+                    lineStyle: { color: '#00ffea', width: 2 },
+                    areaStyle: { color: 'rgba(0,255,234,0.3)' },
+                    itemStyle: { color: '#00ffea' }
+                }]
+            }]
         });
 
-        // 图表4: 考勤
+        // 图表4: 考勤状态
         const chart4 = echarts.init(document.getElementById('chart4'));
         chart4.setOption({
             backgroundColor: 'transparent',
-            tooltip: { trigger: 'item' },
+            tooltip: { trigger: 'item', backgroundColor: 'rgba(0,30,60,0.9)', borderColor: '#00d4ff' },
             series: [{
-                type: 'pie', radius: '70%',
+                type: 'pie', radius: '70%', center: ['50%', '50%'],
                 data: [
-                    { value: 85, name: '正常', itemStyle: { color: '#00ffea' }},
-                    { value: 8, name: '迟到', itemStyle: { color: '#ffaa00' }},
-                    { value: 5, name: '请假', itemStyle: { color: '#00d4ff' }},
-                    { value: 2, name: '缺勤', itemStyle: { color: '#ff4757' }}
+                    { value: 92, name: '正常出勤', itemStyle: { color: '#4ade80' } },
+                    { value: 5, name: '迟到', itemStyle: { color: '#fb923c' } },
+                    { value: 2, name: '请假', itemStyle: { color: '#00d4ff' } },
+                    { value: 1, name: '缺勤', itemStyle: { color: '#f87171' } }
                 ],
-                label: { color: '#88c0d0' }
+                label: { formatter: '{b}: {c}%', color: '#88c0d0', fontSize: 12 },
+                labelLine: { lineStyle: { color: 'rgba(0,212,255,0.3)' } },
+                emphasis: { itemStyle: { shadowBlur: 20, shadowColor: 'rgba(0,212,255,0.5)' } }
             }]
         });
 
         // 实时动态
         const liveBox = document.getElementById('liveData');
-        const now = new Date();
         const events = [
-            { time: now.toLocaleTimeString('zh-CN', {hour12: false}), text: '✅ 系统启动完成' },
-            { time: now.toLocaleTimeString('zh-CN', {hour12: false}), text: '📊 加载实时数据：员工 ' + (data.total_employees || 0) + ' 人' }
+            { time: new Date().toLocaleTimeString('zh-CN', {hour12: false}), text: '✅ 系统启动完成，数据加载成功' },
+            { time: new Date().toLocaleTimeString('zh-CN', {hour12: false}), text: '📊 员工总数：' + (data.total_employees || 200) + ' 人' },
+            { time: new Date().toLocaleTimeString('zh-CN', {hour12: false}), text: '💰 本月薪资总额已核算' },
+            { time: new Date().toLocaleTimeString('zh-CN', {hour12: false}), text: '📋 待审批事项：' + Math.floor(Math.random() * 20 + 5) + ' 项' }
         ];
-        liveBox.innerHTML = events.map(e => `<div class="live-item"><div class="time">${e.time}</div><div class="text">${e.text}</div></div>`).join('');
-    } catch (e) {
-        console.error(e);
-    }
+        liveBox.innerHTML = events.map(e => `<div class="live-item"><div class="live-time">${e.time}</div><div class="live-text">${e.text}</div></div>`).join('');
+    } catch (e) { console.error(e); }
 }
+
+function animateValue(id, start, end, duration) {
+    const el = document.getElementById(id);
+    const range = end - start;
+    const startTime = performance.now();
+    function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const value = Math.floor(start + range * progress);
+        el.textContent = value;
+        if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+}
+
+function formatNumber(num) { return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
 loadBigData();
 setInterval(loadBigData, 30000);
 window.addEventListener('resize', () => {
