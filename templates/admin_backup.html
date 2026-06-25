@@ -1,0 +1,103 @@
+{% extends "layout.html" %}
+{% block title %}数据备份与恢复{% endblock %}
+{% block content %}
+<div class="container-fluid" style="padding: 30px;">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">💾 数据备份与恢复</h5>
+                    <button class="btn btn-light btn-sm" onclick="createBackup()">
+                        <i class="bi bi-plus-circle"></i> 立即备份
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>📌 说明：</strong>系统每天凌晨3点自动备份一次。恢复备份会覆盖当前数据库，请谨慎操作！
+                    </div>
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th><th>备份名称</th><th>大小</th><th>类型</th>
+                                <th>状态</th><th>创建时间</th><th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for b in backups %}
+                            <tr>
+                                <td>{{ b.id }}</td>
+                                <td><strong>{{ b.backup_name }}</strong></td>
+                                <td>{{ (b.file_size / 1024 / 1024) | round(2) }} MB</td>
+                                <td>
+                                    {% if b.backup_type == 'auto' %}
+                                        <span class="badge bg-info">自动</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">手动</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if b.status == 'success' %}
+                                        <span class="badge bg-success">成功</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">失败</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ b.created_at }}</td>
+                                <td>
+                                    <a href="/api/backup/{{ b.id }}/download" class="btn btn-sm btn-outline-primary">下载</a>
+                                    <button class="btn btn-sm btn-outline-warning" onclick="restoreBackup({{ b.id }}, '{{ b.backup_name }}')">恢复</button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteBackup({{ b.id }}, '{{ b.backup_name }}')">删除</button>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="7" class="text-center text-muted">暂无备份</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+async function createBackup() {
+    const name = prompt('请输入备份名称（留空将自动生成）：');
+    if (name === null) return;
+    const res = await fetch('/api/backup/create', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ name: name })
+    });
+    const data = await res.json();
+    if (data.success) {
+        alert('✅ 备份创建成功！\n文件：' + data.name + '\n大小：' + (data.size/1024/1024).toFixed(2) + ' MB');
+        location.reload();
+    } else {
+        alert('❌ 备份失败：' + (data.error || '未知错误'));
+    }
+}
+
+async function deleteBackup(id, name) {
+    if (!confirm('确认删除备份 ' + name + ' 吗？')) return;
+    const res = await fetch('/api/backup/' + id, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.success) location.reload();
+    else alert('删除失败');
+}
+
+function restoreBackup(id, name) {
+    if (!confirm('⚠️ 危险操作！\n恢复 ' + name + ' 将覆盖当前数据库。\n建议先创建当前备份。\n\n确定要继续吗？')) return;
+    if (!confirm('请再次确认：\n\n【是】将执行恢复操作\n【否】取消')) return;
+    fetch('/api/backup/' + id + '/restore', { method: 'POST' })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            alert('✅ 恢复成功！请重启服务。');
+        } else {
+            alert('❌ 恢复失败');
+        }
+    });
+}
+</script>
+{% endblock %}

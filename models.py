@@ -849,15 +849,169 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
+    # ==================== 安全管理相关表 ====================
+    # 操作日志
+    cur.execute('''CREATE TABLE IF NOT EXISTS operation_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER,
+        username TEXT,
+        action TEXT NOT NULL,
+        module TEXT,
+        detail TEXT,
+        target_id INTEGER,
+        target_type TEXT,
+        status TEXT DEFAULT 'success',
+        ip TEXT,
+        user_agent TEXT,
+        created_at TEXT NOT NULL
+    )''')
+
+    # 登录日志
+    cur.execute('''CREATE TABLE IF NOT EXISTS login_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL,
+        status TEXT NOT NULL,
+        ip TEXT,
+        user_agent TEXT,
+        reason TEXT,
+        created_at TEXT NOT NULL
+    )''')
+
+    # 性能监控日志
+    cur.execute('''CREATE TABLE IF NOT EXISTS performance_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        path TEXT NOT NULL,
+        method TEXT,
+        status_code INTEGER,
+        duration_ms REAL,
+        user_id INTEGER,
+        created_at TEXT NOT NULL
+    )''')
+
+    # 错误日志
+    cur.execute('''CREATE TABLE IF NOT EXISTS error_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        error_type TEXT,
+        error_message TEXT,
+        traceback TEXT,
+        path TEXT,
+        method TEXT,
+        user_id INTEGER,
+        created_at TEXT NOT NULL
+    )''')
+
+    # ==================== 业务增强表 ====================
+    # 附件文件
+    cur.execute('''CREATE TABLE IF NOT EXISTS attachments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        filename TEXT NOT NULL,
+        original_name TEXT,
+        file_path TEXT NOT NULL,
+        file_size INTEGER,
+        mime_type TEXT,
+        related_type TEXT,
+        related_id INTEGER,
+        uploaded_by INTEGER,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )''')
+
+    # 通知公告
+    cur.execute('''CREATE TABLE IF NOT EXISTS announcements (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        content TEXT,
+        category TEXT DEFAULT '通知',
+        priority TEXT DEFAULT '普通',
+        target_type TEXT DEFAULT 'all',
+        target_dept TEXT,
+        is_pinned INTEGER DEFAULT 0,
+        published_by INTEGER,
+        published_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        expires_at TEXT,
+        status TEXT DEFAULT 'published'
+    )''')
+
+    # 用户阅读记录
+    cur.execute('''CREATE TABLE IF NOT EXISTS announcement_reads (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        announcement_id INTEGER,
+        user_id INTEGER,
+        read_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )''')
+
+    # 站内消息
+    cur.execute('''CREATE TABLE IF NOT EXISTS messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        sender_id INTEGER,
+        receiver_id INTEGER,
+        title TEXT,
+        content TEXT,
+        msg_type TEXT DEFAULT 'system',
+        is_read INTEGER DEFAULT 0,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )''')
+
+    # 提醒事项（生日/周年）
+    cur.execute('''CREATE TABLE IF NOT EXISTS reminders (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        reminder_type TEXT,
+        target_id INTEGER,
+        title TEXT,
+        content TEXT,
+        remind_date TEXT,
+        status TEXT DEFAULT 'pending',
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )''')
+
+    # 数据备份记录
+    cur.execute('''CREATE TABLE IF NOT EXISTS backup_records (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        backup_name TEXT NOT NULL,
+        file_path TEXT NOT NULL,
+        file_size INTEGER,
+        backup_type TEXT DEFAULT 'manual',
+        status TEXT DEFAULT 'success',
+        created_by INTEGER,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )''')
+
+    # ==================== 索引优化 ====================
+    # 用户表索引
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_users_username ON users(username)')
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_users_type ON users(user_type)')
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_users_salary_no ON users(personal_salary_no)')
+
+    # 工资表索引
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_salary_no ON salary_info(personal_salary_no)')
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_salary_ym ON salary_info(salary_year, salary_month)')
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_salary_dept ON salary_info(department_no)')
+
+    # 日志表索引
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_oplog_user ON operation_logs(user_id)')
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_oplog_module ON operation_logs(module)')
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_oplog_created ON operation_logs(created_at)')
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_loginlog_user ON login_logs(username)')
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_loginlog_created ON login_logs(created_at)')
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_perflog_created ON performance_logs(created_at)')
+
+    # 消息表索引
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_msg_receiver ON messages(receiver_id, is_read)')
+
+    # 公告表索引
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_announce_published ON announcements(published_at)')
+
+    # 附件表索引
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_attach_related ON attachments(related_type, related_id)')
+
     # 插入默认用户（仅当用户表为空时）
     cur.execute("SELECT COUNT(*) FROM users")
     if cur.fetchone()[0] == 0:
-        # 密码为 123456 的简单 hash
-        simple_pwd = 'pwd_123456_hash'
+        from werkzeug.security import generate_password_hash
+        pwd_hash = generate_password_hash('123456')
         cur.execute("INSERT INTO users (username, password, personal_salary_no, user_type) VALUES (?, ?, ?, ?)",
-                    ('admin', simple_pwd, 'A001', 'accountant'))
+                    ('admin', pwd_hash, 'A001', 'admin'))
         cur.execute("INSERT INTO users (username, password, personal_salary_no, user_type) VALUES (?, ?, ?, ?)",
-                    ('emp001', simple_pwd, 'E001', 'employee'))
+                    ('emp001', pwd_hash, 'E001', 'employee'))
 
     conn.commit()
     conn.close()

@@ -1,6 +1,27 @@
-# 智臻工业控制中心管理系统
+# 智臻工业控制中心管理系统 v2.0
 
 > 一站式工业企业综合管理平台，覆盖人事、薪资、考勤、采购、设备、审批等核心业务模块
+> 
+> ✨ **v2.0 重大升级**：全面集成AI助手、数据大屏、安全防护、自动化等能力
+
+## 🚀 v2.0 新增能力
+
+| 能力 | 说明 |
+|------|------|
+| 🤖 **AI 智能助手** | 智能问答、审批建议、异常检测 |
+| 📺 **数据可视化大屏** | ECharts 实时大屏、园区数字孪生 |
+| 🔐 **企业级安全** | CSRF防护、登录限制、操作日志、密码强度 |
+| 🔍 **全局搜索** | 跨表实时搜索、智能建议 |
+| 📎 **附件管理** | 多类型文件上传、MD5去重、业务关联 |
+| 💾 **数据备份** | 一键备份、自动备份、备份恢复 |
+| 📊 **Excel导入导出** | openpyxl支持、通用导出接口 |
+| 🌓 **主题切换** | 明/暗主题、个性化体验 |
+| ⏰ **定时任务** | 生日祝福、入职周年、自动备份 |
+| 💬 **消息中心** | 站内消息、消息广播、实时推送 |
+| 🌍 **国际化** | i18n支持、动态切换 |
+| 🐳 **Docker化** | 容器化部署、生产级配置 |
+| 🧪 **单元测试** | pytest覆盖、CI/CD集成 |
+| 📋 **API文档** | RESTful规范、Swagger兼容 |
 
 ## 项目简介
 
@@ -24,7 +45,12 @@
 | Jinja2 | - | 模板引擎 |
 | SQLite | - | 嵌入式数据库 |
 | Werkzeug | 2.3.0+ | WSGI工具库（密码加密等） |
-| Bootstrap | 4/5 | 前端UI框架 |
+| openpyxl | 3.1+ | Excel处理 |
+| ECharts | 5.4 | 数据可视化 |
+| Bootstrap | 5.3 | 前端UI框架 |
+| pytest | 7.4+ | 单元测试 |
+| gunicorn | 21+ | 生产WSGI |
+| Docker | - | 容器化部署 |
 
 ## 功能模块
 
@@ -200,24 +226,51 @@ python _gen_ext_data.py
 
 ## 部署建议
 
+### 🐳 Docker 部署（推荐生产环境）
+
+```bash
+# 构建并启动
+docker-compose up -d
+
+# 查看日志
+docker-compose logs -f
+
+# 停止
+docker-compose down
+```
+
 ### 开发环境
-- 直接使用 `python app.py` 启动
-- 内置 Flask 开发服务器，便于调试
+
+**Windows 用户：**
+```bash
+run.bat
+```
+
+**Linux/Mac 用户：**
+```bash
+pip install -r requirements.txt
+python app.py
+```
 
 ### 生产环境
-推荐使用以下方式部署：
 
-1. **Gunicorn + Nginx**（Linux）
-   ```bash
-   pip install gunicorn
-   gunicorn -w 4 -b 0.0.0.0:5000 app:app
-   ```
+**使用 Gunicorn（Linux）：**
+```bash
+pip install gunicorn
+gunicorn -w 4 -b 0.0.0.0:5000 app:app
+```
 
-2. **Waitress + Nginx**（Windows）
-   ```bash
-   pip install waitress
-   waitress-serve --host=0.0.0.0 --port=5000 app:app
-   ```
+**使用 Waitress（Windows）：**
+```bash
+pip install waitress
+waitress-serve --host=0.0.0.0 --port=5000 app:app
+```
+
+### 🧪 运行测试
+
+```bash
+pytest test_app.py -v
+```
 
 ## 安全建议
 
@@ -226,6 +279,8 @@ python _gen_ext_data.py
 - 🔐 定期备份数据库文件
 - 🔐 生产环境使用 HTTPS
 - 🔐 限制数据库文件访问权限
+- 🔐 启用登录失败限制（默认已开启）
+- 🔐 定期检查操作日志
 
 ## 许可证
 

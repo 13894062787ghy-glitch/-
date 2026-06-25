@@ -1,0 +1,97 @@
+# Gitee Go 流水线配置
+# 参考文档: https://gitee.com/help/articles/4311
+
+name: 智臻管理平台 CI/CD
+
+# 触发条件
+trigger:
+  push:
+    branches:
+      - master
+      - main
+  pull_request:
+    branches:
+      - master
+
+# 阶段
+stages:
+  - name: 编译
+    parallel: false
+    jobs:
+      - name: 依赖安装
+        image: python:3.9-slim
+        commands:
+          - echo "开始安装依赖"
+          - apt-get update && apt-get install -y gcc
+          - pip install --upgrade pip
+          - pip install -r requirements.txt
+          - pip install pytest flake8
+          - echo "依赖安装完成"
+
+  - name: 代码检查
+    parallel: false
+    jobs:
+      - name: Lint
+        image: python:3.9-slim
+        commands:
+          - pip install flake8
+          - flake8 . --count --max-line-length=200 --statistics || true
+
+  - name: 测试
+    parallel: false
+    jobs:
+      - name: 单元测试
+        image: python:3.9-slim
+        commands:
+          - apt-get update && apt-get install -y gcc
+          - pip install -r requirements.txt
+          - pip install pytest
+          - pytest test_app.py -v --tb=short
+        artifacts:
+          - target/test-reports/
+
+  - name: 构建
+    parallel: false
+    when:
+      branch: master
+    jobs:
+      - name: Docker构建
+        image: docker:latest
+        commands:
+          - echo "构建Docker镜像"
+          - docker build -t zhizhen-management:$CI_COMMIT_ID .
+          - docker tag zhizhen-management:$CI_COMMIT_ID registry.gitee.com/gao-heyuan/industrial-control-hub:latest
+
+  - name: 部署
+    parallel: false
+    when:
+      branch: master
+    jobs:
+      - name: 生产部署
+        image: alpine:latest
+        commands:
+          - echo "部署到生产环境"
+          - echo "通知运维团队"
+        notify:
+          - webhook: https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxx
+
+# 环境变量
+env:
+  global:
+    - PYTHON_VERSION=3.9
+    - PROJECT_NAME=zhizhen-management
+    - DEPLOY_ENV=production
+
+# 缓存
+cache:
+  paths:
+    - ~/.cache/pip
+    - node_modules/
+
+# 通知
+notify:
+  - type: email
+    recipients:
+      - gaoheyuan@example.com
+    on_success: true
+    on_failure: true

@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% block title %}搜索结果：{{ keyword }}{% endblock %}
+{% block content %}
+<div class="container" style="padding: 30px;">
+    <h3>🔍 搜索结果：<span class="text-primary">{{ keyword }}</span></h3>
+    <p class="text-muted">共找到 {{ results|length }} 条结果</p>
+    <div class="list-group mt-4">
+        {% for r in results %}
+            <a href="{{ r.url }}" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">{{ r.icon }} {{ r.title }}</h5>
+                    <small class="text-muted">{{ r.type }}</small>
+                </div>
+                <p class="mb-1 text-muted">{{ r.subtitle }}</p>
+            </a>
+        {% else %}
+            <div class="text-center text-muted p-5">
+                <h4>😢 没有找到相关结果</h4>
+                <p>请尝试其他关键词</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+{% block title %}{{ announcement.title }}{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 900px; padding: 30px;">
+    <a href="/announcement/list" class="text-muted">← 返回列表</a>
+    <div class="card shadow-sm mt-3">
+        <div class="card-body">
+            <h2>{{ announcement.title }}</h2>
+            <p class="text-muted">
+                <span class="badge bg-info">{{ announcement.category }}</span>
+                发布于：{{ announcement.published_at }}
+            </p>
+            <hr>
+            <div style="white-space: pre-wrap; line-height: 1.8;">{{ announcement.content }}</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

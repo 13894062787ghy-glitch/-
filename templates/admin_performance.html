@@ -1,0 +1,55 @@
+{% extends "layout.html" %}
+{% block title %}性能监控{% endblock %}
+{% block content %}
+<div class="container-fluid" style="padding: 30px;">
+    <div class="card shadow-sm mb-3">
+        <div class="card-header bg-warning text-dark"><h5 class="mb-0">⚡ 性能监控 - 最近24小时</h5></div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-md-4">
+                    <div class="border rounded p-3">
+                        <h3 class="text-primary">{{ stats.total or 0 }}</h3>
+                        <small>慢请求总数</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3">
+                        <h3 class="text-success">{{ (stats.avg_time or 0) | round(2) }} ms</h3>
+                        <small>平均响应时间</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3">
+                        <h3 class="text-danger">{{ (stats.max_time or 0) | round(2) }} ms</h3>
+                        <small>最大响应时间</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white"><h5 class="mb-0">🐌 慢请求列表 (超过1秒)</h5></div>
+        <div class="card-body">
+            <table class="table table-hover table-sm">
+                <thead class="table-light">
+                    <tr><th>路径</th><th>方法</th><th>状态码</th><th>耗时</th><th>时间</th></tr>
+                </thead>
+                <tbody>
+                {% for r in slow %}
+                    <tr>
+                        <td><code>{{ r.path }}</code></td>
+                        <td><span class="badge bg-secondary">{{ r.method }}</span></td>
+                        <td>{{ r.status_code }}</td>
+                        <td><span class="badge bg-warning">{{ r.duration_ms | round(2) }} ms</span></td>
+                        <td><small>{{ r.created_at }}</small></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-center text-muted">没有慢请求 🎉</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

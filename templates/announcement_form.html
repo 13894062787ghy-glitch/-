@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block title %}发布公告{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 800px; padding: 30px;">
+    <h3>📢 发布公告</h3>
+    <form method="post" class="card card-body shadow-sm mt-3">
+        <div class="mb-3"><label class="form-label">标题 *</label><input type="text" name="title" class="form-control" required></div>
+        <div class="row mb-3">
+            <div class="col"><label class="form-label">分类</label>
+                <select name="category" class="form-select">
+                    <option>通知</option><option>公告</option><option>活动</option><option>规章制度</option>
+                </select>
+            </div>
+            <div class="col"><label class="form-label">优先级</label>
+                <select name="priority" class="form-select">
+                    <option>普通</option><option>重要</option><option>紧急</option>
+                </select>
+            </div>
+        </div>
+        <div class="mb-3"><label class="form-label">内容 *</label><textarea name="content" class="form-control" rows="8" required></textarea></div>
+        <div class="form-check mb-3"><input type="checkbox" name="is_pinned" class="form-check-input" id="pin"><label class="form-check-label" for="pin">📌 置顶</label></div>
+        <button type="submit" class="btn btn-primary">发布</button>
+        <a href="/announcement/list" class="btn btn-link">取消</a>
+    </form>
+</div>
+{% endblock %}

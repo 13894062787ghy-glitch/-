@@ -573,6 +573,7 @@
             .main-wrapper { margin-left: 0; padding: 20px 16px; }
         }
     </style>
+    <link rel="stylesheet" href="/static/enhance.css">
 </head>
 <body>
 
@@ -583,6 +584,21 @@
         <span>智臻管理平台</span>
     </a>
     <div class="topbar-right">
+        <!-- 全局搜索 -->
+        <div class="global-search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="globalSearchInput" placeholder="搜索员工、工资、公告...">
+        </div>
+
+        <!-- 主题切换 -->
+        <button id="themeToggle" class="theme-toggle" onclick="UI.toggleTheme()" title="切换主题">🌙</button>
+
+        <!-- 消息铃铛 -->
+        <a href="/notification/list" class="message-bell" title="消息中心">
+            🔔
+            <span class="badge" id="unreadBadge" style="display:none;">0</span>
+        </a>
+
         <div class="topbar-user">
             <div class="avatar">{{ current_user.username[0]|upper if current_user else 'U' }}</div>
             <span><strong>{{ current_user.username if current_user else '' }}</strong></span>
@@ -915,6 +931,9 @@
                 <span class="sidebar-section-toggle" id="admin-toggle">›</span>
             </div>
             <div class="sidebar-section-content" id="admin-section">
+                <a href="/announcement/list" class="sidebar-link">
+                    <span class="icon">📢</span> 通知公告
+                </a>
                 <a href="{{ url_for('document_list') }}" class="sidebar-link {% if '/documents' in request.path %}active{% endif %}">
                     <span class="icon">📁</span> 文档中心
                 </a>
@@ -926,6 +945,36 @@
                 </a>
                 <a href="{{ url_for('points_mall_admin') }}" class="sidebar-link {% if '/points-mall' in request.path %}active{% endif %}">
                     <span class="icon">🎁</span> 积分商城
+                </a>
+            </div>
+        </div>
+
+        <!-- 系统管理（管理员专属） -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-header" onclick="toggleSection('system-section')">
+                <span class="sidebar-section-title">
+                    <span class="icon">⚙️</span> 系统管理
+                </span>
+                <span class="sidebar-section-toggle" id="system-toggle">›</span>
+            </div>
+            <div class="sidebar-section-content" id="system-section">
+                <a href="/admin/dashboard_big" class="sidebar-link">
+                    <span class="icon">📺</span> 数据大屏
+                </a>
+                <a href="/ai/assistant" class="sidebar-link">
+                    <span class="icon">🤖</span> AI 助手
+                </a>
+                <a href="/admin/backup" class="sidebar-link">
+                    <span class="icon">💾</span> 备份恢复
+                </a>
+                <a href="/admin/logs/operation" class="sidebar-link">
+                    <span class="icon">📋</span> 操作日志
+                </a>
+                <a href="/admin/logs/login" class="sidebar-link">
+                    <span class="icon">🔐</span> 登录日志
+                </a>
+                <a href="/admin/performance" class="sidebar-link">
+                    <span class="icon">⚡</span> 性能监控
                 </a>
             </div>
         </div>
@@ -1142,6 +1191,10 @@
     });
 </script>
 
+<!-- 浮动AI助手 -->
+<a href="/ai/assistant" class="fab-ai" title="AI 智能助手">🤖</a>
+
+<script src="/static/enhance.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

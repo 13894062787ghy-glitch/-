@@ -33,6 +33,10 @@ import models as db_model
 import salary_expansion
 # 导入综合扩展功能模块
 import extension_module
+# 导入安全模块（CSRF/登录限制/操作日志/性能监控）
+import security
+from security import (csrf as csrf_protect, login_throttle, LoginLogger, OperationLogger,
+                      log_operation, performance_monitor, check_password_strength)
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'management-system-secret-key-2025'
@@ -160,27 +164,51 @@ def make_pagination(total, page, per_page, endpoint, **kwargs):
 extension_module.init_extension_routes(app, login_required, admin_required, current_user, get_form)
 
 
+# 初始化增强功能模块（CSRF/操作日志/全局搜索/AI/消息/附件/备份等）
+import app_enhanced
+app_enhanced.setup_enhanced_app(app)
+app_enhanced.register_enhanced_routes(app, login_required, admin_required, current_user, is_admin)
+
+
 # ================ 认证路由 ================
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
         username = request.form.get('username', '').strip()
         password = request.form.get('password', '').strip()
-        
+        ip = request.remote_addr or '0.0.0.0'
+
+        # 检查是否被锁定
+        is_locked, remaining = security.login_throttle.is_locked(username, ip)
+        if is_locked:
+            LoginLogger.log(username, 'locked', ip=ip, reason=f'账户已锁定，剩余{remaining}秒')
+            flash(f'登录失败次数过多，账户已锁定，请在 {remaining // 60} 分 {remaining % 60} 秒后重试', 'danger')
+            return render_template('login.html')
+
         conn = db_model.get_conn()
         user = conn.execute("SELECT * FROM users WHERE username=?", (username,)).fetchone()
         conn.close()
-        
+
         if user and check_password_hash(user['password'], password):
             session['user_id'] = user['id']
             session['username'] = user['username']
             session['user_type'] = user['user_type']
+            security.login_throttle.record_success(username, ip)
+            LoginLogger.log(username, 'success', ip=ip)
+            OperationLogger.log(user['id'], username, 'login', 'auth', status='success', ip=ip)
             flash('欢迎回来，' + user['username'], 'success')
             return redirect(url_for('dashboard'))
         else:
-            flash('用户名或密码错误', 'danger')
+            remaining_attempts = security.login_throttle.record_failure(username, ip)
+            LoginLogger.log(username, 'failed', ip=ip, reason='用户名或密码错误')
+            if remaining_attempts > 0 and remaining_attempts <= 3:
+                flash(f'用户名或密码错误，还可尝试 {remaining_attempts} 次', 'danger')
+            elif remaining_attempts <= 0:
+                flash('登录失败次数过多，账户已锁定15分钟', 'danger')
+            else:
+                flash('用户名或密码错误', 'danger')
             return render_template('login.html')
-    
+
     return render_template('login.html')
 
 

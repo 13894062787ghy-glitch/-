@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% block title %}登录日志{% endblock %}
+{% block content %}
+<div class="container-fluid" style="padding: 30px;">
+    <div class="card shadow-sm">
+        <div class="card-header bg-info text-white"><h5 class="mb-0">🔐 登录日志</h5></div>
+        <div class="card-body">
+            <form method="get" class="row g-3 mb-3">
+                <div class="col-md-3"><input type="text" name="username" class="form-control" placeholder="用户名" value="{{ username or '' }}"></div>
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+                        <option value="">所有状态</option>
+                        <option value="success" {% if status == 'success' %}selected{% endif %}>成功</option>
+                        <option value="failed" {% if status == 'failed' %}selected{% endif %}>失败</option>
+                        <option value="locked" {% if status == 'locked' %}selected{% endif %}>锁定</option>
+                    </select>
+                </div>
+                <div class="col-md-2"><button class="btn btn-primary w-100">🔍 查询</button></div>
+            </form>
+            <table class="table table-hover table-sm">
+                <thead class="table-light">
+                    <tr><th>ID</th><th>用户名</th><th>状态</th><th>IP</th><th>原因</th><th>时间</th></tr>
+                </thead>
+                <tbody>
+                {% for log in logs %}
+                    <tr>
+                        <td>{{ log.id }}</td>
+                        <td>{{ log.username }}</td>
+                        <td>
+                            {% if log.status == 'success' %}<span class="badge bg-success">成功</span>
+                            {% elif log.status == 'failed' %}<span class="badge bg-danger">失败</span>
+                            {% else %}<span class="badge bg-warning">锁定</span>{% endif %}
+                        </td>
+                        <td>{{ log.ip or '-' }}</td>
+                        <td><small>{{ log.reason or '-' }}</small></td>
+                        <td><small>{{ log.created_at }}</small></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-center text-muted">暂无日志</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
