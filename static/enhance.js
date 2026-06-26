@@ -446,53 +446,70 @@
 
         let currentStep = 0;
         const overlay = document.createElement('div');
-        overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99990;';
+        overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99990;cursor:pointer;';
+        overlay.onclick = function() {
+            overlay.remove();
+            document.querySelectorAll('.tour-bubble').forEach(b => b.remove());
+            localStorage.setItem(tourKey, 'true');
+        };
         document.body.appendChild(overlay);
 
         function showStep() {
             if (currentStep >= steps.length) {
                 overlay.remove();
+                document.querySelectorAll('.tour-bubble').forEach(b => b.remove());
                 localStorage.setItem(tourKey, 'true');
                 Toast.success('引导完成', '祝您使用愉快！');
                 return;
             }
             const step = steps[currentStep];
             const target = document.querySelector(step.el);
-            if (!target) { currentStep++; showStep(); return; }
+            if (!target) {
+                currentStep++;
+                showStep();
+                return;
+            }
 
             const rect = target.getBoundingClientRect();
             const bubble = document.createElement('div');
-            bubble.style.cssText = `position:fixed;left:${rect.left + rect.width/2}px;top:${rect.bottom + 15}px;
+            bubble.style.cssText = `position:fixed;left:${Math.min(rect.left + rect.width/2, window.innerWidth - 160)}px;top:${rect.bottom + 15}px;
                 transform:translateX(-50%);background:white;padding:16px 20px;border-radius:12px;
-                box-shadow:0 10px 30px rgba(0,0,0,0.2);z-index:99991;max-width:300px;
-                font-size:14px;line-height:1.5;`;
+                box-shadow:0 10px 30px rgba(0,0,0,0.2);z-index:99999;max-width:300px;
+                font-size:14px;line-height:1.5;border:1px solid #e2e8f0;`;
             bubble.innerHTML = `
-                <div style="margin-bottom:12px;color:#333">${step.text}</div>
+                <div style="margin-bottom:12px;color:#333;font-weight:500">${step.text}</div>
                 <div style="display:flex;justify-content:space-between;align-items:center">
                     <span style="color:#888;font-size:12px">${currentStep + 1} / ${steps.length}</span>
                     <div>
-                        ${currentStep > 0 ? '<button onclick="window._tourPrev()" style="padding:6px 12px;border:1px solid #ddd;background:white;border-radius:6px;margin-right:8px;cursor:pointer">上一步</button>' : ''}
-                        <button onclick="window._tourNext()" style="padding:6px 16px;background:#6366f1;color:white;border:none;border-radius:6px;cursor:pointer">${currentStep === steps.length - 1 ? '完成' : '下一步'}</button>
-                        <button onclick="window._tourSkip()" style="padding:6px 12px;border:none;background:none;color:#888;cursor:pointer;margin-left:8px">跳过</button>
+                        ${currentStep > 0 ? '<button onclick="window._tourPrev()" style="padding:6px 12px;border:1px solid #ddd;background:white;border-radius:6px;margin-right:8px;cursor:pointer;font-size:13px">上一步</button>' : ''}
+                        <button onclick="window._tourNext()" style="padding:6px 16px;background:#6366f1;color:white;border:none;border-radius:6px;cursor:pointer;font-size:13px">${currentStep === steps.length - 1 ? '完成' : '下一步'}</button>
+                        <button onclick="window._tourSkip()" style="padding:6px 12px;border:none;background:none;color:#888;cursor:pointer;margin-left:8px;font-size:13px">跳过</button>
                     </div>
                 </div>
             `;
-            // 移除旧的
             document.querySelectorAll('.tour-bubble').forEach(b => b.remove());
             bubble.className = 'tour-bubble';
             document.body.appendChild(bubble);
         }
 
-        window._tourNext = function() { currentStep++; document.querySelectorAll('.tour-bubble').forEach(b => b.remove()); showStep(); };
-        window._tourPrev = function() { currentStep--; document.querySelectorAll('.tour-bubble').forEach(b => b.remove()); showStep(); };
-        window._tourSkip = function() { overlay.remove(); document.querySelectorAll('.tour-bubble').forEach(b => b.remove()); localStorage.setItem(tourKey, 'true'); };
+        window._tourNext = function(e) { if(e) e.stopPropagation(); currentStep++; document.querySelectorAll('.tour-bubble').forEach(b => b.remove()); showStep(); };
+        window._tourPrev = function(e) { if(e) e.stopPropagation(); currentStep--; document.querySelectorAll('.tour-bubble').forEach(b => b.remove()); showStep(); };
+        window._tourSkip = function(e) { if(e) e.stopPropagation(); overlay.remove(); document.querySelectorAll('.tour-bubble').forEach(b => b.remove()); localStorage.setItem(tourKey, 'true'); };
 
-        // 点击引导按钮触发
+        setTimeout(() => {
+            try {
+                showStep();
+            } catch(err) {
+                overlay.remove();
+                localStorage.setItem(tourKey, 'true');
+            }
+        }, 500);
+
         const tourBtn = document.createElement('button');
         tourBtn.className = 'btn btn-sm btn-outline-secondary';
         tourBtn.innerHTML = '🏁 引导';
         tourBtn.style.cssText = 'position:fixed;bottom:20px;left:20px;z-index:99989;';
-        tourBtn.onclick = () => { currentStep = 0; showStep(); };
+        tourBtn.onclick = () => { currentStep = 0; overlay.style.display = 'block'; showStep(); };
         document.body.appendChild(tourBtn);
     };
 
