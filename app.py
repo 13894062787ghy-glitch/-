@@ -40,6 +40,9 @@ from security import (csrf as csrf_protect, login_throttle, LoginLogger, Operati
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'management-system-secret-key-2025'
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SECURE'] = False  # 本地开发设为False
 
 
 def login_required(f):
