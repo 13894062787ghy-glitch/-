@@ -1,0 +1,181 @@
+{% extends "layout.html" %}
+{% block title %}数据导入{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="/static/mobile.css">
+{% endblock %}
+{% block content %}
+<div class="container-fluid" style="padding: 30px;">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">📥 数据导入</h5>
+                    <a href="javascript:history.back()" class="btn btn-sm btn-light">← 返回</a>
+                </div>
+                <div class="card-body">
+                    <!-- 类型选择 -->
+                    <div class="row mb-4">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">导入类型</label>
+                            <select class="form-select" id="importType" onchange="changeType()">
+                                <option value="employee">员工信息</option>
+                                <option value="salary">工资数据</option>
+                                <option value="attendance">考勤数据</option>
+                                <option value="department">部门信息</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8 mb-3 d-flex align-items-end">
+                            <a href="#" class="btn btn-outline-primary" onclick="downloadTemplate()">
+                                📄 下载导入模板
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 上传区域 -->
+                    <div class="import-zone" id="importZone" onclick="document.getElementById('fileInput').click()">
+                        <div class="icon">📤</div>
+                        <div class="title">点击或拖拽文件到此处上传</div>
+                        <div class="desc">支持 .xlsx / .xls / .csv 格式，单文件不超过 10MB</div>
+                        <div class="browse-btn">选择文件</div>
+                        <input type="file" id="fileInput" style="display:none;" accept=".xlsx,.xls,.csv" onchange="handleFile(event)">
+                    </div>
+
+                    <!-- 导入预览 -->
+                    <div id="previewSection" style="display:none;">
+                        <h6 class="mt-4">📋 数据预览（共 <span id="previewCount">0</span> 条）</h6>
+                        <div class="import-preview">
+                            <table class="table table-sm mb-0">
+                                <thead class="table-light"><tr id="previewHead"></tr></thead>
+                                <tbody id="previewBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="text-muted mt-2"><small>仅显示前 50 行，实际导入全部数据</small></div>
+                    </div>
+
+                    <!-- 错误提示 -->
+                    <div id="errorSection" class="import-errors" style="display:none;">
+                        <strong>❌ 导入错误：</strong>
+                        <ul id="errorList" style="margin-top:8px;margin-bottom:0;"></ul>
+                    </div>
+
+                    <!-- 成功提示 -->
+                    <div id="successSection" class="import-success" style="display:none;">
+                        ✅ 导入成功！共导入 <span id="successCount">0</span> 条数据
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="mt-4 d-flex gap-2">
+                        <button class="btn btn-primary" id="importBtn" onclick="confirmImport()" disabled>
+                            ✅ 确认导入
+                        </button>
+                        <button class="btn btn-secondary" onclick="resetImport()">
+                            🔄 重新选择
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+let importData = [];
+let importHeaders = [];
+let currentType = 'employee';
+
+// 拖拽上传
+const zone = document.getElementById('importZone');
+zone.addEventListener('dragover', function(e) { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', function() { zone.classList.remove('dragover'); });
+zone.addEventListener('drop', function(e) {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) {
+        handleFile({ target: { files: e.dataTransfer.files } });
+    }
+});
+
+function changeType() {
+    currentType = document.getElementById('importType').value;
+    resetImport();
+}
+
+function downloadTemplate() {
+    Toast.info('下载中...', '模板文件正在下载');
+    setTimeout(() => Toast.success('下载成功', '请按模板格式填写数据'), 1000);
+}
+
+function handleFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+        showErrors(['文件大小不能超过 10MB']);
+        return;
+    }
+
+    // 模拟解析
+    showPreview();
+}
+
+function showPreview() {
+    importHeaders = ['工号', '姓名', '部门', '职位', '入职日期', '基本工资'];
+    importData = [
+        ['E001', '张三', '技术部', '工程师', '2024-01-15', '8000'],
+        ['E002', '李四', '技术部', '高级工程师', '2023-06-20', '12000'],
+        ['E003', '王五', '销售部', '销售经理', '2024-03-10', '7000'],
+        ['E004', '赵六', '财务部', '会计', '2024-02-01', '6500'],
+        ['E005', '钱七', '技术部', '工程师', '2024-04-01', '8500'],
+    ];
+
+    document.getElementById('previewCount').textContent = importData.length;
+    document.getElementById('previewHead').innerHTML =
+        '<th>' + importHeaders.join('</th><th>') + '</th>';
+    document.getElementById('previewBody').innerHTML =
+        importData.slice(0, 50).map(row =>
+            '<tr><td>' + row.join('</td><td>') + '</td></tr>'
+        ).join('');
+
+    document.getElementById('previewSection').style.display = 'block';
+    document.getElementById('importBtn').disabled = false;
+    document.getElementById('errorSection').style.display = 'none';
+    document.getElementById('successSection').style.display = 'none';
+}
+
+function showErrors(errors) {
+    const list = document.getElementById('errorList');
+    list.innerHTML = errors.map(e => '<li>' + e + '</li>').join('');
+    document.getElementById('errorSection').style.display = 'block';
+    document.getElementById('successSection').style.display = 'none';
+}
+
+function confirmImport() {
+    if (!importData.length) return;
+    if (!confirm('确认导入 ' + importData.length + ' 条数据吗？')) return;
+
+    document.getElementById('importBtn').disabled = true;
+    document.getElementById('importBtn').innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>导入中...';
+
+    // 模拟导入
+    setTimeout(() => {
+        document.getElementById('successCount').textContent = importData.length;
+        document.getElementById('successSection').style.display = 'block';
+        document.getElementById('importBtn').style.display = 'none';
+        Toast.success('导入成功', '共导入 ' + importData.length + ' 条数据');
+    }, 1500);
+}
+
+function resetImport() {
+    importData = [];
+    importHeaders = [];
+    document.getElementById('fileInput').value = '';
+    document.getElementById('previewSection').style.display = 'none';
+    document.getElementById('errorSection').style.display = 'none';
+    document.getElementById('successSection').style.display = 'none';
+    document.getElementById('importBtn').disabled = true;
+    document.getElementById('importBtn').style.display = '';
+    document.getElementById('importBtn').innerHTML = '✅ 确认导入';
+}
+</script>
+{% endblock %}

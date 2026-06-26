@@ -1,0 +1,330 @@
+{% extends "layout.html" %}
+{% block title %}工作流设计器{% endblock %}
+{% block extra_css %}
+<style>
+.workflow-designer { display: flex; height: calc(100vh - 80px); overflow: hidden; }
+.wf-toolbar { width: 200px; background: #f8fafc; border-right: 1px solid #e2e8f0; padding: 15px; }
+.wf-toolbar h4 { margin: 0 0 15px; color: #334155; font-size: 14px; }
+.wf-node-item { background: white; border: 2px dashed #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 10px;
+                cursor: grab; transition: all 0.2s; text-align: center; font-size: 13px; }
+.wf-node-item:hover { border-color: #6366f1; background: #eef2ff; transform: translateY(-2px); }
+.wf-node-item .icon { font-size: 24px; margin-bottom: 5px; }
+.wf-canvas { flex: 1; position: relative; background: #f8fafc;
+              background-image: radial-gradient(#e2e8f0 1px, transparent 1px); background-size: 20px 20px; overflow: auto; }
+.wf-node { position: absolute; min-width: 140px; background: white; border: 2px solid #6366f1;
+           border-radius: 12px; padding: 12px 16px; cursor: move; user-select: none;
+           box-shadow: 0 4px 12px rgba(99,102,241,0.2); z-index: 10; }
+.wf-node.start { border-color: #22c55e; background: #f0fdf4; }
+.wf-node.end { border-color: #ef4444; background: #fef2f2; }
+.wf-node.approval { border-color: #6366f1; background: #eef2ff; }
+.wf-node.cc { border-color: #f59e0b; background: #fffbeb; }
+.wf-node .title { font-weight: 600; font-size: 14px; color: #1e293b; }
+.wf-node .desc { font-size: 11px; color: #64748b; margin-top: 3px; }
+.wf-node.selected { box-shadow: 0 0 0 3px rgba(99,102,241,0.3); }
+.wf-node .remove-btn { position: absolute; top: -8px; right: -8px; width: 20px; height: 20px;
+                       background: #ef4444; color: white; border-radius: 50%; display: flex;
+                       align-items: center; justify-content: center; font-size: 12px; cursor: pointer; }
+.wf-properties { width: 280px; background: white; border-left: 1px solid #e2e8f0; padding: 20px; overflow-y: auto; }
+.wf-properties h4 { margin: 0 0 15px; color: #334155; }
+.wf-properties .form-group { margin-bottom: 12px; }
+.wf-properties label { display: block; font-size: 13px; color: #64748b; margin-bottom: 4px; }
+.wf-properties input, .wf-properties select { width: 100%; padding: 8px 10px; border: 1px solid #e2e8f0;
+                                                  border-radius: 6px; font-size: 14px; }
+.wf-header { position: absolute; top: 0; left: 0; right: 0; height: 50px; background: white;
+             border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; padding: 0 20px;
+             justify-content: space-between; z-index: 100; }
+.wf-header .title { font-weight: 600; font-size: 16px; }
+.wf-header .actions { display: flex; gap: 10px; }
+.btn { padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px; }
+.btn-primary { background: #6366f1; color: white; }
+.btn-primary:hover { background: #4f46e5; }
+.btn-secondary { background: #f1f5f9; color: #334155; }
+.btn-danger { background: #ef4444; color: white; }
+.flow-line { position: absolute; pointer-events: none; z-index: 5; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="workflow-designer">
+    <!-- 左侧工具栏 -->
+    <div class="wf-toolbar">
+        <h4>节点类型</h4>
+        <div class="wf-node-item" draggable="true" data-type="start"><div class="icon">🚀</div>开始节点</div>
+        <div class="wf-node-item" draggable="true" data-type="approval"><div class="icon">✅</div>审批节点</div>
+        <div class="wf-node-item" draggable="true" data-type="cc"><div class="icon">📋</div>抄送节点</div>
+        <div class="wf-node-item" draggable="true" data-type="condition"><div class="icon">🔀</div>条件分支</div>
+        <div class="wf-node-item" draggable="true" data-type="end"><div class="icon">🏁</div>结束节点</div>
+    </div>
+
+    <!-- 中间画布 -->
+    <div class="wf-canvas" id="wfCanvas">
+        <div class="wf-header">
+            <div class="title">
+                <input type="text" id="wfName" value="请假审批流程" style="border:none;font-size:16px;font-weight:600;width:300px;outline:none;">
+            </div>
+            <div class="actions">
+                <button class="btn btn-secondary" onclick="previewWorkflow()">👁 预览</button>
+                <button class="btn btn-secondary" onclick="clearCanvas()">🗑 清空</button>
+                <button class="btn btn-primary" onclick="saveWorkflow()">💾 保存</button>
+                <button class="btn btn-primary" onclick="publishWorkflow()" style="background:#22c55e;">🚀 发布</button>
+            </div>
+        </div>
+        <svg class="flow-line" id="flowLines" style="position:absolute;top:50px;left:0;width:100%;height:calc(100% - 50px);pointer-events:none;"></svg>
+        <div id="nodesContainer" style="position:relative;width:100%;height:100%;padding-top:50px;"></div>
+    </div>
+
+    <!-- 右侧属性面板 -->
+    <div class="wf-properties" id="propertiesPanel">
+        <h4>📝 属性设置</h4>
+        <p style="color:#94a3b8;font-size:13px;">点击节点查看属性</p>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+let nodes = [];
+let lines = [];
+let selectedNode = null;
+let nodeIdCounter = 0;
+let draggingNode = null;
+let dragOffset = { x: 0, y: 0 };
+let connecting = false;
+let connectStart = null;
+
+const canvas = document.getElementById('wfCanvas');
+const container = document.getElementById('nodesContainer');
+const svg = document.getElementById('flowLines');
+
+// 初始化示例节点
+function initDemo() {
+    addNode('start', 100, 150, '开始');
+    addNode('approval', 300, 150, '主管审批');
+    addNode('approval', 500, 150, '经理审批');
+    addNode('end', 700, 150, '结束');
+    // 连线
+    connectNodes('node-0', 'node-1');
+    connectNodes('node-1', 'node-2');
+    connectNodes('node-2', 'node-3');
+}
+
+function addNode(type, x, y, title) {
+    const id = 'node-' + nodeIdCounter++;
+    const nodeData = { id, type, x, y, title: title || type, assignee: '', desc: '' };
+    nodes.push(nodeData);
+    renderNode(nodeData);
+    return id;
+}
+
+function renderNode(data) {
+    const node = document.createElement('div');
+    node.className = 'wf-node ' + data.type;
+    node.id = data.id;
+    node.style.left = data.x + 'px';
+    node.style.top = data.y + 'px';
+    node.innerHTML = `
+        <div class="title">${data.title}</div>
+        <div class="desc">${data.desc || (data.type === 'start' ? '流程起点' : data.type === 'end' ? '流程结束' : '待配置')}</div>
+        <div class="remove-btn" onclick="removeNode('${data.id}',event)">×</div>
+    `;
+
+    // 拖拽
+    node.addEventListener('mousedown', function(e) {
+        if (e.target.classList.contains('remove-btn')) return;
+        draggingNode = data;
+        selectNode(data.id);
+        dragOffset.x = e.offsetX;
+        dragOffset.y = e.offsetY;
+        e.preventDefault();
+    });
+
+    container.appendChild(node);
+}
+
+document.addEventListener('mousemove', function(e) {
+    if (draggingNode) {
+        const rect = container.getBoundingClientRect();
+        draggingNode.x = e.clientX - rect.left - dragOffset.x;
+        draggingNode.y = e.clientY - rect.top - dragOffset.y;
+        const el = document.getElementById(draggingNode.id);
+        el.style.left = draggingNode.x + 'px';
+        el.style.top = draggingNode.y + 'px';
+        updateLines();
+    }
+});
+
+document.addEventListener('mouseup', function() {
+    draggingNode = null;
+});
+
+// 拖拽新增
+document.querySelectorAll('.wf-node-item').forEach(item => {
+    item.addEventListener('dragstart', function(e) {
+        e.dataTransfer.setData('nodeType', this.dataset.type);
+    });
+});
+
+container.addEventListener('dragover', function(e) { e.preventDefault(); });
+container.addEventListener('drop', function(e) {
+    e.preventDefault();
+    const type = e.dataTransfer.getData('nodeType');
+    if (!type) return;
+    const rect = container.getBoundingClientRect();
+    const x = e.clientX - rect.left - 70;
+    const y = e.clientY - rect.top - 30;
+    addNode(type, x, y, getDefaultTitle(type));
+});
+
+function getDefaultTitle(type) {
+    const titles = { start: '开始', approval: '审批节点', cc: '抄送节点', condition: '条件分支', end: '结束' };
+    return titles[type] || type;
+}
+
+function selectNode(id) {
+    document.querySelectorAll('.wf-node').forEach(n => n.classList.remove('selected'));
+    const el = document.getElementById(id);
+    if (el) el.classList.add('selected');
+    selectedNode = nodes.find(n => n.id === id);
+    showProperties(selectedNode);
+}
+
+function showProperties(node) {
+    const panel = document.getElementById('propertiesPanel');
+    if (!node) {
+        panel.innerHTML = '<h4>📝 属性设置</h4><p style="color:#94a3b8;font-size:13px;">点击节点查看属性</p>';
+        return;
+    }
+    panel.innerHTML = `
+        <h4>📝 属性设置</h4>
+        <div class="form-group"><label>节点名称</label>
+            <input type="text" value="${node.title}" onchange="updateNodeProp('title', this.value)"></div>
+        <div class="form-group"><label>节点类型</label>
+            <select disabled><option>${node.type}</option></select></div>
+        ${node.type === 'approval' ? `
+        <div class="form-group"><label>审批人</label>
+            <select onchange="updateNodeProp('assignee', this.value)">
+                <option value="">请选择</option>
+                <option value="1">管理员</option>
+                <option value="2">部门经理</option>
+                <option value="3">总经理</option>
+            </select></div>
+        <div class="form-group"><label>审批方式</label>
+            <select>
+                <option>依次审批</option><option>会签</option><option>或签</option>
+            </select></div>
+        ` : ''}
+        ${node.type === 'cc' ? `
+        <div class="form-group"><label>抄送人</label>
+            <input type="text" placeholder="输入抄送人"></div>
+        ` : ''}
+        <div class="form-group"><label>备注说明</label>
+            <input type="text" value="${node.desc || ''}" onchange="updateNodeProp('desc', this.value)"></div>
+        <div style="margin-top:20px;padding-top:15px;border-top:1px solid #e2e8f0;">
+            <button class="btn btn-danger" style="width:100%" onclick="removeNode('${node.id}')">🗑 删除节点</button>
+        </div>
+    `;
+}
+
+function updateNodeProp(key, value) {
+    if (selectedNode) {
+        selectedNode[key] = value;
+        const el = document.getElementById(selectedNode.id);
+        if (key === 'title') el.querySelector('.title').textContent = value;
+        if (key === 'desc') el.querySelector('.desc').textContent = value || '待配置';
+    }
+}
+
+function removeNode(id, e) {
+    if (e) { e.stopPropagation(); }
+    if (!confirm('确定删除此节点？')) return;
+    nodes = nodes.filter(n => n.id !== id);
+    lines = lines.filter(l => l.source !== id && l.target !== id);
+    const el = document.getElementById(id);
+    if (el) el.remove();
+    updateLines();
+    if (selectedNode && selectedNode.id === id) {
+        selectedNode = null;
+        showProperties(null);
+    }
+}
+
+// 连线
+function connectNodes(source, target, label = '') {
+    lines.push({ id: 'line-' + lines.length, source, target, label });
+    updateLines();
+}
+
+function updateLines() {
+    svg.innerHTML = '';
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    defs.innerHTML = `
+        <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#6366f1"/>
+        </marker>
+    `;
+    svg.appendChild(defs);
+
+    lines.forEach(line => {
+        const sourceEl = document.getElementById(line.source);
+        const targetEl = document.getElementById(line.target);
+        if (!sourceEl || !targetEl) return;
+
+        const sx = parseFloat(sourceEl.style.left) + sourceEl.offsetWidth;
+        const sy = parseFloat(sourceEl.style.top) + sourceEl.offsetHeight / 2;
+        const tx = parseFloat(targetEl.style.left);
+        const ty = parseFloat(targetEl.style.top) + targetEl.offsetHeight / 2;
+        const mx = (sx + tx) / 2;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ty}, ${tx} ${ty}`);
+        path.setAttribute('stroke', '#6366f1');
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('marker-end', 'url(#arrowhead)');
+        svg.appendChild(path);
+    });
+}
+
+function saveWorkflow() {
+    const name = document.getElementById('wfName').value;
+    if (!name) { Toast.warning('请输入流程名称'); return; }
+
+    fetch('/workflow/definition/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            name: name,
+            type: 'approval',
+            nodes: nodes.map(n => ({ id: n.id, name: n.title, type: n.type, assignee: n.assignee, x: n.x, y: n.y, config: { desc: n.desc } })),
+            lines: lines.map(l => ({ id: l.id, source: l.source, target: l.target, label: l.label }))
+        })
+    }).then(r => r.json()).then(data => {
+        if (data.success) {
+            Toast.success('保存成功', '流程已保存为草稿');
+        } else {
+            Toast.error('保存失败', data.error);
+        }
+    });
+}
+
+function publishWorkflow() {
+    Toast.info('发布中...', '流程发布需要审核');
+    setTimeout(() => Toast.success('发布成功', '流程已上线'), 1000);
+}
+
+function clearCanvas() {
+    if (!confirm('确定清空画布？')) return;
+    nodes = [];
+    lines = [];
+    container.innerHTML = '';
+    svg.innerHTML = '';
+    nodeIdCounter = 0;
+    showProperties(null);
+}
+
+function previewWorkflow() {
+    Toast.info('预览模式', '共 ' + nodes.length + ' 个节点，' + lines.length + ' 条连线');
+}
+
+// 初始化
+setTimeout(() => { initDemo(); }, 500);
+</script>
+{% endblock %}

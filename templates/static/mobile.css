@@ -1,0 +1,438 @@
+/* ============================================================
+   移动端适配样式 v2.0
+   ============================================================ */
+
+/* 手机端 */
+@media (max-width: 768px) {
+    /* 顶部栏 */
+    .topbar {
+        height: 56px;
+        padding: 0 12px;
+    }
+    .topbar-brand {
+        font-size: 14px;
+        margin-left: 40px;
+    }
+    .topbar-brand .logo-icon {
+        font-size: 20px;
+        margin-right: 6px;
+    }
+    .topbar-right {
+        gap: 6px;
+    }
+    .topbar-user {
+        display: none;
+    }
+    .btn-logout {
+        padding: 4px 10px;
+        font-size: 12px;
+    }
+
+    /* 全局搜索 */
+    .global-search-box {
+        width: 120px;
+    }
+    .global-search-box input {
+        padding: 6px 10px 6px 28px;
+        font-size: 12px;
+    }
+    .search-icon {
+        left: 8px;
+        font-size: 12px;
+    }
+
+    /* 消息铃铛 */
+    .message-bell {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+
+    /* 主题切换 */
+    .theme-toggle {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+
+    /* 侧边栏 - 抽屉式 */
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 80%;
+        max-width: 320px;
+        z-index: 9999;
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 2px 0 20px rgba(0,0,0,0.3);
+    }
+    .sidebar.open {
+        transform: translateX(0);
+    }
+    .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 9998;
+        display: none;
+    }
+    .sidebar-overlay.active {
+        display: block;
+    }
+
+    /* 主内容区 */
+    .main-wrapper {
+        margin-left: 0;
+        padding: 16px 12px;
+        padding-top: 72px;
+    }
+
+    /* 卡片 */
+    .card {
+        border-radius: 12px;
+    }
+    .card-header {
+        padding: 12px 16px;
+    }
+    .card-body {
+        padding: 16px;
+    }
+
+    /* 表格 - 卡片式布局 */
+    .table-responsive {
+        overflow-x: auto;
+    }
+    .table th, .table td {
+        padding: 8px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    /* 按钮 */
+    .btn {
+        padding: 6px 14px;
+        font-size: 13px;
+    }
+    .btn-sm {
+        padding: 4px 10px;
+        font-size: 11px;
+    }
+
+    /* 表单 */
+    .form-control, .form-select {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+
+    /* 分页 */
+    .pagination {
+        flex-wrap: wrap;
+    }
+    .page-link {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    /* 模态框 */
+    .modal-dialog {
+        margin: 10px;
+    }
+    .modal-content {
+        border-radius: 12px;
+    }
+    .modal-header {
+        padding: 12px 16px;
+    }
+    .modal-title {
+        font-size: 16px;
+    }
+    .modal-body {
+        padding: 16px;
+    }
+    .modal-footer {
+        padding: 12px 16px;
+    }
+
+    /* 浮动AI助手 */
+    .fab-ai {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+        bottom: 20px;
+        right: 20px;
+    }
+
+    /* Toast */
+    .toast-container-v2 {
+        top: 70px !important;
+        right: 10px !important;
+        left: 10px !important;
+        max-width: none !important;
+    }
+    .toast-v2 {
+        font-size: 14px;
+    }
+
+    /* 大屏适配 */
+    .big-screen {
+        padding: 10px !important;
+    }
+    .header {
+        padding: 15px 20px !important;
+        margin-bottom: 15px !important;
+    }
+    .header h1 {
+        font-size: 18px !important;
+        letter-spacing: 1px !important;
+    }
+    .time-display {
+        font-size: 14px !important;
+        padding: 6px 12px !important;
+    }
+    .kpi-row {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 12px !important;
+        margin-bottom: 15px !important;
+    }
+    .kpi-card {
+        padding: 18px !important;
+        border-radius: 12px !important;
+    }
+    .kpi-value {
+        font-size: 28px !important;
+    }
+    .chart-row, .row-3 {
+        grid-template-columns: 1fr !important;
+        gap: 15px !important;
+    }
+    #chart1, #chart2, #chart3, #chart4 {
+        height: 250px !important;
+    }
+
+    /* AI助手页面 */
+    .ai-page {
+        margin: 10px auto !important;
+        padding: 0 10px !important;
+    }
+    .ai-header {
+        padding: 25px 20px !important;
+    }
+    .ai-header h1 {
+        font-size: 22px !important;
+    }
+    .ai-header h1 .icon {
+        font-size: 32px !important;
+    }
+    .chat-messages {
+        max-height: 40vh !important;
+        padding: 15px !important;
+    }
+    .message .bubble {
+        max-width: 85% !important;
+        padding: 12px 16px !important;
+        font-size: 14px !important;
+    }
+    .quick-grid {
+        gap: 8px !important;
+    }
+    .quick-btn {
+        padding: 8px 12px !important;
+        font-size: 12px !important;
+    }
+    .chat-input {
+        padding: 12px 15px !important;
+    }
+    .chat-input input {
+        padding: 10px 16px !important;
+        font-size: 14px !important;
+    }
+    .chat-input button {
+        padding: 10px 20px !important;
+        font-size: 14px !important;
+    }
+}
+
+/* 平板端 */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .kpi-row {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+    .row-3 {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+/* ============================================================
+   深色模式 ECharts 适配
+   ============================================================ */
+
+body.dark-mode .echarts-chart {
+    filter: brightness(0.9);
+}
+
+/* 深色模式图表自定义主题 */
+.dark-chart-theme {
+    --chart-text-color: #e2e8f0;
+    --chart-split-line: #334155;
+    --chart-axis-line: #475569;
+    --chart-bg: transparent;
+}
+
+/* ============================================================
+   底部导航栏（移动端专用）
+   ============================================================ */
+.mobile-bottom-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top: 1px solid #e2e8f0;
+    padding: 8px 0;
+    z-index: 9990;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+}
+.mobile-bottom-nav .nav-items {
+    display: flex;
+    justify-content: space-around;
+}
+.mobile-bottom-nav .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 10px;
+    color: #64748b;
+    padding: 4px 12px;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.mobile-bottom-nav .nav-item.active {
+    color: #6366f1;
+}
+.mobile-bottom-nav .nav-item .icon {
+    font-size: 22px;
+}
+
+@media (max-width: 768px) {
+    .mobile-bottom-nav {
+        display: block;
+    }
+    body {
+        padding-bottom: 60px;
+    }
+}
+
+/* ============================================================
+   批量操作样式
+   ============================================================ */
+.batch-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #eef2ff;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    border: 1px solid #c7d2fe;
+    display: none;
+}
+.batch-actions.active {
+    display: flex;
+}
+.batch-actions .selected-count {
+    font-weight: 600;
+    color: #6366f1;
+}
+.batch-actions .spacer { flex: 1; }
+.batch-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.batch-btn:hover { transform: translateY(-1px); }
+.batch-btn.approve { background: #22c55e; color: white; }
+.batch-btn.delete { background: #ef4444; color: white; }
+.batch-btn.export { background: #3b82f6; color: white; }
+.row-checkbox {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+/* ============================================================
+   数据导入样式
+   ============================================================ */
+.import-zone {
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 40px;
+    text-align: center;
+    transition: all 0.3s;
+    cursor: pointer;
+    background: #f8fafc;
+}
+.import-zone:hover, .import-zone.dragover {
+    border-color: #6366f1;
+    background: #eef2ff;
+}
+.import-zone .icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+.import-zone .title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+}
+.import-zone .desc {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 15px;
+}
+.import-zone .browse-btn {
+    display: inline-block;
+    padding: 10px 24px;
+    background: #6366f1;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.import-zone .browse-btn:hover { background: #4f46e5; }
+.import-preview {
+    margin-top: 20px;
+    max-height: 300px;
+    overflow: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+.import-errors {
+    margin-top: 15px;
+    padding: 12px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    color: #b91c1c;
+    font-size: 13px;
+}
+.import-success {
+    margin-top: 15px;
+    padding: 12px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    color: #166534;
+    font-size: 13px;
+}

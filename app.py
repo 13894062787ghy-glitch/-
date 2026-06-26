@@ -1,4 +1,4 @@
-﻿"""
+"""
 智臻管理平台 - 工资管理 / 设备管理 / 采购供应管理
 使用原生 Flask + SQLite，避免依赖编译
 """
@@ -162,6 +162,18 @@ def make_pagination(total, page, per_page, endpoint, **kwargs):
 
 # 初始化综合扩展功能路由
 extension_module.init_extension_routes(app, login_required, admin_required, current_user, get_form)
+
+# 注册工作流引擎蓝图
+from workflow import bp as workflow_bp
+app.register_blueprint(workflow_bp)
+
+# 注册报表自定义蓝图
+from report import bp as report_bp
+app.register_blueprint(report_bp)
+
+# 注册Webhook蓝图
+from webhook import bp as webhook_bp
+app.register_blueprint(webhook_bp)
 
 
 # 初始化增强功能模块（CSRF/操作日志/全局搜索/AI/消息/附件/备份等）
@@ -3348,6 +3360,36 @@ def asset_maintenance_delete(id):
     conn.close()
     flash('维修记录已删除。', 'info')
     return redirect(url_for('asset_maintenance_list'))
+
+
+# ============================================================
+# 工作流设计器
+# ============================================================
+@app.route('/workflow/designer')
+@login_required
+@admin_required
+def workflow_designer():
+    return render_template('workflow_designer.html')
+
+
+# ============================================================
+# 报表自定义
+# ============================================================
+@app.route('/report/builder')
+@login_required
+@admin_required
+def report_builder():
+    return render_template('report_builder.html')
+
+
+# ============================================================
+# 数据导入
+# ============================================================
+@app.route('/data/import')
+@login_required
+@admin_required
+def data_import_page():
+    return render_template('data_import.html')
 
 
 if __name__ == '__main__':

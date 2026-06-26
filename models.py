@@ -1003,6 +1003,97 @@ def init_db():
     # 附件表索引
     cur.execute('CREATE INDEX IF NOT EXISTS idx_attach_related ON attachments(related_type, related_id)')
 
+    # ==================== 工作流引擎表 ====================
+    # 工作流定义
+    cur.execute('''CREATE TABLE IF NOT EXISTS workflow_definitions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        type TEXT DEFAULT 'approval',
+        status TEXT DEFAULT 'draft',
+        config TEXT,
+        created_by INTEGER,
+        created_at TEXT NOT NULL,
+        updated_at TEXT
+    )''')
+
+    # 工作流节点
+    cur.execute('''CREATE TABLE IF NOT EXISTS workflow_nodes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        definition_id INTEGER NOT NULL,
+        node_id TEXT NOT NULL,
+        name TEXT,
+        type TEXT,
+        assignee INTEGER,
+        position_x REAL,
+        position_y REAL,
+        config TEXT
+    )''')
+
+    # 工作流连线
+    cur.execute('''CREATE TABLE IF NOT EXISTS workflow_lines (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        definition_id INTEGER NOT NULL,
+        line_id TEXT NOT NULL,
+        source TEXT NOT NULL,
+        target TEXT NOT NULL,
+        label TEXT,
+        condition TEXT
+    )''')
+
+    # 工作流实例
+    cur.execute('''CREATE TABLE IF NOT EXISTS workflow_instances (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        definition_id INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        status TEXT DEFAULT 'pending',
+        current_node TEXT,
+        data TEXT,
+        created_by INTEGER,
+        created_at TEXT NOT NULL,
+        updated_at TEXT
+    )''')
+
+    # 工作流审批记录
+    cur.execute('''CREATE TABLE IF NOT EXISTS workflow_records (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        instance_id INTEGER NOT NULL,
+        user_id INTEGER,
+        action TEXT NOT NULL,
+        comment TEXT,
+        created_at TEXT NOT NULL
+    )''')
+
+    # ==================== 报表自定义表 ====================
+    cur.execute('''CREATE TABLE IF NOT EXISTS report_templates (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        report_type TEXT NOT NULL,
+        columns TEXT,
+        filters TEXT,
+        is_default INTEGER DEFAULT 0,
+        user_id INTEGER,
+        created_at TEXT NOT NULL
+    )''')
+
+    # ==================== Webhook表 ====================
+    cur.execute('''CREATE TABLE IF NOT EXISTS webhook_configs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        url TEXT NOT NULL,
+        secret TEXT,
+        events TEXT,
+        updated_at TEXT
+    )''')
+
+    cur.execute('''CREATE TABLE IF NOT EXISTS webhook_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        config_id INTEGER,
+        event TEXT,
+        status TEXT,
+        error TEXT,
+        created_at TEXT NOT NULL
+    )''')
+
     # 插入默认用户（仅当用户表为空时）
     cur.execute("SELECT COUNT(*) FROM users")
     if cur.fetchone()[0] == 0:

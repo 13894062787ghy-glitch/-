@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -574,8 +574,20 @@
         }
     </style>
     <link rel="stylesheet" href="/static/enhance.css">
+    <link rel="stylesheet" href="/static/mobile.css">
+    <link rel="manifest" href="/static/manifest.json">
 </head>
 <body>
+
+<!-- Mobile Bottom Nav -->
+<div class="mobile-bottom-nav">
+    <div class="nav-items">
+        <a href="/" class="nav-item active"><span class="icon">🏠</span><span>首页</span></a>
+        <a href="/employee/schedule" class="nav-item"><span class="icon">📅</span><span>日程</span></a>
+        <a href="/announcement/list" class="nav-item"><span class="icon">📢</span><span>通知</span></a>
+        <a href="/employee/info" class="nav-item"><span class="icon">👤</span><span>我的</span></a>
+    </div>
+</div>
 
 <!-- Top Bar -->
 <div class="topbar">
@@ -963,6 +975,15 @@
                 </a>
                 <a href="/ai/assistant" class="sidebar-link">
                     <span class="icon">🤖</span> AI 助手
+                </a>
+                <a href="/workflow/designer" class="sidebar-link">
+                    <span class="icon">🔄</span> 工作流设计器
+                </a>
+                <a href="/report/builder" class="sidebar-link">
+                    <span class="icon">📊</span> 报表自定义
+                </a>
+                <a href="/data/import" class="sidebar-link">
+                    <span class="icon">📥</span> 数据导入
                 </a>
                 <a href="/admin/backup" class="sidebar-link">
                     <span class="icon">💾</span> 备份恢复
