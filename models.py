@@ -29,8 +29,8 @@ def init_db():
             user_type TEXT NOT NULL DEFAULT 'employee'
         )''')
 
-    # 工资信息表
-    cur.execute('''CREATE TABLE IF NOT EXISTS salary_info (
+        # 工资信息表
+        cur.execute('''CREATE TABLE IF NOT EXISTS salary_info (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         personal_salary_no TEXT,
         department_no TEXT,
@@ -56,8 +56,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 设备基本信息
-    cur.execute('''CREATE TABLE IF NOT EXISTS device_info (
+        # 设备基本信息
+        cur.execute('''CREATE TABLE IF NOT EXISTS device_info (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         device_code TEXT,
         device_name TEXT NOT NULL,
@@ -69,8 +69,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 设备库存
-    cur.execute('''CREATE TABLE IF NOT EXISTS device_stock (
+        # 设备库存
+        cur.execute('''CREATE TABLE IF NOT EXISTS device_stock (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         device_code TEXT,
         device_name TEXT,
@@ -82,8 +82,8 @@ def init_db():
         updated_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 设备出入库
-    cur.execute('''CREATE TABLE IF NOT EXISTS device_inout (
+        # 设备出入库
+        cur.execute('''CREATE TABLE IF NOT EXISTS device_inout (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         device_code TEXT,
         device_name TEXT,
@@ -97,8 +97,8 @@ def init_db():
         remark TEXT
     )''')
 
-    # 设备采购
-    cur.execute('''CREATE TABLE IF NOT EXISTS device_purchase (
+        # 设备采购
+        cur.execute('''CREATE TABLE IF NOT EXISTS device_purchase (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         device_code TEXT,
         device_name TEXT,
@@ -108,7 +108,7 @@ def init_db():
     )''')
 
     # 供应商
-    cur.execute('''CREATE TABLE IF NOT EXISTS suppliers (
+        cur.execute('''CREATE TABLE IF NOT EXISTS suppliers (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         supplier_name TEXT NOT NULL,
         contact_person TEXT,
@@ -122,7 +122,7 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS supplier_products (
+        cur.execute('''CREATE TABLE IF NOT EXISTS supplier_products (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         supplier_id INTEGER,
         drawing_no TEXT,
@@ -133,7 +133,7 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS buyers (
+        cur.execute('''CREATE TABLE IF NOT EXISTS buyers (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         buyer_name TEXT NOT NULL,
         phone TEXT,
@@ -141,7 +141,7 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS buyer_evaluations (
+        cur.execute('''CREATE TABLE IF NOT EXISTS buyer_evaluations (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         evaluation_param TEXT,
         evaluation_value REAL DEFAULT 0,
@@ -149,7 +149,7 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS reserve_quota (
+        cur.execute('''CREATE TABLE IF NOT EXISTS reserve_quota (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         material_name TEXT,
         standard_quota INTEGER DEFAULT 0,
@@ -158,14 +158,14 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS quality_eval_params (
+        cur.execute('''CREATE TABLE IF NOT EXISTS quality_eval_params (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         param_range TEXT,
         result_level TEXT,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS purchase_plans (
+        cur.execute('''CREATE TABLE IF NOT EXISTS purchase_plans (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         drawing_no TEXT,
         material_name TEXT,
@@ -176,7 +176,7 @@ def init_db():
         remark TEXT
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS product_contracts (
+        cur.execute('''CREATE TABLE IF NOT EXISTS product_contracts (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         contract_no TEXT,
         contract_terms TEXT,
@@ -186,7 +186,7 @@ def init_db():
         remark TEXT
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS supply_plan_notices (
+        cur.execute('''CREATE TABLE IF NOT EXISTS supply_plan_notices (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         supplier_name TEXT,
         material_name TEXT,
@@ -198,7 +198,7 @@ def init_db():
         remark TEXT
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS plan_tracking (
+        cur.execute('''CREATE TABLE IF NOT EXISTS plan_tracking (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         drawing_no TEXT,
         material_name TEXT,
@@ -213,7 +213,7 @@ def init_db():
         remark TEXT
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS inspection_requests (
+        cur.execute('''CREATE TABLE IF NOT EXISTS inspection_requests (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         arrival_date TEXT,
         component_name TEXT,
@@ -224,7 +224,7 @@ def init_db():
         remark TEXT
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS department_expenses (
+        cur.execute('''CREATE TABLE IF NOT EXISTS department_expenses (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         expense_name TEXT,
         expense_amount REAL DEFAULT 0,
@@ -233,7 +233,7 @@ def init_db():
         record_date TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS quality_rectification (
+        cur.execute('''CREATE TABLE IF NOT EXISTS quality_rectification (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         quality_no TEXT,
         reason_analysis TEXT,
@@ -245,7 +245,7 @@ def init_db():
         supplier_signature TEXT
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS unqualified_notices (
+        cur.execute('''CREATE TABLE IF NOT EXISTS unqualified_notices (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         supplier_name TEXT,
         quality_no TEXT,
@@ -255,7 +255,7 @@ def init_db():
         manager_signature TEXT
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS cost_analyses (
+        cur.execute('''CREATE TABLE IF NOT EXISTS cost_analyses (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         supplier TEXT,
         product_name TEXT,
@@ -265,7 +265,7 @@ def init_db():
         analysis_date TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS quality_performances (
+        cur.execute('''CREATE TABLE IF NOT EXISTS quality_performances (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         supplier TEXT,
         buyer TEXT,
@@ -280,7 +280,7 @@ def init_db():
         analysis_date TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS workshop_plans (
+        cur.execute('''CREATE TABLE IF NOT EXISTS workshop_plans (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         drawing_no TEXT,
         model TEXT,
@@ -292,7 +292,7 @@ def init_db():
     )''')
 
     # ================ 新增模块：员工档案管理 ================
-    cur.execute('''CREATE TABLE IF NOT EXISTS employees (
+        cur.execute('''CREATE TABLE IF NOT EXISTS employees (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         employee_no TEXT UNIQUE NOT NULL,
         employee_name TEXT NOT NULL,
@@ -314,7 +314,7 @@ def init_db():
     )''')
 
     # ================ 新增模块：考勤管理 ================
-    cur.execute('''CREATE TABLE IF NOT EXISTS attendance (
+        cur.execute('''CREATE TABLE IF NOT EXISTS attendance (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         employee_no TEXT NOT NULL,
         employee_name TEXT NOT NULL,
@@ -330,7 +330,7 @@ def init_db():
     )''')
 
     # ================ 新增模块：请假管理 ================
-    cur.execute('''CREATE TABLE IF NOT EXISTS leave_requests (
+        cur.execute('''CREATE TABLE IF NOT EXISTS leave_requests (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         employee_no TEXT NOT NULL,
         employee_name TEXT NOT NULL,
@@ -347,7 +347,7 @@ def init_db():
     )''')
 
     # ================ 新增模块：报销管理 ================
-    cur.execute('''CREATE TABLE IF NOT EXISTS reimbursements (
+        cur.execute('''CREATE TABLE IF NOT EXISTS reimbursements (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         employee_no TEXT NOT NULL,
         employee_name TEXT NOT NULL,
@@ -365,7 +365,7 @@ def init_db():
     )''')
 
     # ================ 新增模块：招聘管理 ================
-    cur.execute('''CREATE TABLE IF NOT EXISTS job_positions (
+        cur.execute('''CREATE TABLE IF NOT EXISTS job_positions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         position_name TEXT NOT NULL,
         department TEXT,
@@ -381,7 +381,7 @@ def init_db():
         remark TEXT
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS resumes (
+        cur.execute('''CREATE TABLE IF NOT EXISTS resumes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         candidate_name TEXT NOT NULL,
         phone TEXT,
@@ -398,7 +398,7 @@ def init_db():
         remark TEXT
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS interviews (
+        cur.execute('''CREATE TABLE IF NOT EXISTS interviews (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         resume_id INTEGER,
         candidate_name TEXT,
@@ -415,7 +415,7 @@ def init_db():
     )''')
 
     # ================ 新增模块：培训管理 ================
-    cur.execute('''CREATE TABLE IF NOT EXISTS training_courses (
+        cur.execute('''CREATE TABLE IF NOT EXISTS training_courses (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         course_name TEXT NOT NULL,
         course_code TEXT,
@@ -433,7 +433,7 @@ def init_db():
         remark TEXT
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS training_records (
+        cur.execute('''CREATE TABLE IF NOT EXISTS training_records (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         course_id INTEGER,
         course_name TEXT,
@@ -448,7 +448,7 @@ def init_db():
         remark TEXT
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS training_materials (
+        cur.execute('''CREATE TABLE IF NOT EXISTS training_materials (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         material_name TEXT NOT NULL,
         course_id INTEGER,
@@ -461,7 +461,7 @@ def init_db():
     )''')
 
     # ================ 新增模块：绩效管理 ================
-    cur.execute('''CREATE TABLE IF NOT EXISTS performance_appraisals (
+        cur.execute('''CREATE TABLE IF NOT EXISTS performance_appraisals (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         employee_no TEXT,
         employee_name TEXT,
@@ -480,7 +480,7 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS performance_indicators (
+        cur.execute('''CREATE TABLE IF NOT EXISTS performance_indicators (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         indicator_name TEXT NOT NULL,
         category TEXT,
@@ -490,7 +490,7 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS performance_objectives (
+        cur.execute('''CREATE TABLE IF NOT EXISTS performance_objectives (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         employee_no TEXT,
         employee_name TEXT,
@@ -506,7 +506,7 @@ def init_db():
     )''')
 
     # ================ 新增模块：固定资产管理 ================
-    cur.execute('''CREATE TABLE IF NOT EXISTS fixed_assets (
+        cur.execute('''CREATE TABLE IF NOT EXISTS fixed_assets (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         asset_code TEXT UNIQUE NOT NULL,
         asset_name TEXT NOT NULL,
@@ -527,7 +527,7 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS asset_depreciation (
+        cur.execute('''CREATE TABLE IF NOT EXISTS asset_depreciation (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         asset_id INTEGER,
         asset_code TEXT,
@@ -540,7 +540,7 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS asset_maintenance (
+        cur.execute('''CREATE TABLE IF NOT EXISTS asset_maintenance (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         asset_id INTEGER,
         asset_code TEXT,
@@ -555,8 +555,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 部门管理
-    cur.execute('''CREATE TABLE IF NOT EXISTS departments (
+        # 部门管理
+        cur.execute('''CREATE TABLE IF NOT EXISTS departments (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         dept_no TEXT UNIQUE,
         dept_name TEXT NOT NULL,
@@ -569,8 +569,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 角色管理
-    cur.execute('''CREATE TABLE IF NOT EXISTS roles (
+        # 角色管理
+        cur.execute('''CREATE TABLE IF NOT EXISTS roles (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         role_name TEXT NOT NULL,
         role_code TEXT UNIQUE,
@@ -580,8 +580,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 审批流
-    cur.execute('''CREATE TABLE IF NOT EXISTS approvals (
+        # 审批流
+        cur.execute('''CREATE TABLE IF NOT EXISTS approvals (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         approval_no TEXT UNIQUE,
         approval_type TEXT NOT NULL,
@@ -598,8 +598,8 @@ def init_db():
         updated_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 工作日志
-    cur.execute('''CREATE TABLE IF NOT EXISTS work_logs (
+        # 工作日志
+        cur.execute('''CREATE TABLE IF NOT EXISTS work_logs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         log_type TEXT DEFAULT '日报',
         employee_no TEXT,
@@ -614,8 +614,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 会议管理
-    cur.execute('''CREATE TABLE IF NOT EXISTS meetings (
+        # 会议管理
+        cur.execute('''CREATE TABLE IF NOT EXISTS meetings (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         meeting_no TEXT UNIQUE,
         title TEXT NOT NULL,
@@ -631,8 +631,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 项目管理
-    cur.execute('''CREATE TABLE IF NOT EXISTS projects (
+        # 项目管理
+        cur.execute('''CREATE TABLE IF NOT EXISTS projects (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         project_no TEXT UNIQUE,
         project_name TEXT NOT NULL,
@@ -649,8 +649,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 项目任务
-    cur.execute('''CREATE TABLE IF NOT EXISTS project_tasks (
+        # 项目任务
+        cur.execute('''CREATE TABLE IF NOT EXISTS project_tasks (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         project_id INTEGER,
         task_name TEXT NOT NULL,
@@ -664,8 +664,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 消息通知
-    cur.execute('''CREATE TABLE IF NOT EXISTS notifications (
+        # 消息通知
+        cur.execute('''CREATE TABLE IF NOT EXISTS notifications (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         receiver_no TEXT,
         receiver_name TEXT,
@@ -678,8 +678,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 文档中心
-    cur.execute('''CREATE TABLE IF NOT EXISTS documents (
+        # 文档中心
+        cur.execute('''CREATE TABLE IF NOT EXISTS documents (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         doc_no TEXT UNIQUE,
         title TEXT NOT NULL,
@@ -693,8 +693,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 意见反馈
-    cur.execute('''CREATE TABLE IF NOT EXISTS feedbacks (
+        # 意见反馈
+        cur.execute('''CREATE TABLE IF NOT EXISTS feedbacks (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         feedback_no TEXT UNIQUE,
         employee_no TEXT,
@@ -709,8 +709,8 @@ def init_db():
         reply_at TEXT
     )''')
 
-    # 奖惩管理
-    cur.execute('''CREATE TABLE IF NOT EXISTS rewards_punishments (
+        # 奖惩管理
+        cur.execute('''CREATE TABLE IF NOT EXISTS rewards_punishments (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         rp_no TEXT UNIQUE,
         employee_no TEXT,
@@ -726,8 +726,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 调岗调薪
-    cur.execute('''CREATE TABLE IF NOT EXISTS position_changes (
+        # 调岗调薪
+        cur.execute('''CREATE TABLE IF NOT EXISTS position_changes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         change_no TEXT UNIQUE,
         employee_no TEXT,
@@ -747,8 +747,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 离职管理
-    cur.execute('''CREATE TABLE IF NOT EXISTS resignations (
+        # 离职管理
+        cur.execute('''CREATE TABLE IF NOT EXISTS resignations (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         res_no TEXT UNIQUE,
         employee_no TEXT,
@@ -767,8 +767,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 员工入职
-    cur.execute('''CREATE TABLE IF NOT EXISTS onboarding (
+        # 员工入职
+        cur.execute('''CREATE TABLE IF NOT EXISTS onboarding (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         onboarding_no TEXT UNIQUE,
         candidate_name TEXT,
@@ -782,8 +782,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 投票/问卷
-    cur.execute('''CREATE TABLE IF NOT EXISTS surveys (
+        # 投票/问卷
+        cur.execute('''CREATE TABLE IF NOT EXISTS surveys (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         survey_no TEXT UNIQUE,
         title TEXT NOT NULL,
@@ -797,8 +797,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 投票记录
-    cur.execute('''CREATE TABLE IF NOT EXISTS survey_records (
+        # 投票记录
+        cur.execute('''CREATE TABLE IF NOT EXISTS survey_records (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         survey_id INTEGER,
         employee_no TEXT,
@@ -806,8 +806,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 积分商城
-    cur.execute('''CREATE TABLE IF NOT EXISTS points_mall (
+        # 积分商城
+        cur.execute('''CREATE TABLE IF NOT EXISTS points_mall (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         item_name TEXT NOT NULL,
         points INTEGER DEFAULT 0,
@@ -818,8 +818,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 员工积分
-    cur.execute('''CREATE TABLE IF NOT EXISTS employee_points (
+        # 员工积分
+        cur.execute('''CREATE TABLE IF NOT EXISTS employee_points (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         employee_no TEXT UNIQUE,
         total_points INTEGER DEFAULT 0,
@@ -827,8 +827,8 @@ def init_db():
         updated_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 积分兑换记录
-    cur.execute('''CREATE TABLE IF NOT EXISTS point_exchanges (
+        # 积分兑换记录
+        cur.execute('''CREATE TABLE IF NOT EXISTS point_exchanges (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         employee_no TEXT,
         item_id INTEGER,
@@ -838,8 +838,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 签到记录
-    cur.execute('''CREATE TABLE IF NOT EXISTS checkins (
+        # 签到记录
+        cur.execute('''CREATE TABLE IF NOT EXISTS checkins (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         employee_no TEXT,
         checkin_date TEXT,
@@ -852,8 +852,8 @@ def init_db():
     )''')
 
     # ==================== 安全管理相关表 ====================
-    # 操作日志
-    cur.execute('''CREATE TABLE IF NOT EXISTS operation_logs (
+        # 操作日志
+        cur.execute('''CREATE TABLE IF NOT EXISTS operation_logs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER,
         username TEXT,
@@ -868,8 +868,8 @@ def init_db():
         created_at TEXT NOT NULL
     )''')
 
-    # 登录日志
-    cur.execute('''CREATE TABLE IF NOT EXISTS login_logs (
+        # 登录日志
+        cur.execute('''CREATE TABLE IF NOT EXISTS login_logs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         username TEXT NOT NULL,
         status TEXT NOT NULL,
@@ -880,7 +880,7 @@ def init_db():
     )''')
 
     # 性能监控日志
-    cur.execute('''CREATE TABLE IF NOT EXISTS performance_logs (
+        cur.execute('''CREATE TABLE IF NOT EXISTS performance_logs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         path TEXT NOT NULL,
         method TEXT,
@@ -891,7 +891,7 @@ def init_db():
     )''')
 
     # 错误日志
-    cur.execute('''CREATE TABLE IF NOT EXISTS error_logs (
+        cur.execute('''CREATE TABLE IF NOT EXISTS error_logs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         error_type TEXT,
         error_message TEXT,
@@ -903,8 +903,8 @@ def init_db():
     )''')
 
     # ==================== 业务增强表 ====================
-    # 附件文件
-    cur.execute('''CREATE TABLE IF NOT EXISTS attachments (
+        # 附件文件
+        cur.execute('''CREATE TABLE IF NOT EXISTS attachments (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         filename TEXT NOT NULL,
         original_name TEXT,
@@ -918,7 +918,7 @@ def init_db():
     )''')
 
     # 通知公告
-    cur.execute('''CREATE TABLE IF NOT EXISTS announcements (
+        cur.execute('''CREATE TABLE IF NOT EXISTS announcements (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,
         content TEXT,
@@ -934,7 +934,7 @@ def init_db():
     )''')
 
     # 用户阅读记录
-    cur.execute('''CREATE TABLE IF NOT EXISTS announcement_reads (
+        cur.execute('''CREATE TABLE IF NOT EXISTS announcement_reads (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         announcement_id INTEGER,
         user_id INTEGER,
@@ -942,7 +942,7 @@ def init_db():
     )''')
 
     # 站内消息
-    cur.execute('''CREATE TABLE IF NOT EXISTS messages (
+        cur.execute('''CREATE TABLE IF NOT EXISTS messages (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         sender_id INTEGER,
         receiver_id INTEGER,
@@ -953,8 +953,8 @@ def init_db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # 提醒事项（生日/周年）
-    cur.execute('''CREATE TABLE IF NOT EXISTS reminders (
+        # 提醒事项（生日/周年）
+        cur.execute('''CREATE TABLE IF NOT EXISTS reminders (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         reminder_type TEXT,
         target_id INTEGER,
@@ -966,7 +966,7 @@ def init_db():
     )''')
 
     # 数据备份记录
-    cur.execute('''CREATE TABLE IF NOT EXISTS backup_records (
+        cur.execute('''CREATE TABLE IF NOT EXISTS backup_records (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         backup_name TEXT NOT NULL,
         file_path TEXT NOT NULL,
@@ -979,35 +979,35 @@ def init_db():
 
     # ==================== 索引优化 ====================
     # 用户表索引
-    cur.execute('CREATE INDEX IF NOT EXISTS idx_users_username ON users(username)')
-    cur.execute('CREATE INDEX IF NOT EXISTS idx_users_type ON users(user_type)')
-    cur.execute('CREATE INDEX IF NOT EXISTS idx_users_salary_no ON users(personal_salary_no)')
+        cur.execute('CREATE INDEX IF NOT EXISTS idx_users_username ON users(username)')
+        cur.execute('CREATE INDEX IF NOT EXISTS idx_users_type ON users(user_type)')
+        cur.execute('CREATE INDEX IF NOT EXISTS idx_users_salary_no ON users(personal_salary_no)')
 
     # 工资表索引
-    cur.execute('CREATE INDEX IF NOT EXISTS idx_salary_no ON salary_info(personal_salary_no)')
-    cur.execute('CREATE INDEX IF NOT EXISTS idx_salary_ym ON salary_info(salary_year, salary_month)')
-    cur.execute('CREATE INDEX IF NOT EXISTS idx_salary_dept ON salary_info(department_no)')
+        cur.execute('CREATE INDEX IF NOT EXISTS idx_salary_no ON salary_info(personal_salary_no)')
+        cur.execute('CREATE INDEX IF NOT EXISTS idx_salary_ym ON salary_info(salary_year, salary_month)')
+        cur.execute('CREATE INDEX IF NOT EXISTS idx_salary_dept ON salary_info(department_no)')
 
     # 日志表索引
-    cur.execute('CREATE INDEX IF NOT EXISTS idx_oplog_user ON operation_logs(user_id)')
-    cur.execute('CREATE INDEX IF NOT EXISTS idx_oplog_module ON operation_logs(module)')
-    cur.execute('CREATE INDEX IF NOT EXISTS idx_oplog_created ON operation_logs(created_at)')
-    cur.execute('CREATE INDEX IF NOT EXISTS idx_loginlog_user ON login_logs(username)')
-    cur.execute('CREATE INDEX IF NOT EXISTS idx_loginlog_created ON login_logs(created_at)')
-    cur.execute('CREATE INDEX IF NOT EXISTS idx_perflog_created ON performance_logs(created_at)')
+        cur.execute('CREATE INDEX IF NOT EXISTS idx_oplog_user ON operation_logs(user_id)')
+        cur.execute('CREATE INDEX IF NOT EXISTS idx_oplog_module ON operation_logs(module)')
+        cur.execute('CREATE INDEX IF NOT EXISTS idx_oplog_created ON operation_logs(created_at)')
+        cur.execute('CREATE INDEX IF NOT EXISTS idx_loginlog_user ON login_logs(username)')
+        cur.execute('CREATE INDEX IF NOT EXISTS idx_loginlog_created ON login_logs(created_at)')
+        cur.execute('CREATE INDEX IF NOT EXISTS idx_perflog_created ON performance_logs(created_at)')
 
-    # 消息表索引
-    cur.execute('CREATE INDEX IF NOT EXISTS idx_msg_receiver ON messages(receiver_id, is_read)')
+        # 消息表索引
+        cur.execute('CREATE INDEX IF NOT EXISTS idx_msg_receiver ON messages(receiver_id, is_read)')
 
-    # 公告表索引
-    cur.execute('CREATE INDEX IF NOT EXISTS idx_announce_published ON announcements(published_at)')
+        # 公告表索引
+        cur.execute('CREATE INDEX IF NOT EXISTS idx_announce_published ON announcements(published_at)')
 
-    # 附件表索引
-    cur.execute('CREATE INDEX IF NOT EXISTS idx_attach_related ON attachments(related_type, related_id)')
+        # 附件表索引
+        cur.execute('CREATE INDEX IF NOT EXISTS idx_attach_related ON attachments(related_type, related_id)')
 
     # ==================== 工作流引擎表 ====================
-    # 工作流定义
-    cur.execute('''CREATE TABLE IF NOT EXISTS workflow_definitions (
+        # 工作流定义
+        cur.execute('''CREATE TABLE IF NOT EXISTS workflow_definitions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         type TEXT DEFAULT 'approval',
@@ -1018,8 +1018,8 @@ def init_db():
         updated_at TEXT
     )''')
 
-    # 工作流节点
-    cur.execute('''CREATE TABLE IF NOT EXISTS workflow_nodes (
+        # 工作流节点
+        cur.execute('''CREATE TABLE IF NOT EXISTS workflow_nodes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         definition_id INTEGER NOT NULL,
         node_id TEXT NOT NULL,
@@ -1031,8 +1031,8 @@ def init_db():
         config TEXT
     )''')
 
-    # 工作流连线
-    cur.execute('''CREATE TABLE IF NOT EXISTS workflow_lines (
+        # 工作流连线
+        cur.execute('''CREATE TABLE IF NOT EXISTS workflow_lines (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         definition_id INTEGER NOT NULL,
         line_id TEXT NOT NULL,
@@ -1042,8 +1042,8 @@ def init_db():
         condition TEXT
     )''')
 
-    # 工作流实例
-    cur.execute('''CREATE TABLE IF NOT EXISTS workflow_instances (
+        # 工作流实例
+        cur.execute('''CREATE TABLE IF NOT EXISTS workflow_instances (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         definition_id INTEGER NOT NULL,
         title TEXT NOT NULL,
@@ -1055,8 +1055,8 @@ def init_db():
         updated_at TEXT
     )''')
 
-    # 工作流审批记录
-    cur.execute('''CREATE TABLE IF NOT EXISTS workflow_records (
+        # 工作流审批记录
+        cur.execute('''CREATE TABLE IF NOT EXISTS workflow_records (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         instance_id INTEGER NOT NULL,
         user_id INTEGER,
@@ -1066,7 +1066,7 @@ def init_db():
     )''')
 
     # ==================== 报表自定义表 ====================
-    cur.execute('''CREATE TABLE IF NOT EXISTS report_templates (
+        cur.execute('''CREATE TABLE IF NOT EXISTS report_templates (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         report_type TEXT NOT NULL,
@@ -1078,7 +1078,7 @@ def init_db():
     )''')
 
     # ==================== Webhook表 ====================
-    cur.execute('''CREATE TABLE IF NOT EXISTS webhook_configs (
+        cur.execute('''CREATE TABLE IF NOT EXISTS webhook_configs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         url TEXT NOT NULL,
@@ -1087,7 +1087,7 @@ def init_db():
         updated_at TEXT
     )''')
 
-    cur.execute('''CREATE TABLE IF NOT EXISTS webhook_logs (
+        cur.execute('''CREATE TABLE IF NOT EXISTS webhook_logs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         config_id INTEGER,
         event TEXT,
@@ -1096,20 +1096,20 @@ def init_db():
         created_at TEXT NOT NULL
     )''')
 
-    # 插入默认用户（仅当用户表为空时）
-    cur.execute("SELECT COUNT(*) FROM users")
-    if cur.fetchone()[0] == 0:
-        import os
-        from werkzeug.security import generate_password_hash
-        # 从环境变量读取默认密码，默认使用随机密码
-        default_password = os.environ.get('DEFAULT_PASSWORD', os.urandom(8).hex())
-        pwd_hash = generate_password_hash(default_password)
-        print(f"  生成的默认密码: {default_password}")
-        print("  请在首次登录后及时修改密码！")
-        cur.execute("INSERT INTO users (username, password, personal_salary_no, user_type) VALUES (?, ?, ?, ?)",
-                    ('admin', pwd_hash, 'A001', 'admin'))
-        cur.execute("INSERT INTO users (username, password, personal_salary_no, user_type) VALUES (?, ?, ?, ?)",
-                    ('emp001', pwd_hash, 'E001', 'employee'))
+        # 插入默认用户（仅当用户表为空时）
+        cur.execute("SELECT COUNT(*) FROM users")
+        if cur.fetchone()[0] == 0:
+            import os
+            from werkzeug.security import generate_password_hash
+            # 从环境变量读取默认密码，默认使用随机密码
+            default_password = os.environ.get('DEFAULT_PASSWORD', os.urandom(8).hex())
+            pwd_hash = generate_password_hash(default_password)
+            print(f"  生成的默认密码: {default_password}")
+            print("  请在首次登录后及时修改密码！")
+            cur.execute("INSERT INTO users (username, password, personal_salary_no, user_type) VALUES (?, ?, ?, ?)",
+                        ('admin', pwd_hash, 'A001', 'admin'))
+            cur.execute("INSERT INTO users (username, password, personal_salary_no, user_type) VALUES (?, ?, ?, ?)",
+                        ('emp001', pwd_hash, 'E001', 'employee'))
 
         conn.commit()
         conn.close()
