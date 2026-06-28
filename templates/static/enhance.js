@@ -496,14 +496,8 @@
         window._tourPrev = function(e) { if(e) e.stopPropagation(); currentStep--; document.querySelectorAll('.tour-bubble').forEach(b => b.remove()); showStep(); };
         window._tourSkip = function(e) { if(e) e.stopPropagation(); overlay.remove(); document.querySelectorAll('.tour-bubble').forEach(b => b.remove()); localStorage.setItem(tourKey, 'true'); };
 
-        setTimeout(() => {
-            try {
-                showStep();
-            } catch(err) {
-                overlay.remove();
-                localStorage.setItem(tourKey, 'true');
-            }
-        }, 500);
+        // 移除自动启动延迟，用户点击引导按钮才启动
+        // showStep();
 
         const tourBtn = document.createElement('button');
         tourBtn.className = 'btn btn-sm btn-outline-secondary';
