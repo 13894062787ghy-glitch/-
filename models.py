@@ -15,17 +15,19 @@ def get_conn():
 
 
 def init_db():
-    conn = get_conn()
-    cur = conn.cursor()
+    """初始化数据库，包含异常处理"""
+    try:
+        conn = get_conn()
+        cur = conn.cursor()
 
-    # 用户表
-    cur.execute('''CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        username TEXT UNIQUE NOT NULL,
-        password TEXT NOT NULL,
-        personal_salary_no TEXT,
-        user_type TEXT NOT NULL DEFAULT 'employee'
-    )''')
+        # 用户表
+        cur.execute('''CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL,
+            personal_salary_no TEXT,
+            user_type TEXT NOT NULL DEFAULT 'employee'
+        )''')
 
     # 工资信息表
     cur.execute('''CREATE TABLE IF NOT EXISTS salary_info (
@@ -1097,16 +1099,26 @@ def init_db():
     # 插入默认用户（仅当用户表为空时）
     cur.execute("SELECT COUNT(*) FROM users")
     if cur.fetchone()[0] == 0:
+        import os
         from werkzeug.security import generate_password_hash
-        pwd_hash = generate_password_hash('123456')
+        # 从环境变量读取默认密码，默认使用随机密码
+        default_password = os.environ.get('DEFAULT_PASSWORD', os.urandom(8).hex())
+        pwd_hash = generate_password_hash(default_password)
+        print(f"  生成的默认密码: {default_password}")
+        print("  请在首次登录后及时修改密码！")
         cur.execute("INSERT INTO users (username, password, personal_salary_no, user_type) VALUES (?, ?, ?, ?)",
                     ('admin', pwd_hash, 'A001', 'admin'))
         cur.execute("INSERT INTO users (username, password, personal_salary_no, user_type) VALUES (?, ?, ?, ?)",
                     ('emp001', pwd_hash, 'E001', 'employee'))
 
-    conn.commit()
-    conn.close()
-    print("✓ 数据库初始化完成")
+        conn.commit()
+        conn.close()
+        print("✓ 数据库初始化完成")
+    except Exception as e:
+        conn.rollback()
+        conn.close()
+        print(f"✗ 数据库初始化失败: {e}")
+        raise
 
 
 if __name__ == '__main__':

@@ -38,11 +38,17 @@ import security
 from security import (csrf as csrf_protect, login_throttle, LoginLogger, OperationLogger,
                       log_operation, performance_monitor, check_password_strength)
 
+import os
+
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'management-system-secret-key-2025'
+# 从环境变量读取密钥，默认为随机值（首次运行自动生成）
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', os.urandom(32).hex())
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['SESSION_COOKIE_HTTPONLY'] = True
-app.config['SESSION_COOKIE_SECURE'] = False  # 本地开发设为False
+# 生产环境应设置为True
+app.config['SESSION_COOKIE_SECURE'] = os.environ.get('SECURE_COOKIE', 'False').lower() == 'true'
+# 从环境变量读取debug模式，默认关闭
+app.config['DEBUG'] = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
 
 
 def login_required(f):
@@ -3397,9 +3403,9 @@ def data_import_page():
 
 if __name__ == '__main__':
     db_model.init_db()
-    print("============================================")
-    print("智臻管理平台启动中...")
-    print("访问 http://127.0.0.1:5000")
-    print("默认账号: admin / emp001   密码: 123456")
-    print("============================================")
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    print("=" * 50)
+    print("  智臻管理平台启动中...")
+    print("  访问地址: http://127.0.0.1:5000")
+    print("  DEBUG模式:", "开启" if app.config['DEBUG'] else "关闭")
+    print("=" * 50)
+    app.run(debug=app.config['DEBUG'], host='0.0.0.0', port=5000)
