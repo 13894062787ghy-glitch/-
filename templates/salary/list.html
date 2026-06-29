@@ -6,11 +6,11 @@
 {{ render_search(keyword, '搜索工号或姓名...') }}
 <div style="display:flex; gap:10px; margin-bottom:16px;">
     {% if is_admin %}
-    {{ render_add_button(url_for('salary_add'), '+ 添加工资记录') }}
-    <a href="{{ url_for('salary_import') }}" class="btn btn-outline-secondary" style="height:40px; display:flex; align-items:center; gap:6px;">
+    {{ render_add_button(url_for('salary.salary_add'), '+ 添加工资记录') }}
+    <a href="{{ url_for('salary.salary_import') }}" class="btn btn-outline-secondary" style="height:40px; display:flex; align-items:center; gap:6px;">
         📤 导入CSV
     </a>
-    <a href="{{ url_for('salary_export') }}" class="btn btn-outline-secondary" style="height:40px; display:flex; align-items:center; gap:6px;">
+    <a href="{{ url_for('salary.salary_export') }}" class="btn btn-outline-secondary" style="height:40px; display:flex; align-items:center; gap:6px;">
         📥 导出CSV
     </a>
     {% endif %}
@@ -38,8 +38,8 @@
                     <td><strong style="color:#10b981; font-size:15px;">¥{{ '%.2f'|format(s.net_salary) }}</strong></td>
                     <td style="text-align:right; white-space:nowrap;">
                         {% if is_admin %}
-                        {{ render_edit_button(url_for('salary_edit', id=s.id)) }}
-                        {{ render_delete_button(s.id, url_for('salary_delete', id=s.id)) }}
+                        {{ render_edit_button(url_for('salary.salary_edit', id=s.id)) }}
+                        {{ render_delete_button(s.id, url_for('salary.salary_delete', id=s.id)) }}
                         {% else %}
                         <a href="{{ url_for('employee_salary_detail', id=s.id) }}" class="btn btn-outline-primary btn-sm">查看详情</a>
                         {% endif %}

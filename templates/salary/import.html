@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-header">
     <h1 class="page-title">工资数据导入</h1>
-    <div class="page-breadcrumb"><a href="{{ url_for('salary_list') }}">工资管理</a> · 数据导入</div>
+    <div class="page-breadcrumb"><a href="{{ url_for('salary.salary_list') }}">工资管理</a> · 数据导入</div>
 </div>
 
 <div class="card">
@@ -66,7 +66,7 @@ ID,个人工资号,员工姓名,部门编号,部门名称,年份,月份,岗位�
         <h3>📥 下载导入模板</h3>
     </div>
     <div class="card-body">
-        <a href="{{ url_for('salary_export') }}" class="btn btn-outline-secondary" style="padding: 10px 20px;">
+        <a href="{{ url_for('salary.salary_export') }}" class="btn btn-outline-secondary" style="padding: 10px 20px;">
             📥 下载CSV模板（包含现有数据）
         </a>
         <p style="margin-top: 12px; font-size: 13px; color: #64748b;">

@@ -16,6 +16,15 @@ Thumbs.db
 *.bak
 *.tmp
 
+# 运行时数据目录
+uploads/
+backups/
+logs/
+
+# 环境变量
+.env
+.env.*.local
+
 # Build and Release Folders
 bin-debug/
 bin-release/

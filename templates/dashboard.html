@@ -92,25 +92,12 @@
 
 <!-- Charts Row -->
 <div class="charts-row">
-    <div class="chart-card">
+    <div class="chart-card chart-wide">
         <div class="chart-header">
             <h3>工资统计趋势</h3>
-            <div class="chart-tabs">
-                <button class="chart-tab active" onclick="switchChart('salary')">工资</button>
-                <button class="chart-tab" onclick="switchChart('device')">设备</button>
-            </div>
+            <button class="chart-tab active" onclick="DashboardCharts.refresh()">🔄 刷新</button>
         </div>
-        <div class="chart-container">
-            <canvas id="mainChart"></canvas>
-        </div>
-    </div>
-    <div class="chart-card">
-        <div class="chart-header">
-            <h3>库存状态分布</h3>
-        </div>
-        <div class="chart-container">
-            <canvas id="pieChart"></canvas>
-        </div>
+        <div id="chart-salary-trend" class="chart-container-echarts"></div>
     </div>
 </div>
 
@@ -120,17 +107,23 @@
         <div class="chart-header">
             <h3>部门工资分布</h3>
         </div>
-        <div class="chart-container">
-            <canvas id="barChart"></canvas>
-        </div>
+        <div id="chart-dept-salary" class="chart-container-echarts"></div>
     </div>
     <div class="chart-card">
         <div class="chart-header">
             <h3>考勤状态统计</h3>
         </div>
-        <div class="chart-container">
-            <canvas id="attendanceChart"></canvas>
+        <div id="chart-attendance" class="chart-container-echarts"></div>
+    </div>
+</div>
+
+<!-- Third Charts Row -->
+<div class="charts-row">
+    <div class="chart-card">
+        <div class="chart-header">
+            <h3>库存状态分布</h3>
         </div>
+        <div id="chart-stock" class="chart-container-echarts"></div>
     </div>
 </div>
 
@@ -160,7 +153,7 @@
                 <span class="stat-label">工资核算</span>
             </div>
         </div>
-        <a href="{{ url_for('salary_list') }}" class="card-link">进入管理 →</a>
+        <a href="{{ url_for('salary.salary_list') }}" class="card-link">进入管理 →</a>
         <div class="card-glow"></div>
     </div>
 
@@ -705,6 +698,14 @@
         transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
+    .chart-card.chart-wide {
+        grid-column: span 2;
+    }
+
+    @media (max-width: 900px) {
+        .chart-card.chart-wide { grid-column: span 1; }
+    }
+
     .chart-card:hover {
         box-shadow: var(--shadow-lg);
         transform: translateY(-2px);
@@ -780,6 +781,12 @@
     .chart-container {
         height: 280px;
         position: relative;
+    }
+
+    .chart-container-echarts {
+        height: 320px;
+        position: relative;
+        width: 100%;
     }
 
     /* ===== Info Section ===== */
@@ -959,221 +966,13 @@
     }
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    // Set current date
     const now = new Date();
     const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
     document.getElementById('current-date').textContent = now.toLocaleDateString('zh-CN', options);
-
-    // Salary data from backend
-    const salaryLabels = [
-        {% for row in salary_data %}'{{ row.salary_year }}/{{ '%02d'|format(row.salary_month) }}'{% if not loop.last %},{% endif %}
-        {% else %}'无数据'{% endfor %}
-    ];
-    
-    const salaryValues = [
-        {% for row in salary_data %}{{ row.total|int }}{% if not loop.last %},{% endif %}
-        {% else %}0{% endfor %}
-    ];
-
-    // Stock status data
-    const stockLabels = [
-        {% for row in stock_status %}'{{ row.device_status }}'{% if not loop.last %},{% endif %}
-        {% else %}'无数据'{% endfor %}
-    ];
-    
-    const stockValues = [
-        {% for row in stock_status %}{{ row.count }}{% if not loop.last %},{% endif %}
-        {% else %}0{% endfor %}
-    ];
-
-    const stockColors = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#6366f1'];
-
-    // Department salary data
-    const deptLabels = [
-        {% for row in department_salary %}'{{ row.department_name }}'{% if not loop.last %},{% endif %}
-        {% else %}'无数据'{% endfor %}
-    ];
-    
-    const deptValues = [
-        {% for row in department_salary %}{{ row.total|int }}{% if not loop.last %},{% endif %}
-        {% else %}0{% endfor %}
-    ];
-
-    // Attendance stats data
-    const attendanceLabels = [
-        {% for row in attendance_stats %}'{{ row.status }}'{% if not loop.last %},{% endif %}
-        {% else %}'无数据'{% endfor %}
-    ];
-    
-    const attendanceValues = [
-        {% for row in attendance_stats %}{{ row.count }}{% if not loop.last %},{% endif %}
-        {% else %}0{% endfor %}
-    ];
-
-    const attendanceColors = ['#10b981', '#f59e0b', '#f59e0b', '#ef4444', '#6366f1'];
-
-    // Main Chart
-    const mainCtx = document.getElementById('mainChart').getContext('2d');
-    const mainChart = new Chart(mainCtx, {
-        type: 'line',
-        data: {
-            labels: salaryLabels.reverse(),
-            datasets: [{
-                label: '实发工资总额',
-                data: salaryValues.reverse(),
-                borderColor: '#10b981',
-                backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                fill: true,
-                tension: 0.4,
-                pointBackgroundColor: '#10b981',
-                pointBorderColor: '#fff',
-                pointBorderWidth: 2,
-                pointRadius: 6,
-                pointHoverRadius: 8,
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return '¥' + value.toLocaleString();
-                        },
-                        font: { size: 11 },
-                        color: '#64748b'
-                    },
-                    grid: { color: '#f1f5f9' }
-                },
-                x: {
-                    ticks: { font: { size: 11 }, color: '#64748b' },
-                    grid: { display: false }
-                }
-            }
-        }
-    });
-
-    // Pie Chart
-    const pieCtx = document.getElementById('pieChart').getContext('2d');
-    const pieChart = new Chart(pieCtx, {
-        type: 'doughnut',
-        data: {
-            labels: stockLabels,
-            datasets: [{
-                data: stockValues,
-                backgroundColor: stockColors,
-                borderWidth: 0,
-                hoverOffset: 8
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'right',
-                    labels: {
-                        padding: 16,
-                        usePointStyle: true,
-                        pointStyle: 'circle',
-                        font: { size: 12 },
-                        color: '#475569'
-                    }
-                }
-            },
-            cutout: '60%'
-        }
-    });
-
-    // Bar Chart - Department Salary
-    const barCtx = document.getElementById('barChart').getContext('2d');
-    const barChart = new Chart(barCtx, {
-        type: 'bar',
-        data: {
-            labels: deptLabels,
-            datasets: [{
-                label: '工资总额',
-                data: deptValues,
-                backgroundColor: [
-                    'rgba(16, 185, 129, 0.8)',
-                    'rgba(59, 130, 246, 0.8)',
-                    'rgba(245, 158, 11, 0.8)',
-                    'rgba(139, 92, 246, 0.8)',
-                    'rgba(236, 72, 153, 0.8)',
-                    'rgba(14, 165, 233, 0.8)'
-                ],
-                borderRadius: 8,
-                borderSkipped: false
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return '¥' + (value / 10000).toFixed(1) + '万';
-                        },
-                        font: { size: 11 },
-                        color: '#64748b'
-                    },
-                    grid: { color: '#f1f5f9' }
-                },
-                x: {
-                    ticks: { font: { size: 11 }, color: '#64748b' },
-                    grid: { display: false }
-                }
-            }
-        }
-    });
-
-    // Attendance Chart
-    const attendanceCtx = document.getElementById('attendanceChart').getContext('2d');
-    const attendanceChart = new Chart(attendanceCtx, {
-        type: 'doughnut',
-        data: {
-            labels: attendanceLabels,
-            datasets: [{
-                data: attendanceValues,
-                backgroundColor: attendanceColors,
-                borderWidth: 0,
-                hoverOffset: 8
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'right',
-                    labels: {
-                        padding: 16,
-                        usePointStyle: true,
-                        pointStyle: 'circle',
-                        font: { size: 12 },
-                        color: '#475569'
-                    }
-                }
-            },
-            cutout: '60%'
-        }
-    });
-
-    function switchChart(type) {
-        document.querySelectorAll('.chart-tab').forEach(tab => tab.classList.remove('active'));
-        event.target.classList.add('active');
-    }
 </script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='dist/echarts-dashboard.js') }}" defer></script>
 {% endblock %}

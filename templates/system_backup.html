@@ -1,0 +1,280 @@
+{% extends 'layout.html' %}
+{% block title %}备份管理{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">系统备份与恢复</h1>
+    <div class="page-breadcrumb">系统管理 · 数据备份</div>
+</div>
+
+<div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#dbeafe; color:#3b82f6;">💾</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ backups|length }}</div>
+            <div class="stat-label">备份总数</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#d1fae5; color:#059669;">✅</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ jobs|length }}</div>
+            <div class="stat-label">定时任务</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#fef3c7; color:#d97706;">⏰</div>
+        <div class="stat-info">
+            <div class="stat-value">每日</div>
+            <div class="stat-label">自动备份</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#ede9fe; color:#7c3aed;">📅</div>
+        <div class="stat-info">
+            <div class="stat-value">30天</div>
+            <div class="stat-label">保留周期</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span class="card-icon" style="background:linear-gradient(135deg,#667eea,#764ba2);">⚡</span>
+            快速操作
+        </h3>
+    </div>
+    <div class="card-body">
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="createBackup()" style="background:linear-gradient(135deg,#667eea,#764ba2); border:none;">
+                🆕 立即备份
+            </button>
+            <button class="btn btn-secondary" onclick="refreshList()">
+                🔄 刷新列表
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span class="card-icon" style="background:linear-gradient(135deg,#f093fb,#f5576c);">📋</span>
+            备份列表
+        </h3>
+    </div>
+    <div class="card-body">
+        {% if backups %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>文件名</th>
+                    <th>类型</th>
+                    <th>大小</th>
+                    <th>创建时间</th>
+                    <th style="width:200px;">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bk in backups %}
+                <tr>
+                    <td><code style="background:#f3f4f6; padding:2px 6px; border-radius:4px; font-size:0.85em;">{{ bk.filename }}</code></td>
+                    <td>
+                        {% if bk.type == 'mysql' %}
+                        <span class="badge" style="background:#dbeafe; color:#1e40af;">MySQL</span>
+                        {% else %}
+                        <span class="badge" style="background:#d1fae5; color:#065f46;">SQLite</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ bk.size_human }}</td>
+                    <td>{{ bk.created_at }}</td>
+                    <td>
+                        <button class="btn btn-sm" onclick="restoreBackup('{{ bk.filename }}')" style="background:#d1fae5; color:#065f46; border:none;">恢复</button>
+                        <a href="/api/backup/download/{{ bk.filename }}" class="btn btn-sm" style="background:#dbeafe; color:#1e40af; text-decoration:none;">下载</a>
+                        <button class="btn btn-sm" onclick="deleteBackup('{{ bk.filename }}')" style="background:#fee2e2; color:#991b1b; border:none;">删除</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="text-align:center; padding:40px 20px; color:#9ca3af;">
+            <div style="font-size:48px; margin-bottom:12px;">📂</div>
+            <p>暂无备份，点击上方"立即备份"创建第一个备份</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span class="card-icon" style="background:linear-gradient(135deg,#4facfe,#00f2fe);">⏰</span>
+            定时任务
+        </h3>
+    </div>
+    <div class="card-body">
+        {% if jobs %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>任务名称</th>
+                    <th>触发器</th>
+                    <th>下次执行</th>
+                    <th>状态</th>
+                    <th style="width:100px;">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                <tr>
+                    <td>{{ job.name }}</td>
+                    <td><code style="background:#f3f4f6; padding:2px 6px; border-radius:4px; font-size:0.85em;">{{ job.id }}</code></td>
+                    <td>{{ job.next_run }}</td>
+                    <td>
+                        <span class="badge" style="background:#d1fae5; color:#065f46;">运行中</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm" onclick="runJob('{{ job.id }}')" style="background:#fef3c7; color:#92400e; border:none;">立即执行</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="text-align:center; padding:40px 20px; color:#9ca3af;">
+            <div style="font-size:48px; margin-bottom:12px;">⏰</div>
+            <p>定时任务未启用（请安装 APScheduler）</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function createBackup() {
+    const label = prompt('备份标签（可选，留空使用默认）：', '');
+    if (label === null) return;
+    
+    const form = new FormData();
+    form.append('label', label || '');
+    form.append('csrf_token', '{{ csrf_token() }}');
+    
+    showLoading('正在创建备份...');
+    
+    fetch('/api/backup/create', {
+        method: 'POST',
+        body: form
+    }).then(r => r.json()).then(data => {
+        hideLoading();
+        if (data.success) {
+            showToast('备份创建成功！', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showToast(data.message || '创建失败', 'error');
+        }
+    }).catch(() => {
+        hideLoading();
+        showToast('网络错误', 'error');
+    });
+}
+
+function restoreBackup(filename) {
+    if (!confirm(`确定要恢复备份 ${filename} 吗？\n\n注意：恢复前会自动备份当前数据，但仍建议谨慎操作。`)) {
+        return;
+    }
+    
+    const form = new FormData();
+    form.append('filename', filename);
+    form.append('csrf_token', '{{ csrf_token() }}');
+    
+    showLoading('正在恢复备份...');
+    
+    fetch('/api/backup/restore', {
+        method: 'POST',
+        body: form
+    }).then(r => r.json()).then(data => {
+        hideLoading();
+        if (data.success) {
+            showToast('备份恢复成功！正在刷新...', 'success');
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            showToast(data.message || '恢复失败', 'error');
+        }
+    }).catch(() => {
+        hideLoading();
+        showToast('网络错误', 'error');
+    });
+}
+
+function deleteBackup(filename) {
+    if (!confirm(`确定要删除备份 ${filename} 吗？此操作不可恢复。`)) {
+        return;
+    }
+    
+    const form = new FormData();
+    form.append('filename', filename);
+    form.append('csrf_token', '{{ csrf_token() }}');
+    
+    fetch('/api/backup/delete', {
+        method: 'POST',
+        body: form
+    }).then(r => r.json()).then(data => {
+        if (data.success) {
+            showToast('备份已删除', 'success');
+            setTimeout(() => location.reload(), 800);
+        } else {
+            showToast(data.message || '删除失败', 'error');
+        }
+    }).catch(() => {
+        showToast('网络错误', 'error');
+    });
+}
+
+function runJob(jobId) {
+    if (!confirm('确定要立即执行此任务吗？')) {
+        return;
+    }
+    
+    const form = new FormData();
+    form.append('job_id', jobId);
+    form.append('csrf_token', '{{ csrf_token() }}');
+    
+    fetch('/api/scheduler/run', {
+        method: 'POST',
+        body: form
+    }).then(r => r.json()).then(data => {
+        if (data.success) {
+            showToast('任务执行完成', 'success');
+        } else {
+            showToast(data.message || '执行失败', 'error');
+        }
+    }).catch(() => {
+        showToast('网络错误', 'error');
+    });
+}
+
+function refreshList() {
+    location.reload();
+}
+
+function showLoading(text) {
+    const overlay = document.createElement('div');
+    overlay.id = 'loading-overlay';
+    overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;';
+    overlay.innerHTML = `<div style="background:white;padding:24px 32px;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.3);"><div style="text-align:center;"><div style="width:40px;height:40px;border:4px solid #e5e7eb;border-top-color:#667eea;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 12px;"></div><div style="color:#374151;">${text}</div></div></div>`;
+    document.body.appendChild(overlay);
+}
+
+function hideLoading() {
+    const overlay = document.getElementById('loading-overlay');
+    if (overlay) overlay.remove();
+}
+
+const style = document.createElement('style');
+style.textContent = `
+@keyframes spin { to { transform: rotate(360deg); } }
+.badge { display:inline-block; padding:2px 10px; border-radius:12px; font-size:0.8em; font-weight:500; }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

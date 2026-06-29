@@ -5,10 +5,11 @@
 import os
 import socket
 import csv
+import json
 from datetime import datetime
 from io import StringIO
 from functools import wraps
-from flask import Flask, render_template, request, redirect, url_for, session, flash, Response
+from flask import Flask, render_template, request, redirect, url_for, session, flash, Response, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
 
 # 修复 Windows 主机名含非 ASCII 字符导致的 UnicodeDecodeError
@@ -37,8 +38,16 @@ import extension_module
 import security
 from security import (csrf as csrf_protect, login_throttle, LoginLogger, OperationLogger,
                       log_operation, performance_monitor, check_password_strength)
-
-import os
+# 导入缓存模块
+import cache
+from cache import cache_get, cache_set, cache_delete, cache_delete_pattern
+# 导入审计模块
+import audit
+from audit import AuditLog
+# 导入备份模块
+import backup
+# 导入导入校验模块
+from import_validator import validate_import
 
 app = Flask(__name__)
 # 从环境变量读取密钥，默认为随机值（首次运行自动生成）
@@ -49,8 +58,129 @@ app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SECURE'] = os.environ.get('SECURE_COOKIE', 'False').lower() == 'true'
 # 从环境变量读取debug模式，默认关闭
 app.config['DEBUG'] = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
+app.config['TEMPLATES_AUTO_RELOAD'] = True
 # 会话超时时间（秒），默认30分钟
 app.config['SESSION_TIMEOUT'] = int(os.environ.get('SESSION_TIMEOUT', 1800))
+# 静态资源缓存配置
+app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 3600  # 静态文件默认缓存1小时
+
+
+# ================ API 频率限制和 IP 黑名单 ================
+try:
+    from flask_limiter import Limiter
+    from flask_limiter.util import get_remote_address
+
+    _storage_uri = cache._get_redis().__class__.__name__ if cache.is_redis_available() else "memory://"
+
+    limiter = Limiter(
+        app=app,
+        key_func=get_remote_address,
+        storage_uri="memory://",
+        default_limits=["200 per minute"],
+        strategy="fixed-window",
+    )
+    HAS_LIMITER = True
+except ImportError:
+    HAS_LIMITER = False
+    limiter = None
+
+
+_ip_blacklist = set()
+_brute_force_counter = {}
+
+
+def is_ip_blacklisted(ip):
+    """检查 IP 是否在黑名单"""
+    if cache.is_redis_available():
+        r = cache._get_redis()
+        if r:
+            return r.sismember('ip_blacklist', ip)
+    return ip in _ip_blacklist
+
+
+def add_ip_to_blacklist(ip, reason, duration=3600):
+    """添加 IP 到黑名单"""
+    if cache.is_redis_available():
+        r = cache._get_redis()
+        if r:
+            r.sadd('ip_blacklist', ip)
+            r.setex(f'blacklist_reason:{ip}', duration,
+                    json.dumps({'reason': reason, 'time': datetime.now().isoformat()}))
+    else:
+        _ip_blacklist.add(ip)
+
+    AuditLog.ip_blocked(ip, reason, duration)
+
+
+def remove_ip_from_blacklist(ip):
+    """从黑名单移除 IP"""
+    if cache.is_redis_available():
+        r = cache._get_redis()
+        if r:
+            r.srem('ip_blacklist', ip)
+            r.delete(f'blacklist_reason:{ip}')
+    else:
+        _ip_blacklist.discard(ip)
+
+
+@app.before_request
+def check_ip_blacklist():
+    """检查 IP 黑名单"""
+    ip = request.remote_addr or '0.0.0.0'
+    if is_ip_blacklisted(ip):
+        AuditLog.security(
+            'permission_denied', ip,
+            details={'reason': 'IP in blacklist'}
+        )
+        from flask import abort
+        abort(403, "您的 IP 已被封禁，请联系管理员")
+
+
+def record_login_failure(ip, username):
+    """记录登录失败，触发暴力破解检测"""
+    key = f"login_fail:{ip}"
+    fail_count = 0
+
+    if cache.is_redis_available():
+        r = cache._get_redis()
+        if r:
+            fail_count = r.incr(key)
+            r.expire(key, 300)
+    else:
+        if key not in _brute_force_counter:
+            _brute_force_counter[key] = {'count': 0, 'time': datetime.now()}
+        _brute_force_counter[key]['count'] += 1
+        fail_count = _brute_force_counter[key]['count']
+
+    if fail_count >= 5:
+        add_ip_to_blacklist(ip, "暴力破解登录", duration=3600)
+        AuditLog.brute_force_detected(ip, username, fail_count)
+        return True
+    return False
+
+
+def clear_login_failures(ip):
+    """清除登录失败记录"""
+    key = f"login_fail:{ip}"
+    if cache.is_redis_available():
+        r = cache._get_redis()
+        if r:
+            r.delete(key)
+    else:
+        _brute_force_counter.pop(key, None)
+
+
+@app.after_request
+def add_cache_headers(response):
+    """为静态资源添加缓存头"""
+    if request.path.startswith('/static/'):
+        if request.path.endswith(('.css', '.js')):
+            response.headers['Cache-Control'] = 'public, max-age=86400'  # 24小时
+        elif request.path.endswith(('.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico')):
+            response.headers['Cache-Control'] = 'public, max-age=604800'  # 7天
+        else:
+            response.headers['Cache-Control'] = 'public, max-age=3600'  # 1小时
+    return response
 
 
 def login_required(f):
@@ -58,7 +188,7 @@ def login_required(f):
     def wrap(*args, **kwargs):
         if 'user_id' not in session:
             flash('请先登录', 'warning')
-            return redirect(url_for('login'))
+            return redirect(url_for('auth.login'))
         return f(*args, **kwargs)
     return wrap
 
@@ -66,12 +196,14 @@ def login_required(f):
 def current_user():
     if 'user_id' not in session:
         return None
-    conn = db_model.get_conn()
-    try:
-        u = conn.execute('SELECT * FROM users WHERE id=?', (session['user_id'],)).fetchone()
-    finally:
-        conn.close()
-    return u
+    # 使用 Flask g 缓存，避免同一请求中重复查询数据库
+    if 'current_user' not in g:
+        conn = db_model.get_conn()
+        try:
+            g.current_user = conn.execute('SELECT * FROM users WHERE id=?', (session['user_id'],)).fetchone()
+        finally:
+            conn.close()
+    return g.current_user
 
 
 def check_resource_owner(table, record_id, user):
@@ -98,6 +230,10 @@ def check_resource_owner(table, record_id, user):
         if not field:
             return True  # 未知表，默认允许
 
+        # 防御性校验：表名必须在预定义白名单中
+        if table not in owner_fields:
+            return False
+
         # 查询资源
         record = conn.execute(f'SELECT {field} FROM {table} WHERE id=?', (record_id,)).fetchone()
         if not record:
@@ -119,7 +255,7 @@ def admin_required(f):
     def wrap(*args, **kwargs):
         if 'user_id' not in session:
             flash('请先登录', 'warning')
-            return redirect(url_for('login'))
+            return redirect(url_for('auth.login'))
         user = current_user()
         if not user or user['user_type'] != 'admin':
             flash('权限不足，只有管理员可以访问', 'danger')
@@ -285,6 +421,14 @@ def make_pagination(total, page, per_page, endpoint, **kwargs):
 # 初始化综合扩展功能路由
 extension_module.init_extension_routes(app, login_required, admin_required, current_user, get_form)
 
+# 注册蓝图模块
+from blueprints.auth import auth_bp
+from blueprints.admin_bp import admin_bp
+
+app.register_blueprint(auth_bp)
+app.register_blueprint(admin_bp)
+# salary 蓝图待 salary_expansion 解耦后迁移
+
 # 注册工作流引擎蓝图
 from workflow import bp as workflow_bp
 app.register_blueprint(workflow_bp)
@@ -304,54 +448,7 @@ app_enhanced.setup_enhanced_app(app)
 app_enhanced.register_enhanced_routes(app, login_required, admin_required, current_user, is_admin)
 
 
-# ================ 认证路由 ================
-@app.route('/login', methods=['GET', 'POST'])
-def login():
-    if request.method == 'POST':
-        username = request.form.get('username', '').strip()
-        password = request.form.get('password', '').strip()
-        ip = request.remote_addr or '0.0.0.0'
-
-        # 检查是否被锁定
-        is_locked, remaining = security.login_throttle.is_locked(username, ip)
-        if is_locked:
-            LoginLogger.log(username, 'locked', ip=ip, reason=f'账户已锁定，剩余{remaining}秒')
-            flash(f'登录失败次数过多，账户已锁定，请在 {remaining // 60} 分 {remaining % 60} 秒后重试', 'danger')
-            return render_template('login.html')
-
-        conn = db_model.get_conn()
-        user = conn.execute("SELECT * FROM users WHERE username=?", (username,)).fetchone()
-        conn.close()
-
-        if user and check_password_hash(user['password'], password):
-            session['user_id'] = user['id']
-            session['username'] = user['username']
-            session['user_type'] = user['user_type']
-            session['login_time'] = datetime.now().isoformat()  # 记录登录时间，用于会话超时
-            security.login_throttle.record_success(username, ip)
-            LoginLogger.log(username, 'success', ip=ip)
-            OperationLogger.log(user['id'], username, 'login', 'auth', status='success', ip=ip)
-            flash('欢迎回来，' + user['username'], 'success')
-            return redirect(url_for('dashboard'))
-        else:
-            remaining_attempts = security.login_throttle.record_failure(username, ip)
-            LoginLogger.log(username, 'failed', ip=ip, reason='用户名或密码错误')
-            if remaining_attempts > 0 and remaining_attempts <= 3:
-                flash(f'用户名或密码错误，还可尝试 {remaining_attempts} 次', 'danger')
-            elif remaining_attempts <= 0:
-                flash('登录失败次数过多，账户已锁定15分钟', 'danger')
-            else:
-                flash('用户名或密码错误', 'danger')
-            return render_template('login.html')
-
-    return render_template('login.html')
-
-
-@app.route('/logout')
-def logout():
-    session.clear()
-    flash('已退出登录。', 'info')
-    return redirect(url_for('login'))
+# ================ 认证路由已迁移至 blueprints/auth.py ================
 
 
 # ================ 会话超时检查 ================
@@ -373,7 +470,7 @@ def check_session_timeout():
     if 'login_time' not in session:
         session.clear()
         flash('会话已过期，请重新登录', 'warning')
-        return redirect(url_for('login'))
+        return redirect(url_for('auth.login'))
     
     # 检查是否超时
     try:
@@ -383,14 +480,14 @@ def check_session_timeout():
         if elapsed > timeout:
             session.clear()
             flash(f'会话已超时（{timeout // 60}分钟无操作），请重新登录', 'warning')
-            return redirect(url_for('login'))
+            return redirect(url_for('auth.login'))
         # 更新最后活跃时间（可选，延长会话）
         session['last_active'] = datetime.now().isoformat()
     except (ValueError, TypeError):
         # 无效的时间格式，清除会话
         session.clear()
         flash('会话已过期，请重新登录', 'warning')
-        return redirect(url_for('login'))
+        return redirect(url_for('auth.login'))
 
 
 @app.context_processor
@@ -402,13 +499,22 @@ def inject_user():
     }
 
 
-@app.route('/')
-@login_required
-def dashboard():
-    user = current_user()
-    
-    if user['user_type'] == 'admin':
-        conn = db_model.get_conn()
+def _get_admin_dashboard_data():
+    """获取管理员仪表盘数据（带缓存）"""
+    cache_key = 'dashboard:admin'
+    cached_data = cache_get(cache_key)
+    if cached_data is not None:
+        return (
+            cached_data['stats'],
+            [dict(r) for r in cached_data['salary_data']],
+            [dict(r) for r in cached_data['stock_status']],
+            [dict(r) for r in cached_data['department_salary']],
+            [dict(r) for r in cached_data['attendance_stats']],
+            cached_data['pending_stats'],
+        )
+
+    conn = db_model.get_conn()
+    try:
         stats = {
             'salary_count': conn.execute('SELECT COUNT(*) FROM salary_info').fetchone()[0],
             'device_count': conn.execute('SELECT COUNT(*) FROM device_info').fetchone()[0],
@@ -428,78 +534,145 @@ def dashboard():
                 WHERE attendance_date >= date('now', '-30 days')
             ''').fetchone()[0] or 0,
         }
-        
-        salary_data = conn.execute('''
+
+        salary_data = [dict(r) for r in conn.execute('''
             SELECT salary_year, salary_month, SUM(net_salary) as total 
             FROM salary_info 
             GROUP BY salary_year, salary_month 
             ORDER BY salary_year DESC, salary_month DESC 
             LIMIT 12
-        ''').fetchall()
-        
-        stock_status = conn.execute('''
+        ''').fetchall()]
+
+        stock_status = [dict(r) for r in conn.execute('''
             SELECT device_status, COUNT(*) as count 
             FROM device_stock 
             GROUP BY device_status
-        ''').fetchall()
-        
-        department_salary = conn.execute('''
+        ''').fetchall()]
+
+        department_salary = [dict(r) for r in conn.execute('''
             SELECT department_name, SUM(net_salary) as total 
             FROM salary_info 
             GROUP BY department_name 
             ORDER BY total DESC
             LIMIT 6
-        ''').fetchall()
-        
-        attendance_stats = conn.execute('''
+        ''').fetchall()]
+
+        attendance_stats = [dict(r) for r in conn.execute('''
             SELECT status, COUNT(*) as count 
             FROM attendance 
             WHERE attendance_date >= date('now', '-30 days')
             GROUP BY status
-        ''').fetchall()
-        
+        ''').fetchall()]
+
         pending_stats = {
             'leave': stats['pending_leave'],
             'reimbursement': stats['pending_reimbursement'],
         }
-        
+
+        cache_data = {
+            'stats': stats,
+            'salary_data': salary_data,
+            'stock_status': stock_status,
+            'department_salary': department_salary,
+            'attendance_stats': attendance_stats,
+            'pending_stats': pending_stats,
+        }
+        cache_set(cache_key, cache_data, ttl=300)
+
+        return stats, salary_data, stock_status, department_salary, attendance_stats, pending_stats
+    finally:
         conn.close()
-        
+
+
+def _get_employee_dashboard_data(username):
+    """获取员工仪表盘数据（带缓存）"""
+    cache_key = f'dashboard:employee:{username}'
+    cached_data = cache_get(cache_key)
+    if cached_data is not None:
+        return (
+            dict(cached_data['emp']) if cached_data['emp'] else None,
+            cached_data['my_salary_count'],
+            cached_data['my_attendance_count'],
+            cached_data['my_leave_count'],
+            cached_data['my_performance_count'],
+            dict(cached_data['latest_salary']) if cached_data['latest_salary'] else None,
+            [dict(r) for r in cached_data['recent_attendance']],
+            [dict(r) for r in cached_data['my_leaves']],
+            cached_data['attendance_normal'],
+            cached_data['attendance_abnormal'],
+        )
+
+    conn = db_model.get_conn()
+    try:
+        emp = conn.execute('SELECT * FROM employees WHERE employee_no=?', (username,)).fetchone()
+        emp_dict = dict(emp) if emp else None
+
+        my_salary_count = conn.execute('SELECT COUNT(*) FROM salary_info WHERE personal_salary_no LIKE ?', ('%' + username + '%',)).fetchone()[0]
+        my_attendance_count = conn.execute('SELECT COUNT(*) FROM attendance WHERE employee_no=?', (username,)).fetchone()[0]
+        my_leave_count = conn.execute('SELECT COUNT(*) FROM leave_requests WHERE employee_no=?', (username,)).fetchone()[0]
+        my_performance_count = conn.execute('SELECT COUNT(*) FROM performance_objectives WHERE employee_no=?', (username,)).fetchone()[0]
+
+        latest_salary = conn.execute('''
+            SELECT * FROM salary_info WHERE personal_salary_no LIKE ? 
+            ORDER BY salary_year DESC, salary_month DESC LIMIT 1
+        ''', ('%' + username + '%',)).fetchone()
+        latest_salary_dict = dict(latest_salary) if latest_salary else None
+
+        recent_attendance = [dict(r) for r in conn.execute('''
+            SELECT * FROM attendance WHERE employee_no=? 
+            ORDER BY attendance_date DESC LIMIT 10
+        ''', (username,)).fetchall()]
+
+        my_leaves = [dict(r) for r in conn.execute('''
+            SELECT * FROM leave_requests WHERE employee_no=? 
+            ORDER BY created_at DESC LIMIT 5
+        ''', (username,)).fetchall()]
+
+        attendance_normal = conn.execute('''
+            SELECT COUNT(*) FROM attendance WHERE employee_no=? AND status='正常'
+        ''', (username,)).fetchone()[0]
+        attendance_abnormal = my_attendance_count - attendance_normal
+
+        cache_data = {
+            'emp': emp_dict,
+            'my_salary_count': my_salary_count,
+            'my_attendance_count': my_attendance_count,
+            'my_leave_count': my_leave_count,
+            'my_performance_count': my_performance_count,
+            'latest_salary': latest_salary_dict,
+            'recent_attendance': recent_attendance,
+            'my_leaves': my_leaves,
+            'attendance_normal': attendance_normal,
+            'attendance_abnormal': attendance_abnormal,
+        }
+        cache_set(cache_key, cache_data, ttl=180)
+
+        return emp_dict, my_salary_count, my_attendance_count, my_leave_count, my_performance_count, latest_salary_dict, recent_attendance, my_leaves, attendance_normal, attendance_abnormal
+    finally:
+        conn.close()
+
+
+def invalidate_dashboard_cache(username=None):
+    """清除仪表盘缓存"""
+    cache_delete('dashboard:admin')
+    if username:
+        cache_delete(f'dashboard:employee:{username}')
+    else:
+        cache_delete_pattern('dashboard:employee:*')
+
+
+@app.route('/')
+@login_required
+def dashboard():
+    user = current_user()
+    
+    if user['user_type'] == 'admin':
+        stats, salary_data, stock_status, department_salary, attendance_stats, pending_stats = _get_admin_dashboard_data()
         return render_template('dashboard.html', stats=stats, salary_data=salary_data, 
                                stock_status=stock_status, department_salary=department_salary,
                                attendance_stats=attendance_stats, pending_stats=pending_stats)
     else:
-        conn = db_model.get_conn()
-        emp = conn.execute('SELECT * FROM employees WHERE employee_no=?', (user['username'],)).fetchone()
-        
-        my_salary_count = conn.execute('SELECT COUNT(*) FROM salary_info WHERE personal_salary_no LIKE ?', ('%' + user['username'] + '%',)).fetchone()[0]
-        my_attendance_count = conn.execute('SELECT COUNT(*) FROM attendance WHERE employee_no=?', (user['username'],)).fetchone()[0]
-        my_leave_count = conn.execute('SELECT COUNT(*) FROM leave_requests WHERE employee_no=?', (user['username'],)).fetchone()[0]
-        my_performance_count = conn.execute('SELECT COUNT(*) FROM performance_objectives WHERE employee_no=?', (user['username'],)).fetchone()[0]
-        
-        latest_salary = conn.execute('''
-            SELECT * FROM salary_info WHERE personal_salary_no LIKE ? 
-            ORDER BY salary_year DESC, salary_month DESC LIMIT 1
-        ''', ('%' + user['username'] + '%',)).fetchone()
-        
-        recent_attendance = conn.execute('''
-            SELECT * FROM attendance WHERE employee_no=? 
-            ORDER BY attendance_date DESC LIMIT 10
-        ''', (user['username'],)).fetchall()
-        
-        my_leaves = conn.execute('''
-            SELECT * FROM leave_requests WHERE employee_no=? 
-            ORDER BY created_at DESC LIMIT 5
-        ''', (user['username'],)).fetchall()
-        
-        # 考勤统计
-        attendance_normal = conn.execute('''
-            SELECT COUNT(*) FROM attendance WHERE employee_no=? AND status='正常'
-        ''', (user['username'],)).fetchone()[0]
-        attendance_abnormal = my_attendance_count - attendance_normal
-        
-        conn.close()
-        
+        emp, my_salary_count, my_attendance_count, my_leave_count, my_performance_count, latest_salary, recent_attendance, my_leaves, attendance_normal, attendance_abnormal = _get_employee_dashboard_data(user['username'])
         return render_template('employee_dashboard.html', 
                                emp=emp,
                                my_salary_count=my_salary_count,
@@ -511,6 +684,88 @@ def dashboard():
                                my_leaves=my_leaves,
                                attendance_normal=attendance_normal,
                                attendance_abnormal=attendance_abnormal)
+
+
+@app.route('/api/dashboard/stats')
+@login_required
+def api_dashboard_stats():
+    """仪表盘数据 API（ECharts 用）"""
+    user = current_user()
+    
+    if user['user_type'] != 'admin':
+        return jsonify({'error': '无权限访问'}), 403
+    
+    cache_key = 'dashboard:api:stats'
+    cached_data = cache_get(cache_key)
+    if cached_data is not None:
+        return jsonify(cached_data)
+    
+    conn = db_model.get_conn()
+    try:
+        salary_trend_data = conn.execute('''
+            SELECT salary_year, salary_month, 
+                   SUM(net_salary) as net_salary, 
+                   SUM(total_salary) as base_salary
+            FROM salary_info
+            GROUP BY salary_year, salary_month
+            ORDER BY salary_year DESC, salary_month DESC
+            LIMIT 12
+        ''').fetchall()
+        
+        salary_trend = {
+            'months': [],
+            'net_salary': [],
+            'base_salary': []
+        }
+        for row in reversed(salary_trend_data):
+            salary_trend['months'].append(f"{row['salary_year']}-{int(row['salary_month']):02d}")
+            salary_trend['net_salary'].append(float(row['net_salary'] or 0))
+            salary_trend['base_salary'].append(float(row['base_salary'] or 0))
+        
+        dept_data = conn.execute('''
+            SELECT department_name, SUM(net_salary) as total
+            FROM salary_info
+            GROUP BY department_name
+            ORDER BY total DESC
+            LIMIT 10
+        ''').fetchall()
+        
+        dept_salary = [{'name': r['department_name'] or '未知', 'value': float(r['total'] or 0)} 
+                       for r in dept_data]
+        
+        attendance_data = conn.execute('''
+            SELECT status, COUNT(*) as count
+            FROM attendance
+            WHERE attendance_date >= date('now', '-30 days')
+            GROUP BY status
+        ''').fetchall()
+        
+        attendance = {
+            'labels': [r['status'] or '未知' for r in attendance_data],
+            'values': [r['count'] for r in attendance_data]
+        }
+        
+        stock_data = conn.execute('''
+            SELECT device_status, COUNT(*) as count
+            FROM device_stock
+            GROUP BY device_status
+        ''').fetchall()
+        
+        stock = [{'name': r['device_status'] or '未知', 'value': r['count']} 
+                 for r in stock_data]
+        
+        result = {
+            'salary_trend': salary_trend,
+            'dept_salary': dept_salary,
+            'attendance': attendance,
+            'stock': stock
+        }
+        
+        cache_set(cache_key, result, ttl=300)
+        
+        return jsonify(result)
+    finally:
+        conn.close()
 
 
 # ================ 工资管理系统 ================
@@ -573,7 +828,7 @@ def salary_add():
         conn.commit()
         conn.close()
         flash('工资记录已添加。', 'success')
-        return redirect(url_for('salary_list'))
+        return redirect(url_for('salary.salary_list'))
     return render_template('salary/form.html', item=None, title='新增工资记录', action='add')
 
 
@@ -586,7 +841,7 @@ def salary_edit(id):
     conn.close()
     if not item:
         flash('记录不存在', 'danger')
-        return redirect(url_for('salary_list'))
+        return redirect(url_for('salary.salary_list'))
     if request.method == 'POST':
         total = sum([get_float(f) for f in [
             'position_salary', 'seniority_salary', 'fixed_total', 'performance_salary',
@@ -611,7 +866,7 @@ def salary_edit(id):
         conn.commit()
         conn.close()
         flash('已更新。', 'success')
-        return redirect(url_for('salary_list'))
+        return redirect(url_for('salary.salary_list'))
     return render_template('salary/form.html', item=item, title='编辑工资记录', action='edit')
 
 
@@ -624,7 +879,7 @@ def salary_delete(id):
     conn.commit()
     conn.close()
     flash('已删除。', 'info')
-    return redirect(url_for('salary_list'))
+    return redirect(url_for('salary.salary_list'))
 
 
 @app.route('/salary/export')
@@ -667,6 +922,39 @@ def salary_export():
     )
 
 
+@app.route('/salary/export_excel')
+@login_required
+@admin_required
+def salary_export_excel():
+    """工资信息 Excel 导出"""
+    conn = db_model.get_conn()
+    try:
+        items = conn.execute('SELECT * FROM salary_info ORDER BY salary_year DESC, salary_month DESC').fetchall()
+        salary_list = [dict(item) for item in items]
+    finally:
+        conn.close()
+    
+    from export import export_salary_excel
+    invalidate_dashboard_cache()
+    return export_salary_excel(salary_list)
+
+
+@app.route('/employee/export_excel')
+@login_required
+@admin_required
+def employee_export_excel():
+    """员工信息 Excel 导出"""
+    conn = db_model.get_conn()
+    try:
+        items = conn.execute('SELECT * FROM employees ORDER BY employee_no').fetchall()
+        emp_list = [dict(item) for item in items]
+    finally:
+        conn.close()
+    
+    from export import export_employee_excel
+    return export_employee_excel(emp_list)
+
+
 @app.route('/salary/import', methods=['GET', 'POST'])
 @login_required
 @admin_required
@@ -674,12 +962,12 @@ def salary_import():
     if request.method == 'POST':
         if 'file' not in request.files:
             flash('请选择要导入的CSV文件', 'error')
-            return redirect(url_for('salary_import'))
+            return redirect(url_for('salary.salary_import'))
         
         file = request.files['file']
         if file.filename == '':
             flash('请选择文件', 'error')
-            return redirect(url_for('salary_import'))
+            return redirect(url_for('salary.salary_import'))
         
         if file and file.filename.endswith('.csv'):
             try:
@@ -765,7 +1053,7 @@ def salary_import():
             except Exception as e:
                 flash(f'文件解析失败: {str(e)}', 'error')
         
-        return redirect(url_for('salary_list'))
+        return redirect(url_for('salary.salary_list'))
     
     return render_template('salary/import.html')
 
@@ -1836,7 +2124,7 @@ def employee_change_password():
         conn = db_model.get_conn()
         u = conn.execute('SELECT * FROM users WHERE id=?', (user['id'],)).fetchone()
         
-        if not check_password_hash(u['password'], old_password):
+        if not security.verify_password_compatible(u['password'], old_password):
             conn.close()
             flash('原密码错误', 'danger')
             return render_template('employee/password_change.html')
@@ -1851,7 +2139,7 @@ def employee_change_password():
             flash('新密码长度不能少于6位', 'danger')
             return render_template('employee/password_change.html')
         
-        conn.execute('UPDATE users SET password=? WHERE id=?', (generate_password_hash(new_password), user['id']))
+        conn.execute('UPDATE users SET password=? WHERE id=?', (security.hash_password(new_password), user['id']))
         conn.commit()
         conn.close()
         
@@ -1875,7 +2163,7 @@ def employee_leave_balance():
     total_days = 5  # 默认5天
     if hire_date:
         hire_year = int(hire_date[:4])
-        current_year = 2026
+        current_year = datetime.now().year
         work_years = current_year - hire_year
         if work_years >= 20:
             total_days = 15
@@ -2004,13 +2292,13 @@ def employee_salary_detail(id):
     if not salary:
         conn.close()
         flash('未找到该工资记录', 'danger')
-        return redirect(url_for('salary_list'))
+        return redirect(url_for('salary.salary_list'))
     
     # 员工只能查看自己的工资
     if user['user_type'] != 'admin' and user['username'] not in (salary['personal_salary_no'] or ''):
         conn.close()
         flash('您无权查看此工资记录', 'danger')
-        return redirect(url_for('salary_list'))
+        return redirect(url_for('salary.salary_list'))
     
     conn.close()
     return render_template('employee/salary_detail.html', salary=salary)
@@ -2057,7 +2345,7 @@ def employee_notices():
     # 检查是否有公告表，没有就用模拟数据
     try:
         notices = conn.execute('SELECT * FROM notices ORDER BY create_date DESC LIMIT 20').fetchall()
-    except:
+    except Exception:
         notices = [
             {'id': 1, 'title': '关于2026年端午节放假安排的通知', 'type': '公司公告', 'type_name': '公司公告', 
              'content': '根据国务院办公厅通知，2026年端午节放假安排如下：6月19日至21日放假调休，共3天。6月22日（星期一）上班。', 
@@ -2077,6 +2365,47 @@ def employee_notices():
         ]
     conn.close()
     return render_template('employee/notices.html', notices=notices)
+
+
+# ================ 通知系统 API ================
+@app.route('/api/notifications')
+@login_required
+def api_notifications_list():
+    """获取用户通知列表"""
+    user = current_user()
+    from notification import get_user_notifications
+    notifications = get_user_notifications(user['username'])
+    return jsonify(notifications)
+
+
+@app.route('/api/notifications/unread_count')
+@login_required
+def api_notifications_unread_count():
+    """获取未读通知数量"""
+    user = current_user()
+    from notification import get_unread_count
+    count = get_unread_count(user['username'])
+    return jsonify({'count': count})
+
+
+@app.route('/api/notifications/<int:id>/read', methods=['POST'])
+@login_required
+def api_notifications_mark_read(id):
+    """标记通知已读"""
+    user = current_user()
+    from notification import mark_notification_read
+    success = mark_notification_read(user['username'], id)
+    return jsonify({'success': success})
+
+
+@app.route('/api/notifications/read_all', methods=['POST'])
+@login_required
+def api_notifications_read_all():
+    """标记全部已读"""
+    user = current_user()
+    from notification import mark_all_read
+    success = mark_all_read(user['username'])
+    return jsonify({'success': success})
 
 
 # ================ 员工考勤统计 ================
@@ -3554,8 +3883,16 @@ def data_import_page():
     return render_template('data_import.html')
 
 
+# ============================================================
+# 管理功能（备份/调度/导入验证）已迁移至 blueprints/admin_bp.py
+# ============================================================
+
+
 if __name__ == '__main__':
     db_model.init_db()
+    # 初始化定时任务调度器
+    from scheduler import init_scheduler
+    init_scheduler(app)
     print("=" * 50)
     print("  智臻管理平台启动中...")
     print("  访问地址: http://127.0.0.1:5000")

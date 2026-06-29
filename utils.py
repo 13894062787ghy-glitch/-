@@ -8,7 +8,6 @@ import uuid
 import shutil
 import hashlib
 import zipfile
-import sqlite3
 import threading
 import time
 import logging
@@ -27,6 +26,13 @@ except ImportError:
     HAS_OPENPYXL = False
 
 import models
+
+try:
+    from file_validator import FileValidator, create_validator
+    from audit import AuditLog
+    HAS_FILE_VALIDATOR = True
+except ImportError:
+    HAS_FILE_VALIDATOR = False
 
 UPLOAD_DIR = os.path.join(os.path.dirname(__file__), 'uploads')
 BACKUP_DIR = os.path.join(os.path.dirname(__file__), 'backups')
@@ -205,28 +211,49 @@ class AttachmentHandler:
         if not file_storage or not file_storage.filename:
             return {'success': False, 'error': '没有文件'}
 
-        # 验证扩展名
-        ext = os.path.splitext(file_storage.filename)[1].lower()
-        if ext not in cls.ALLOWED_EXT:
-            return {'success': False, 'error': f'不允许的文件类型: {ext}'}
+        filename = file_storage.filename
+        original_name = filename
+        ip = request.remote_addr if request else '0.0.0.0'
+        username = session.get('username')
 
-        # 验证大小
-        file_storage.seek(0, os.SEEK_END)
-        size = file_storage.tell()
-        file_storage.seek(0)
-        if size > cls.MAX_SIZE:
-            return {'success': False, 'error': f'文件过大，最大允许 {cls.MAX_SIZE // 1024 // 1024}MB'}
+        if HAS_FILE_VALIDATOR:
+            try:
+                validator = create_validator(['image', 'document', 'data', 'archive'], max_size=cls.MAX_SIZE)
+                result = validator.validate_file(file_storage, filename)
+                ext = '.' + result['ext']
+                size = result['size']
+                temp_path = result['temp_path']
 
-        # 生成安全的文件名
-        original_name = file_storage.filename
-        safe_name = f"{uuid.uuid4().hex}{ext}"
-        date_dir = datetime.now().strftime('%Y%m')
-        target_dir = os.path.join(UPLOAD_DIR, subdir, date_dir)
-        os.makedirs(target_dir, exist_ok=True)
-        file_path = os.path.join(target_dir, safe_name)
+                safe_name = f"{uuid.uuid4().hex}{ext}"
+                date_dir = datetime.now().strftime('%Y%m')
+                target_dir = os.path.join(UPLOAD_DIR, subdir, date_dir)
+                os.makedirs(target_dir, exist_ok=True)
+                file_path = os.path.join(target_dir, safe_name)
 
-        # 保存文件
-        file_storage.save(file_path)
+                import shutil as _shutil
+                _shutil.move(temp_path, file_path)
+            except Exception as e:
+                if HAS_FILE_VALIDATOR:
+                    AuditLog.file_upload_blocked(username, ip, filename, str(e))
+                return {'success': False, 'error': str(getattr(e, 'description', str(e)))}
+        else:
+            ext = os.path.splitext(filename)[1].lower()
+            if ext not in cls.ALLOWED_EXT:
+                return {'success': False, 'error': f'不允许的文件类型: {ext}'}
+
+            file_storage.seek(0, os.SEEK_END)
+            size = file_storage.tell()
+            file_storage.seek(0)
+            if size > cls.MAX_SIZE:
+                return {'success': False, 'error': f'文件过大，最大允许 {cls.MAX_SIZE // 1024 // 1024}MB'}
+
+            safe_name = f"{uuid.uuid4().hex}{ext}"
+            date_dir = datetime.now().strftime('%Y%m')
+            target_dir = os.path.join(UPLOAD_DIR, subdir, date_dir)
+            os.makedirs(target_dir, exist_ok=True)
+            file_path = os.path.join(target_dir, safe_name)
+
+            file_storage.save(file_path)
 
         # 计算MD5用于去重
         md5_hash = hashlib.md5()
@@ -474,56 +501,8 @@ class BackupManager:
             return False
 
 
-# ================ 定时任务 ================
-class Scheduler:
-    """轻量级定时任务调度器"""
-
-    def __init__(self):
-        self._tasks = []
-        self._running = False
-        self._thread = None
-
-    def add_task(self, name, func, interval_seconds, run_immediately=False):
-        """添加定时任务"""
-        self._tasks.append({
-            'name': name,
-            'func': func,
-            'interval': interval_seconds,
-            'last_run': 0 if run_immediately else time.time(),
-            'enabled': True
-        })
-
-    def remove_task(self, name):
-        """移除任务"""
-        self._tasks = [t for t in self._tasks if t['name'] != name]
-
-    def start(self):
-        """启动调度器"""
-        if self._running:
-            return
-        self._running = True
-        self._thread = threading.Thread(target=self._run, daemon=True)
-        self._thread.start()
-
-    def stop(self):
-        self._running = False
-
-    def _run(self):
-        while self._running:
-            now = time.time()
-            for task in self._tasks:
-                if not task['enabled']:
-                    continue
-                if now - task['last_run'] >= task['interval']:
-                    try:
-                        task['func']()
-                        task['last_run'] = now
-                    except Exception as e:
-                        logging.error(f"Task {task['name']} error: {e}")
-            time.sleep(10)
-
-
-scheduler = Scheduler()
+# ================ 定时任务函数（由 scheduler.py 的 APScheduler 统一调度） ================
+# 以下任务函数供 scheduler.py 导入使用，不再使用手写调度器
 
 
 def birthday_reminder_task():
@@ -601,67 +580,150 @@ def cleanup_logs_task():
         logging.error(f"cleanup_logs_task error: {e}")
 
 
-def init_scheduler():
-    """初始化定时任务"""
-    # 每天凌晨2点执行
-    scheduler.add_task('birthday_reminder', birthday_reminder_task, 86400)
-    scheduler.add_task('work_anniversary', work_anniversary_task, 86400)
-    # 每天凌晨3点自动备份
-    scheduler.add_task('auto_backup', auto_backup_task, 86400)
-    # 每天凌晨4点清理日志
-    scheduler.add_task('cleanup_logs', cleanup_logs_task, 86400)
-    scheduler.start()
-
-
 # ================ AI 智能助手 ================
 class AIAssistant:
     """AI智能助手 - 简单规则引擎"""
 
     KEYWORDS = {
         '请假': {
-            'response': '您可以通过【我的工作台 → 请假申请】提交请假申请，或直接访问 /leave/add',
+            'response': '📋 **请假申请指引**\n\n您可以通过以下方式提交请假申请：\n\n1. 点击左侧导航栏【我的工作台】→【请假申请】\n2. 或直接点击下方按钮快速前往\n\n请假类型支持：年假、病假、事假、婚假、产假、陪产假、丧假等。\n\n提交后将自动流转至您的直属上级审批。',
             'module': 'leave',
             'action': 'leave/add'
         },
         '工资': {
-            'response': '查询工资请进入【薪资管理 → 工资条】或访问 /employee/salary_detail',
+            'response': '💰 **工资条查询指引**\n\n您可以通过以下方式查看工资明细：\n\n1. 点击左侧导航栏【薪资管理】→【工资条】\n2. 选择需要查询的月份即可查看详细工资明细\n\n工资明细包含：基本工资、绩效奖金、加班费、补贴、社保公积金、个税等项目。\n\n如有疑问请联系人力资源部。',
+            'module': 'salary',
+            'action': 'employee/salary_detail'
+        },
+        '薪资': {
+            'response': '💰 **薪资管理指引**\n\n薪资管理模块包含以下功能：\n\n• 工资条查询 - 查看每月工资明细\n• 薪资调整记录 - 查看历史调薪记录\n• 个税计算器 - 计算个人所得税\n\n如需查看您的工资条，请点击下方按钮快速前往。',
             'module': 'salary',
             'action': 'employee/salary_detail'
         },
         '考勤': {
-            'response': '查看考勤请进入【考勤管理】或访问 /employee/attendance_stats',
+            'response': '📊 **考勤查询指引**\n\n您可以通过以下方式查看考勤记录：\n\n1. 点击左侧导航栏【考勤管理】→【考勤统计】\n2. 支持按日、周、月查看考勤明细\n\n考勤记录包含：上班打卡、下班打卡、加班时长、迟到早退、旷工等统计。\n\n如有考勤异常请及时提交补卡申请。',
+            'module': 'attendance',
+            'action': 'employee/attendance_stats'
+        },
+        '打卡': {
+            'response': '⏰ **打卡指引**\n\n考勤打卡说明：\n\n• 上班打卡时间：每日 09:00 前\n• 下班打卡时间：每日 18:00 后\n• 迟到/早退：超出/提前 30分钟以内\n• 旷工：超出/提前 30分钟以上\n\n查看详细考勤记录请点击下方按钮。',
             'module': 'attendance',
             'action': 'employee/attendance_stats'
         },
         '报销': {
-            'response': '提交报销请进入【我的工作台 → 费用报销】或访问 /employee/reimbursement_form',
+            'response': '💳 **费用报销指引**\n\n您可以通过以下方式提交报销申请：\n\n1. 点击左侧导航栏【我的工作台】→【费用报销】\n2. 填写报销事由、金额，上传相关凭证\n3. 提交后由财务部门审核\n\n报销类型支持：差旅费、办公费、招待费、交通费、培训费等。\n\n报销审批通过后将在次月工资中发放。',
+            'module': 'reimbursement',
+            'action': 'employee/reimbursement_form'
+        },
+        '费用': {
+            'response': '💳 **费用报销指引**\n\n费用报销流程：\n\n1. 填写报销单 → 2. 上传凭证 → 3. 提交审批 → 4. 财务审核 → 5. 打款\n\n常用报销类型：\n• 差旅费 - 出差相关的交通、住宿、餐饮\n• 办公费 - 办公用品采购\n• 招待费 - 商务招待费用\n• 培训费 - 培训学习费用\n\n立即提交报销请点击下方按钮。',
             'module': 'reimbursement',
             'action': 'employee/reimbursement_form'
         },
         '密码': {
-            'response': '修改密码请进入【我的工作台 → 密码修改】或访问 /employee/password_change',
+            'response': '🔐 **修改密码指引**\n\n为保障您的账户安全，建议定期修改密码：\n\n1. 点击左侧导航栏【我的工作台】→【密码修改】\n2. 输入原密码和新密码\n3. 点击确认修改即可\n\n密码安全建议：\n• 长度不少于8位\n• 包含大小写字母、数字和特殊字符\n• 不要使用生日、手机号等容易猜测的信息\n• 定期更换密码',
             'module': 'profile',
             'action': 'employee/password_change'
         },
         '审批': {
-            'response': '审批中心位于导航栏【审批中心】',
+            'response': '✅ **审批中心指引**\n\n审批中心包含以下功能：\n\n• 待我审批 - 需要您处理的审批事项\n• 我发起的 - 您提交的所有审批申请\n• 我已审批 - 您已处理的审批记录\n• 抄送我的 - 抄送给您的审批事项\n\n各类审批流程：请假、报销、采购、合同、用章等。\n\n立即前往审批中心请点击下方按钮。',
             'module': 'approval',
             'action': 'approval/list'
         },
         '采购': {
-            'response': '采购管理请进入导航栏【采购供应】',
+            'response': '🛒 **采购管理指引**\n\n采购供应模块包含以下功能：\n\n• 采购申请 - 提交采购需求\n• 采购订单 - 管理采购订单\n• 供应商管理 - 维护供应商信息\n• 合同管理 - 采购合同管理\n• 入库管理 - 采购物资入库\n\n如有采购需求请先提交采购申请，经审批通过后方可采购。',
             'module': 'procurement',
             'action': 'procurement/contract_list'
         },
         '设备': {
-            'response': '设备管理请进入导航栏【设备资产】',
+            'response': '🔧 **设备资产管理指引**\n\n设备资产管理模块包含以下功能：\n\n• 设备档案 - 查看所有设备信息\n• 设备领用 - 申请领用设备\n• 设备归还 - 归还已领用设备\n• 设备维修 - 提交维修申请\n• 设备报废 - 设备报废处理\n\n如需领用设备或查看设备清单，请点击下方按钮。',
+            'module': 'device',
+            'action': 'device/info_list'
+        },
+        '资产': {
+            'response': '🏢 **资产管理指引**\n\n资产管理模块包含：\n\n• 固定资产管理 - 固定资产登记、折旧、盘点\n• 设备管理 - 办公设备领用、维修、报废\n• 耗材管理 - 办公用品库存管理\n\n查看您名下的资产请点击下方按钮。',
             'module': 'device',
             'action': 'device/info_list'
         },
         '培训': {
-            'response': '培训课程请进入【我的工作台 → 培训课程】',
+            'response': '📚 **培训课程指引**\n\n培训发展模块包含以下功能：\n\n• 培训课程 - 查看可报名的培训课程\n• 我的培训 - 查看已报名/已完成的培训\n• 培训计划 - 年度培训计划\n• 考试管理 - 在线考试及证书\n\n持续学习提升自我，快来看看有哪些精彩课程吧！',
             'module': 'training',
             'action': 'employee/training_courses'
+        },
+        '员工': {
+            'response': '👥 **员工信息指引**\n\n您可以通过以下方式查看和管理员工信息：\n\n• 员工档案 - 查看员工基本信息\n• 组织架构 - 查看公司组织架构\n• 入职管理 - 新员工入职流程\n• 离职管理 - 员工离职流程\n\n如需查看员工信息，请点击下方按钮。',
+            'module': 'employee',
+            'action': 'employee/list'
+        },
+        '人事': {
+            'response': '👥 **人事管理指引**\n\n人事管理模块包含：\n\n• 员工档案 - 员工基本信息管理\n• 组织架构 - 部门和岗位管理\n• 入职/离职 - 员工入离职流程\n• 合同管理 - 劳动合同管理\n• 奖惩管理 - 员工奖惩记录\n\n查看员工列表请点击下方按钮。',
+            'module': 'employee',
+            'action': 'employee/list'
+        },
+        '部门': {
+            'response': '🏢 **部门管理指引**\n\n组织架构与部门管理：\n\n公司下设多个部门，包括：\n• 行政人事部 - 行政、人事、招聘\n• 财务部 - 财务、会计、出纳\n• 技术部 - 研发、测试、运维\n• 市场部 - 市场、销售、客服\n• 运营部 - 产品、运营、设计\n\n查看完整组织架构请前往员工列表。',
+            'module': 'employee',
+            'action': 'employee/list'
+        },
+        '合同': {
+            'response': '📄 **合同管理指引**\n\n合同管理模块包含：\n\n• 劳动合同 - 员工劳动合同管理\n• 采购合同 - 供应商采购合同\n• 销售合同 - 客户销售合同\n• 其他合同 - 其他类型合同\n\n合同管理支持：新建、审批、归档、查询、到期提醒等功能。',
+            'module': 'contract',
+            'action': 'procurement/contract_list'
+        },
+        '绩效': {
+            'response': '📈 **绩效管理指引**\n\n绩效管理模块包含：\n\n• 绩效考核 - 月度/季度/年度考核\n• 绩效目标 - 目标制定与追踪\n• 绩效面谈 - 面谈记录管理\n• 绩效申诉 - 绩效申诉处理\n\n绩效考核结果将影响薪资调整和晋升机会。',
+            'module': 'performance',
+            'action': 'employee/attendance_stats'
+        },
+        '福利': {
+            'response': '🎁 **员工福利指引**\n\n公司为员工提供以下福利：\n\n• 五险一金 - 养老、医疗、失业、工伤、生育、住房公积金\n• 带薪年假 - 根据工龄5-15天不等\n• 节日福利 - 春节、中秋等节日礼品\n• 年度体检 - 每年一次免费体检\n• 团建活动 - 定期团建和部门活动\n\n更多福利详情请咨询人力资源部。',
+            'module': 'welfare',
+            'action': 'employee/list'
+        },
+        '招聘': {
+            'response': '🎯 **招聘管理指引**\n\n招聘管理模块包含：\n\n• 职位管理 - 发布和管理招聘职位\n• 简历管理 - 收集和筛选简历\n• 面试管理 - 安排面试和记录\n• offer管理 - 发放录用通知\n\n如有招聘需求，请联系人力资源部。',
+            'module': 'recruitment',
+            'action': 'employee/list'
+        },
+        '系统': {
+            'response': '⚙️ **系统设置指引**\n\n系统管理功能（仅管理员可见）：\n\n• 用户管理 - 系统用户账号管理\n• 角色权限 - 角色和权限配置\n• 菜单管理 - 系统菜单配置\n• 数据字典 - 系统数据字典维护\n• 操作日志 - 系统操作日志查询\n• 系统配置 - 系统参数设置\n\n如您需要系统权限调整，请联系管理员。',
+            'module': 'system',
+            'action': 'system/users'
+        },
+        '管理员': {
+            'response': '👨‍💼 **管理员功能指引**\n\n系统管理员拥有以下权限：\n\n• 用户管理 - 增删改查系统用户\n• 角色权限管理 - 配置角色和权限\n• 组织架构管理 - 管理部门和岗位\n• 系统配置 - 设置系统参数\n• 数据备份 - 数据库备份和恢复\n• 操作日志 - 查看所有操作记录\n\n普通员工如有需求请联系系统管理员。',
+            'module': 'system',
+            'action': 'system/users'
+        },
+        '你好': {
+            'response': '👋 您好！我是您的智能助手**小智**。\n\n很高兴为您服务！我可以帮您解答以下问题：\n\n• 📋 如何提交请假申请？\n• 💰 如何查看工资条？\n• 📊 考勤记录怎么查？\n• 💳 费用报销流程？\n• 🔐 如何修改密码？\n• ✅ 审批中心在哪里？\n• 🛒 采购流程是怎样的？\n• 🔧 设备管理在哪里？\n• 📚 培训课程怎么查看？\n\n请直接输入您的问题，或点击下方的快捷问题，我会尽力为您解答！',
+            'module': None,
+            'action': None
+        },
+        '你是谁': {
+            'response': '🤖 我是**智臻智能助手小智**，是基于规则引擎构建的AI助手。\n\n我的职责是帮助您快速熟悉和使用企业管理系统。我可以为您提供：\n\n• 📋 功能操作指引\n• 💡 业务流程说明\n• ⚠️ 异常问题提醒\n• 🔍 系统功能导航\n\n我目前支持的功能模块包括：请假、工资、考勤、报销、审批、采购、设备、培训、人事等。\n\n有什么我可以帮助您的吗？',
+            'module': None,
+            'action': None
+        },
+        '谢谢': {
+            'response': '😊 不客气！能帮到您是我的荣幸。\n\n如果您还有其他问题，随时可以问我哦~\n\n祝您工作愉快！🎉',
+            'module': None,
+            'action': None
+        },
+        '帮助': {
+            'response': '🆘 **帮助中心**\n\n我是您的智能助手小智，可以帮您解答各种系统使用问题。\n\n**使用方法：**\n1. 在下方输入框输入您的问题\n2. 或点击快捷问题快速获取答案\n3. 我会根据关键词匹配给出相应的指引\n\n**常见问题分类：**\n• 📋 人事行政 - 请假、考勤、员工信息\n• 💰 薪资福利 - 工资、报销、福利\n• 🔧 资产设备 - 设备、采购、合同\n• 📚 培训发展 - 培训课程、考试\n• ⚙️ 系统设置 - 密码、权限、系统功能\n\n有什么问题尽管问我吧！',
+            'module': None,
+            'action': None
+        },
+        '首页': {
+            'response': '🏠 **返回首页**\n\n您可以点击左上角的logo或"首页"按钮返回系统首页。\n\n首页仪表盘包含：\n• 📊 数据概览 - 关键指标统计\n• 📋 待办事项 - 需要处理的事项\n• 📅 日程安排 - 今日日程\n• 📈 数据图表 - 业务数据可视化\n\n点击下方按钮返回首页。',
+            'module': 'dashboard',
+            'action': 'dashboard'
+        },
+        '退出': {
+            'response': '🚪 **退出登录**\n\n如需退出系统，请点击右上角您的头像，选择"退出登录"。\n\n温馨提示：\n• 请确保您的工作已保存\n• 关闭浏览器前建议先退出登录\n• 在公共电脑上务必退出登录\n\n感谢您使用智臻管理系统！',
+            'module': None,
+            'action': None
         }
     }
 
@@ -672,22 +734,21 @@ class AIAssistant:
             return {'success': False, 'response': '请输入您的问题'}
 
         question = question.lower().strip()
+        question = question.replace('？', '').replace('?', '').replace('！', '').replace('!', '')
 
-        # 关键词匹配
         for keyword, info in cls.KEYWORDS.items():
             if keyword in question:
                 return {
                     'success': True,
                     'response': info['response'],
-                    'module': info['module'],
-                    'action': info['action'],
+                    'module': info.get('module'),
+                    'action': info.get('action'),
                     'matched_keyword': keyword
                 }
 
-        # 默认回复
         return {
             'success': True,
-            'response': '我是您的智能助手小智，可以帮您解答关于请假、工资、考勤、报销、审批、采购、设备等问题。\n\n请尝试输入您想了解的功能关键词。',
+            'response': '🤔 抱歉，我暂时还不太理解您的问题。\n\n我目前可以帮您解答以下方面的问题：\n\n• 📋 请假申请\n• 💰 工资查询\n• 📊 考勤记录\n• 💳 费用报销\n• 🔐 修改密码\n• ✅ 审批中心\n• 🛒 采购管理\n• 🔧 设备资产\n• 📚 培训课程\n• 👥 员工人事\n\n请尝试输入更具体的关键词，或点击下方的快捷问题，我会尽力为您解答！',
             'module': None
         }
 

@@ -34,8 +34,21 @@ class CSRFProtect:
             if request.path in ('/login', '/logout'):
                 return None
 
-            # 跳过API端点（API使用其他认证方式，如session或token）
+            # API端点：GET/HEAD/OPTIONS 放行，其他方法需 CSRF Token 或自定义 Header
             if request.path.startswith('/api/'):
+                if request.method in ('GET', 'HEAD', 'OPTIONS'):
+                    return None
+                # POST/PUT/DELETE 需要 CSRF Token
+                token = None
+                token = request.headers.get(self.TOKEN_HEADER)
+                if not token:
+                    if request.is_json:
+                        data = request.get_json(silent=True) or {}
+                        token = data.get('csrf_token')
+                    else:
+                        token = request.form.get('csrf_token')
+                if not self.validate_token(token):
+                    return {'error': 'CSRF token invalid', 'code': 403}, 403
                 return None
 
             # 跳过webhook
@@ -364,3 +377,90 @@ def generate_signature(data, secret_key=None):
 def verify_signature(data, signature, secret_key=None):
     """验证数据签名"""
     return secrets.compare_digest(generate_signature(data, secret_key), signature)
+
+
+# ================ Argon2 密码哈希 ================
+try:
+    from argon2 import PasswordHasher, exceptions
+    from argon2.low_level import Type
+
+    _argon2_ph = PasswordHasher(
+        time_cost=3,
+        memory_cost=65536,
+        parallelism=4,
+        hash_len=32,
+        salt_len=16,
+        type=Type.ID
+    )
+    HAS_ARGON2 = True
+except ImportError:
+    HAS_ARGON2 = False
+    _argon2_ph = None
+
+
+def hash_password_argon2(password):
+    """使用 Argon2id 哈希密码"""
+    if not HAS_ARGON2:
+        from werkzeug.security import generate_password_hash
+        return generate_password_hash(password)
+    return _argon2_ph.hash(password)
+
+
+def verify_password_argon2(hashed_password, password):
+    """使用 Argon2id 验证密码"""
+    if not HAS_ARGON2:
+        return False
+    try:
+        _argon2_ph.verify(hashed_password, password)
+        return True
+    except exceptions.VerifyMismatchError:
+        return False
+    except exceptions.VerificationError:
+        return False
+    except exceptions.InvalidHashError:
+        return False
+
+
+def needs_rehash_argon2(hashed_password):
+    """检查密码是否需要重新哈希"""
+    if not HAS_ARGON2:
+        return False
+    try:
+        return _argon2_ph.check_needs_rehash(hashed_password)
+    except exceptions.InvalidHashError:
+        return True
+
+
+def is_argon2_hash(hashed_password):
+    """判断是否是 Argon2 哈希"""
+    return isinstance(hashed_password, str) and hashed_password.startswith('$argon2')
+
+
+def hash_password(password):
+    """统一密码哈希函数（优先使用 Argon2）"""
+    return hash_password_argon2(password)
+
+
+def verify_password_compatible(hashed_password, password):
+    """
+    兼容验证密码（支持 pbkdf2 和 Argon2）
+    
+    新用户使用 Argon2，旧用户登录时自动升级
+    
+    Returns:
+        True: 验证成功（不需要升级）
+        str: 验证成功，返回原密码以便调用方重新哈希升级
+        False: 验证失败
+    """
+    from werkzeug.security import check_password_hash
+    
+    if is_argon2_hash(hashed_password):
+        valid = verify_password_argon2(hashed_password, password)
+        if valid and needs_rehash_argon2(hashed_password):
+            return password
+        return valid
+    else:
+        valid = check_password_hash(hashed_password, password)
+        if valid:
+            return password
+        return False

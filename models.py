@@ -1,21 +1,17 @@
 """
-SQLite 原生数据库模型 - 避免依赖编译
+数据库模型 - 支持 SQLite 和 MySQL 两种数据库
+通过环境变量 DB_TYPE 切换，默认使用 SQLite
 """
-import sqlite3
 import os
 from datetime import datetime
 
-DB_PATH = os.path.join(os.path.dirname(__file__), 'management.db')
-
-
-def get_conn():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+from db import get_conn, DB_TYPE, DB_PATH
 
 
 def init_db():
     """初始化数据库，包含异常处理"""
+    if DB_TYPE == 'mysql':
+        return _init_db_mysql()
     try:
         conn = get_conn()
         cur = conn.cursor()
@@ -1115,9 +1111,75 @@ def init_db():
         conn.close()
         print("✓ 数据库初始化完成")
     except Exception as e:
-        conn.rollback()
-        conn.close()
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        try:
+            conn.close()
+        except Exception:
+            pass
         print(f"✗ 数据库初始化失败: {e}")
+        raise
+
+
+def _init_db_mysql():
+    """MySQL 数据库初始化"""
+    try:
+        from db import MYSQL_CONFIG
+        import pymysql
+        from werkzeug.security import generate_password_hash
+
+        config = dict(MYSQL_CONFIG)
+        db_name = config.pop('database')
+
+        conn = pymysql.connect(**config)
+        cur = conn.cursor()
+
+        cur.execute(
+            f"CREATE DATABASE IF NOT EXISTS `{db_name}` "
+            f"DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+        )
+        cur.execute(f"USE `{db_name}`")
+
+        from models_schema_mysql import TABLES
+
+        for table_name, table_sql in TABLES.items():
+            try:
+                cur.execute(table_sql)
+                print(f"  ✓ 创建表: {table_name}")
+            except Exception as e:
+                print(f"  ✗ 表 {table_name} 创建失败: {e}")
+
+        cur.execute("SELECT COUNT(*) FROM users")
+        if cur.fetchone()[0] == 0:
+            default_password = os.environ.get(
+                'DEFAULT_PASSWORD', os.urandom(8).hex())
+            pwd_hash = generate_password_hash(default_password)
+            print(f"  生成的默认密码: {default_password}")
+            print("  请在首次登录后及时修改密码！")
+            cur.execute(
+                "INSERT INTO users (username, password, personal_salary_no, user_type) "
+                "VALUES (%s, %s, %s, %s)",
+                ('admin', pwd_hash, 'A001', 'admin'))
+            cur.execute(
+                "INSERT INTO users (username, password, personal_salary_no, user_type) "
+                "VALUES (%s, %s, %s, %s)",
+                ('emp001', pwd_hash, 'E001', 'employee'))
+
+        conn.commit()
+        conn.close()
+        print("✓ MySQL 数据库初始化完成")
+    except Exception as e:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        try:
+            conn.close()
+        except Exception:
+            pass
+        print(f"✗ MySQL 数据库初始化失败: {e}")
         raise
 
 

@@ -2,7 +2,7 @@
 {% extends 'layout.html' %}
 {% block title %}{% if item %}编辑工资信息{% else %}新增工资信息{% endif %}{% endblock %}
 {% block content %}
-{{ render_back_button(url_for('salary_list')) }}
+{{ render_back_button(url_for('salary.salary_list')) }}
 
 <div class="card">
     <div class="card-body" style="padding:28px;">
@@ -102,7 +102,7 @@
                     <button type="submit" class="btn btn-primary" style="height:44px; padding:0 32px; font-size:15px;">
                         💾 保存
                     </button>
-                    <a href="{{ url_for('salary_list') }}" class="btn btn-outline-secondary" style="height:44px; padding:0 24px; margin-left:10px;">
+                    <a href="{{ url_for('salary.salary_list') }}" class="btn btn-outline-secondary" style="height:44px; padding:0 24px; margin-left:10px;">
                         取消
                     </a>
                 </div>
