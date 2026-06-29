@@ -7,6 +7,7 @@
 <div class="card">
     <div class="card-body">
         <form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             {{ render_input('采购日期', 'purchase_date', '', 'date') }}
             {{ render_input('设备编码', 'device_code', '') }}
             {{ render_input('设备名称', 'device_name', '', 'text', True) }}

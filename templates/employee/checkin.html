@@ -13,6 +13,7 @@
             <div style="font-size: 16px; color: #6c757d; margin-bottom: 30px;">{{ today }}</div>
             
             <form method="POST" action="{{ url_for('do_checkin') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-primary btn-lg" style="width: 200px; height: 60px; font-size: 18px; border-radius: 30px;">
                     {% if today_checkin and today_checkin['checkout_time'] %}
                     今日已完成

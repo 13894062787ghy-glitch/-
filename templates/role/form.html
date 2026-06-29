@@ -9,6 +9,7 @@
     <div class="card">
         <div class="card-body">
             <form method="POST" style="max-width: 500px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="form-group">
                     <label class="form-label">角色名称 *</label>
                     <input type="text" class="form-control" name="role_name" value="{{ item['role_name']|default('') }}" required>

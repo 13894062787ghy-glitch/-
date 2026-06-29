@@ -53,9 +53,11 @@
             {% if is_admin and item['status'] == '待审批' %}
             <div class="form-group" style="margin-top: 30px;">
                 <form method="POST" action="{{ url_for('approval_approve', id=item['id']) }}" style="display: inline;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn btn-success">通过</button>
                 </form>
                 <form method="POST" action="{{ url_for('approval_reject', id=item['id']) }}" style="display: inline;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn btn-danger">拒绝</button>
                 </form>
             </div>

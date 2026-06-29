@@ -7,6 +7,7 @@
 <div class="card">
     <div class="card-body" style="padding:28px;">
         <form method="POST" id="salaryForm">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="row g-4">
 
                 <!-- 基本信息 -->

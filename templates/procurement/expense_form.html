@@ -7,6 +7,7 @@
 <div class="card">
     <div class="card-body">
         <form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             {{ render_input('发生日期', 'occur_date', '', 'date') }}
             {{ render_input('费用名称', 'expense_name', '', 'text', True) }}
             {{ render_input('费用金额', 'expense_amount', '0', 'number') }}

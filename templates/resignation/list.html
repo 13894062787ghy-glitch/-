@@ -55,6 +55,7 @@
                             <td>
                                 {% if item['status'] == '待审批' %}
                                 <form method="POST" action="{{ url_for('resignation_approve', id=item['id']) }}" style="display: inline;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn-link">批准</button>
                                 </form>
                                 {% endif %}

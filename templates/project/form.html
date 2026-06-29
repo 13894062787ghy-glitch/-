@@ -9,6 +9,7 @@
     <div class="card">
         <div class="card-body">
             <form method="POST" style="max-width: 600px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="form-group">
                     <label class="form-label">项目名称 *</label>
                     <input type="text" class="form-control" name="project_name" value="{{ item['project_name']|default('') }}" required>

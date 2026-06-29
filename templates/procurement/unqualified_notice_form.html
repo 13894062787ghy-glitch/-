@@ -7,6 +7,7 @@
 <div class="card">
     <div class="card-body">
         <form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             {{ render_input('供应商名称', 'supplier_name', '') }}
             {{ render_input('质量单号', 'quality_no', '') }}
             {{ render_textarea('部门处理意见', 'department_opinion', '') }}

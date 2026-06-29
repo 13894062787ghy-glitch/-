@@ -9,6 +9,7 @@
 <div class="card">
     <div class="card-body">
         <form method="POST" style="max-width: 800px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-row">
                 <div class="form-group">
                     <label>候选人姓名 *</label>

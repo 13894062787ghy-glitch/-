@@ -10,6 +10,7 @@
         <div class="card-body">
             <h3 style="margin-bottom: 20px;">添加商品</h3>
             <form method="POST" action="{{ url_for('points_mall_add') }}" style="margin-bottom: 30px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="row">
                     <div class="col-md-3">
                         <input type="text" class="form-control" name="item_name" placeholder="商品名称" required>

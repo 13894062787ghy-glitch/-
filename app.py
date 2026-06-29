@@ -49,6 +49,8 @@ app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SECURE'] = os.environ.get('SECURE_COOKIE', 'False').lower() == 'true'
 # 从环境变量读取debug模式，默认关闭
 app.config['DEBUG'] = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
+# 会话超时时间（秒），默认30分钟
+app.config['SESSION_TIMEOUT'] = int(os.environ.get('SESSION_TIMEOUT', 1800))
 
 
 def login_required(f):
@@ -65,9 +67,46 @@ def current_user():
     if 'user_id' not in session:
         return None
     conn = db_model.get_conn()
-    u = conn.execute('SELECT * FROM users WHERE id=?', (session['user_id'],)).fetchone()
-    conn.close()
+    try:
+        u = conn.execute('SELECT * FROM users WHERE id=?', (session['user_id'],)).fetchone()
+    finally:
+        conn.close()
     return u
+
+
+def check_resource_owner(table, record_id, user):
+    """检查用户是否是指定资源的拥有者（防止IDOR越权访问）"""
+    if user['user_type'] == 'admin':
+        return True  # 管理员可以访问所有资源
+
+    conn = db_model.get_conn()
+    try:
+        # 根据不同表检查拥有者
+        owner_fields = {
+            'salary_info': 'personal_salary_no',
+            'attendance': 'personal_salary_no',
+            'leave_requests': 'personal_salary_no',
+            'reimbursements': 'personal_salary_no',
+            'performance_appraisals': 'personal_salary_no',
+            'performance_objectives': 'personal_salary_no',
+            'overtime_records': 'personal_salary_no',
+            'training_records': 'personal_salary_no',
+            'employees': 'personal_salary_no',
+        }
+
+        field = owner_fields.get(table)
+        if not field:
+            return True  # 未知表，默认允许
+
+        # 查询资源
+        record = conn.execute(f'SELECT {field} FROM {table} WHERE id=?', (record_id,)).fetchone()
+        if not record:
+            return False  # 资源不存在
+
+        # 检查用户是否是拥有者
+        return str(record[field]) == str(user['personal_salary_no'])
+    finally:
+        conn.close()
 
 
 def is_admin():
@@ -121,6 +160,80 @@ def get_date(name, default=None):
         return val
     except Exception:
         return default
+
+
+# ================ 输入验证函数 ================
+def validate_required(value, field_name, max_length=200):
+    """验证必填字段"""
+    if not value or not str(value).strip():
+        return False, f'{field_name}不能为空'
+    if len(str(value)) > max_length:
+        return False, f'{field_name}长度不能超过{max_length}个字符'
+    return True, None
+
+
+def validate_length(value, field_name, min_len=0, max_len=200):
+    """验证字段长度"""
+    val_len = len(str(value)) if value else 0
+    if val_len < min_len:
+        return False, f'{field_name}长度不能少于{min_len}个字符'
+    if val_len > max_len:
+        return False, f'{field_name}长度不能超过{max_len}个字符'
+    return True, None
+
+
+def validate_number(value, field_name, min_val=None, max_val=None):
+    """验证数字字段"""
+    try:
+        num = float(value)
+        if min_val is not None and num < min_val:
+            return False, f'{field_name}不能小于{min_val}'
+        if max_val is not None and num > max_val:
+            return False, f'{field_name}不能大于{max_val}'
+        return True, None
+    except (ValueError, TypeError):
+        return False, f'{field_name}必须是有效的数字'
+
+
+def validate_date(value, field_name):
+    """验证日期格式"""
+    import re
+    if not value:
+        return True, None  # 日期可以为空
+    if not re.match(r'^\d{4}-\d{2}-\d{2}$', str(value)):
+        return False, f'{field_name}格式不正确，请使用YYYY-MM-DD格式'
+    return True, None
+
+
+def validate_phone(value, field_name):
+    """验证手机号格式"""
+    import re
+    if not value:
+        return True, None  # 手机号可以为空
+    if not re.match(r'^1[3-9]\d{9}$', str(value)):
+        return False, f'{field_name}格式不正确'
+    return True, None
+
+
+def validate_email(value, field_name):
+    """验证邮箱格式"""
+    import re
+    if not value:
+        return True, None  # 邮箱可以为空
+    if not re.match(r'^[\w\.-]+@[\w\.-]+\.\w+$', str(value)):
+        return False, f'{field_name}格式不正确'
+    return True, None
+
+
+def sanitize_input(value, max_length=500):
+    """清理输入，防止XSS"""
+    if not value:
+        return ''
+    import html
+    # 转义HTML特殊字符
+    value = html.escape(str(value))
+    # 限制长度
+    return value[:max_length]
 
 
 def get_pagination(page, per_page=20):
@@ -214,6 +327,7 @@ def login():
             session['user_id'] = user['id']
             session['username'] = user['username']
             session['user_type'] = user['user_type']
+            session['login_time'] = datetime.now().isoformat()  # 记录登录时间，用于会话超时
             security.login_throttle.record_success(username, ip)
             LoginLogger.log(username, 'success', ip=ip)
             OperationLogger.log(user['id'], username, 'login', 'auth', status='success', ip=ip)
@@ -238,6 +352,45 @@ def logout():
     session.clear()
     flash('已退出登录。', 'info')
     return redirect(url_for('login'))
+
+
+# ================ 会话超时检查 ================
+@app.before_request
+def check_session_timeout():
+    """检查会话是否超时"""
+    # 允许访问的路径
+    allowed_paths = ['login', 'static']
+    if request.endpoint in allowed_paths:
+        return None
+    if request.endpoint and request.endpoint.startswith('static'):
+        return None
+    
+    # 检查是否有登录信息
+    if 'user_id' not in session:
+        return None
+    
+    # 检查是否有登录时间记录
+    if 'login_time' not in session:
+        session.clear()
+        flash('会话已过期，请重新登录', 'warning')
+        return redirect(url_for('login'))
+    
+    # 检查是否超时
+    try:
+        login_time = datetime.fromisoformat(session['login_time'])
+        elapsed = (datetime.now() - login_time).total_seconds()
+        timeout = app.config.get('SESSION_TIMEOUT', 1800)
+        if elapsed > timeout:
+            session.clear()
+            flash(f'会话已超时（{timeout // 60}分钟无操作），请重新登录', 'warning')
+            return redirect(url_for('login'))
+        # 更新最后活跃时间（可选，延长会话）
+        session['last_active'] = datetime.now().isoformat()
+    except (ValueError, TypeError):
+        # 无效的时间格式，清除会话
+        session.clear()
+        flash('会话已过期，请重新登录', 'warning')
+        return redirect(url_for('login'))
 
 
 @app.context_processor

@@ -12,6 +12,7 @@
     </div>
     <div class="card-body">
         <form method="POST" enctype="multipart/form-data" style="max-width: 600px; margin: 0 auto;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group">
                 <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151;">选择CSV文件</label>
                 <input type="file" name="file" accept=".csv" 

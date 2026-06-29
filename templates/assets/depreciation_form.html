@@ -9,6 +9,7 @@
 <div class="card">
     <div class="card-body">
         <form method="POST" style="max-width: 600px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group">
                 <label>选择资产 *</label>
                 <select name="asset_id" class="form-control" required onchange="updateAssetInfo(this)">

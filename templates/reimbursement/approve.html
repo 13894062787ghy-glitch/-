@@ -46,6 +46,7 @@
         </div>
         <hr style="margin:24px 0; border-color:#e2e8f0;">
         <form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="row g-4">
                 <div class="col-md-6">
                     <div class="form-group-custom">

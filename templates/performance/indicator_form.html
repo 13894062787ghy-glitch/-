@@ -9,6 +9,7 @@
 <div class="card">
     <div class="card-body">
         <form method="POST" style="max-width: 600px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group">
                 <label>指标名称 *</label>
                 <input type="text" name="indicator_name" value="{{ item.indicator_name if item else '' }}" required class="form-control">
